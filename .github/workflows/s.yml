@@ -1,0 +1,16 @@
+name: Color photo search
+on:
+  push:
+    branches: [color-search]
+permissions:
+  contents: write
+jobs:
+  s:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q pillow && python tools/s.py
+      - run: |
+          git config user.name "liftplan-bot" && git config user.email "bot@users.noreply.github.com"
+          git checkout -B color-results && git add out && git commit -qm "Color 1980s candidates" && git push -f origin color-results
