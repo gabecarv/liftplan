@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Add LiftPlan to Calendar</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="robots" content="noindex">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f1ea,#171613);--card:light-dark(#fffdf8,#201f1b);--ink:light-dark(#1f211e,#ece7dc);--sec:light-dark(#5f635c,#a8a295);--tint:light-dark(#3f7f74,#8fc2b4);--tf:light-dark(#fff,#0f1a17)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 -apple-system,system-ui,sans-serif;padding:28px 20px 40px;max-width:520px;margin-inline:auto}
+h1{font:500 31px/1.1 Fraunces,Georgia,serif;margin:0 0 8px}p{margin:0 0 18px;color:var(--sec)}
+button{font-family:inherit;font-size:17px;font-weight:600;width:100%;padding:17px;border-radius:18px;border:0;background:var(--tint);color:var(--tf);cursor:pointer;margin-bottom:10px}button.alt{background:var(--card);color:var(--tint)}button:disabled{opacity:.5}
+ul{list-style:none;margin:0 0 22px;padding:4px 16px;background:var(--card);border-radius:18px}li{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid color-mix(in srgb,var(--ink) 9%,transparent)}li:first-child{border:0}li span{color:var(--sec);white-space:nowrap}
+#help{display:none;margin-top:14px}
+</style></head><body>
+<h1 id="t">Your workouts</h1><p id="s">Getting your schedule ready…</p><ul id="l" hidden></ul>
+<button id="go" disabled>Add to Calendar</button><button id="dl" class="alt" disabled>Download the file instead</button>
+<p id="help">If a download starts, tap the arrow in Safari’s address bar, open <b>LiftPlan.ics</b>, then tap <b>Add All</b>. When it’s in your calendar, close this page.</p>
+<script>
+const $=i=>document.getElementById(i); let ics='';
+async function unpack(z){ const b=Uint8Array.from(atob(z.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)); return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text(); }
+const control=()=>new Promise(r=>{ const sw=navigator.serviceWorker; if(!sw) return r(false); if(sw.controller) return r(true); const t=setTimeout(()=>r(false),5000); sw.addEventListener('controllerchange',()=>{clearTimeout(t);r(true);}); });
+const download=()=>{ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'})); a.download='LiftPlan.ics'; document.body.append(a); a.click(); a.remove(); $('help').style.display='block'; };
+(async()=>{ try{ const z=location.hash.slice(1); if(!z) throw 0; ics=await unpack(z); if(!ics.startsWith('BEGIN:VCALENDAR')) throw 0;
+  const ev=ics.replace(/\r\n /g,'').split('BEGIN:VEVENT').slice(1).map(e=>{ const g=k=>(e.match(new RegExp('\\n'+k+'[^:]*:(.*)'))||[])[1]?.trim()||''; const d=g('DTSTART'), day=d.length>8?new Date(d.replace(/(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)(\d\d)Z/,'$1-$2-$3T$4:$5:$6Z')):new Date(+d.slice(0,4),d.slice(4,6)-1,+d.slice(6,8)); return {n:g('SUMMARY').replace(/\\(.)/g,'$1').replace('🏋️ ',''),d:day,t:d.length>8}; });
+  $('t').textContent=ev.length===1?'1 workout to add':ev.length+' workouts to add'; $('s').textContent='Pick which calendar on the next screen.';
+  ev.slice(0,5).forEach(e=>{ const li=document.createElement('li'),b=document.createElement('span'); li.append(e.n,b); b.textContent=e.d.toLocaleDateString([],{weekday:'short',month:'short',day:'numeric'})+(e.t?', '+e.d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):''); $('l').append(li); }); if(ev.length>5){ const li=document.createElement('li'); li.textContent='and '+(ev.length-5)+' more'; $('l').append(li); } $('l').hidden=false;
+  const reg=navigator.serviceWorker?.register('sw.js').catch(()=>{}); $('dl').disabled=false; $('dl').onclick=download;
+  let ok=false; try{ await reg; ok=await control(); if(ok) await (await caches.open('liftplan-cal')).put(new URL('cal/LiftPlan.ics',location.href).href,new Response(ics,{headers:{'Content-Type':'text/calendar; charset=utf-8'}})); }catch(e){ ok=false; }
+  $('go').disabled=false; $('go').onclick=()=>{ $('help').style.display='block'; if(ok) location.href='cal/LiftPlan.ics'; else download(); };
+ }catch(e){ $('s').textContent='This link has no workouts in it. Go back to LiftPlan and tap Add to Calendar again.'; $('go').hidden=$('dl').hidden=true; } })();
+</script></body></html>
