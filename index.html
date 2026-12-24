@@ -1400,15 +1400,28 @@ const fmtKm=km=>km<1?`${Math.round(km*1000)} m`:`${(km*0.621371).toFixed(1)} mi`
 // ---------- Equipment scan (camera + on-device OCR) ----------
 // Reads brand and weight units off plates, stacks and machine labels. OCR runs in the browser (Tesseract.js, loaded on first use);
 // nothing is uploaded. Works on the hosted app; the Claude preview blocks the OCR download, so it degrades to manual entry.
-const BRANDS=['Hammer Strength','Life Fitness','Technogym','Rogue','Eleiko','Cybex','Precor','Matrix','Nautilus','Hoist','Star Trac','Prime','Arsenal Strength','Panatta','Gym80','Atlantis','Body-Solid','York','Ivanko','Rep Fitness','Titan','Concept2','Peloton','Keiser','Freemotion','BodyMasters','Icarian','Legend Fitness','Sorinex','Watson','Nautilus','Iron Grip','Troy'];
+// Extra spellings follow the name after "|".
+const BRANDS=['Hammer Strength','Life Fitness','Torque Fitness|Torque','Matrix|Matrix Fitness','Precor','Cybex','Technogym','Hoist|Hoist Fitness','Nautilus','Star Trac','Rogue|Rogue Fitness','Eleiko','Prime|Prime Fitness','Arsenal Strength','Panatta','Gym80','Atlantis|Atlantis Strength','Body-Solid|Body Solid','TuffStuff|Tuff Stuff','Inflight Fitness|Inflight','Paramount','Freemotion|Free Motion','Magnum Fitness','True Fitness','Octane Fitness','StairMaster','Schwinn','Assault Fitness|AssaultBike','Concept2|Concept 2','Peloton','Keiser','Body Masters','Icarian','Legend Fitness','Sorinex','Watson|Watson Gym Equipment','Pendulum','Gymleco','Booty Builder','Pulse Fitness','BH Fitness','Escape Fitness','Spirit Fitness','NordicTrack','Bowflex','PowerBlock','Power Lift','York|York Barbell','Ivanko','Rep Fitness','Titan|Titan Fitness','American Barbell','Iron Grip','Intek Strength','Hampton','Troy|Troy Barbell','CAP Barbell','Vulcan Strength'].map(x=>{ const n=x.split('|'); return {name:n[0],keys:[...new Set(n.map(brandKey))]}; });
+function brandKey(t){ return String(t).toLowerCase().replace(/[^a-z0-9]/g,''); }
+/** Edit distance, for near-miss reads like "T0RQUE". */
+function editDist(a,b){ let r=[...Array(b.length+1).keys()]; for(let i=1;i<=a.length;i++){ let d=r[0]; r[0]=i; for(let j=1;j<=b.length;j++){ const t=r[j]; r[j]=Math.min(r[j]+1,r[j-1]+1,d+(a[i-1]===b[j-1]?0:1)); d=t; } } return r[b.length]; }
+/** Best brand among whole words or runs of up to 3 words. Short names must match exactly; long ones may be a letter or two off.
+    "Fitness" and "Strength" are on every gym wall, so the part of the name before them has to match too. */
+function findBrand(words){ const w=words.map(brandKey).filter(Boolean); let best=null;
+  for(let i=0;i<w.length;i++) for(let n=1;n<=3&&i+n<=w.length;n++){ const run=w.slice(i,i+n).join(''); for(const b of BRANDS) for(const k of b.keys){ const stem=k.replace(/(.)(fitness|strength|barbell)$/,'$1'), own=stem.length>=10?2:stem.length>=6?1:0, slack=own+(stem!==k?1:0); if(Math.abs(run.length-k.length)>slack) continue; const d=editDist(run,k); if(d<=slack&&(stem===k||editDist(run.slice(0,stem.length),stem)<=own)){ const sc=k.length-3*d; if(!best||sc>best.sc) best={sc,name:b.name}; } } }
+  return best?.name||null; }
+const tidyBrand=t=>{ t=String(t||'').trim().replace(/\s+/g,' '); const k=brandKey(t); return BRANDS.find(b=>k&&b.keys.includes(k))?.name||t; };
+/** Brands already saved at this gym first, then the common ones; narrowed as you type. */
+function brandPicks(g,q){ const here=Object.values(g?.equipment||{}).map(r=>r?.brand).concat(g?.brandNote).filter(Boolean); const all=[...new Set([...here.map(tidyBrand),...BRANDS.map(b=>b.name)])]; const k=brandKey(q||''); const hit=k?all.filter(n=>brandKey(n).includes(k)).sort((a,b)=>brandKey(b).startsWith(k)-brandKey(a).startsWith(k)):all; return hit.filter(n=>n!==q).slice(0,8); }
 let _ocr=null;
 async function getOCR(){
   if(_ocr) return _ocr;
   if(!window.Tesseract){ await new Promise((res,rej)=>{ const sc=document.createElement('script'); sc.src='https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.1.1/tesseract.min.js'; sc.onload=res; sc.onerror=()=>rej(new Error('ocr-load')); document.head.appendChild(sc); }); }
-  _ocr=await Tesseract.createWorker('eng',1,{ logger:()=>{} }); return _ocr;
+  const w=await Tesseract.createWorker('eng',1,{ logger:()=>{} }); await w.setParameters({tessedit_pageseg_mode:'11'}); /* scattered labels, not a page of text */ _ocr=w; return _ocr;
 }
-function parseScan(text){
-  const t=text.replace(/\s+/g,' ');
+/** words: [{text,confidence}]. Low-confidence words are background noise, so they never become numbers or units. */
+function parseScan(words){
+  const t=words.filter(w=>w.confidence>=60&&/[a-z0-9]/i.test(w.text)).map(w=>w.text.replace(/^(\d*?)[Il1|][Bb]([Ss]?)[.,]?$/,'$1 lb$2')).join(' '); // "lb" is often read as "Ib" or "1b"
   const low=t.toLowerCase();
   const kgHits=(low.match(/\b(kg|kgs|kilo|kilos|kilogram)\b/g)||[]).length + (low.match(/\d\s?kg/g)||[]).length;
   const lbHits=(low.match(/\b(lb|lbs|pound|pounds)\b/g)||[]).length + (low.match(/\d\s?lb/g)||[]).length;
@@ -1421,40 +1434,53 @@ function parseScan(text){
   else if(nums.includes(45)||nums.includes(35)) { unit='lbs'; why='45/35 plates'; }
   else if((nums.includes(20)&&nums.includes(15))||nums.includes(1.25)) { unit='kg'; why='20/15 or 1.25 plates'; }
   // a plain 10/20/30… stack is ambiguous — leave it for the user to confirm
-  const brand=BRANDS.find(b=>low.includes(b.toLowerCase()))||null;
+  const brand=findBrand(words.filter(w=>w.confidence>=35).map(w=>w.text));
   // Stack increments: sorted distinct numbers with a common step hint
   const sorted=nums.slice().sort((a,b)=>a-b); let step=null; if(sorted.length>=4){ const d=[]; for(let i=1;i<sorted.length;i++) d.push(+(sorted[i]-sorted[i-1]).toFixed(2)); const mode=d.sort((a,b)=>d.filter(x=>x===b).length-d.filter(x=>x===a).length)[0]; if(mode>0&&mode<=25) step=mode; }
-  return {unit, why, brand, nums:sorted, step, raw:t.slice(0,300)};
+  return {unit, why, brand, nums:sorted, step};
 }
 /** ctx: {gymId, equipType?, exId?, onDone?} */
 function scanSheet(ctx){
   const g=ctx.gymId?DB.gyms[ctx.gymId]:currentGym(); const ex=ctx.exId?DB.exercises[ctx.exId]:null; const types=ex?reqFor(ex):(ctx.equipType?[ctx.equipType]:[]);
   openSheet('Scan Equipment', `
     <div class="grp"><div class="inset"><label class="cell tap btn-cell" style="min-height:64px;font-size:17px">📷 Take a photo of the label or plates<input type="file" id="scanFile" accept="image/*" capture="environment" hidden></label></div>
-      <div class="foot">Aim at the weight stack numbers, a plate face, or the manufacturer badge. Reads brand and whether it's marked in kg or lb. The photo stays on your phone.</div></div>
+      <div class="foot">Get close: fill the frame with the badge or the weight stack numbers. The photo stays on your phone.</div></div>
     <div id="scanOut"></div>
-    <div class="grp"><h2>Or set it by hand</h2><div class="inset"><div class="field"><label>Brand</label><input type="text" id="mBrand" placeholder="e.g. Hammer Strength"></div>
+    <div class="grp"><h2>Brand and units</h2><div class="inset"><div class="field"><label>Brand</label><input type="text" id="mBrand" autocomplete="off" autocapitalize="words" placeholder="e.g. Hammer Strength"></div>
       <div class="field"><label>Marked in</label><span style="flex:1"></span><div class="seg" style="width:150px"><button class="on" data-u="unknown">?</button><button data-u="lbs">lb</button><button data-u="kg">kg</button></div></div></div></div>
+    <div class="chips" id="mPicks" aria-label="Brand suggestions" style="margin-top:0"></div>
     ${!types.length&&g?`<div class="grp"><h2>What did you scan?</h2><div class="inset"><div class="field"><label for="scWhat">Equipment</label><select id="scWhat"><option value="">Everything at ${esc(g.name)}</option>${EQUIP_TYPES.map(([t])=>`<option>${esc(t)}</option>`).join('')}</select></div></div></div>`:''}
-    ${types.length?`<div class="foot">Applies to: ${esc(types.join(', '))}${g?' at '+esc(g.name):''}</div>`:''}`, h=>{
+    ${types.length?`<div class="foot">Applies to: ${esc(types.join(', '))}${g?' at '+esc(g.name):''}</div>`:''}
+    <button class="big" id="scanApply">Save</button>`, h=>{
     let unit='unknown'; h.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{ unit=b.dataset.u; h.querySelectorAll('[data-u]').forEach(x=>x.classList.toggle('on',x===b)); });
-    const out=h.querySelector('#scanOut');
-    const apply=(res)=>{ const brand=(h.querySelector('#mBrand').value||res?.brand||'').trim(); const u=unit!=='unknown'?unit:(res?.unit||null);
+    const out=h.querySelector('#scanOut'), bIn=h.querySelector('#mBrand'), picks=h.querySelector('#mPicks');
+    const drawPicks=()=>{ picks.innerHTML=brandPicks(g,bIn.value.trim()).map(n=>`<button type="button" style="text-transform:none">${esc(n)}</button>`).join(''); picks.querySelectorAll('button').forEach(b=>b.onclick=()=>{ bIn.value=b.textContent; drawPicks(); }); };
+    bIn.oninput=drawPicks; drawPicks();
+    const apply=()=>{ const brand=tidyBrand(bIn.value); const u=unit!=='unknown'?unit:null;
       if(!g){ toast('Pick a gym first, so this is saved to the right place'); return; } if(!brand&&!u){ toast('Add a brand or choose lb or kg'); return; }
       const pick=h.querySelector('#scWhat')?.value; const types_=pick?[pick]:types;
       if(g){ g.equipment??={}; for(const t of types_){ upsertEq(g,t,'explicit'); const r=g.equipment[t]; if(brand) r.brand=brand; if(u) r.unit=u; } if(!types_.length){ if(u) g.unit=u; if(brand) g.brandNote=brand; } }
       save(); closeSheet(); toast(`${brand||'Equipment'}${u?' · marked in '+u:''} saved`); ctx.onDone?.(u,brand); render(); };
-    h.querySelector('#shDone').onclick=()=>apply(null);
-    h.querySelector('#scanFile').onchange=async ev=>{ const f=ev.target.files[0]; if(!f) return;
-      out.innerHTML=`<div class="banner">Reading the photo… first scan downloads the reader (~4 MB) once.</div>`;
-      try{ const bmp=await createImageBitmap(f); const sc=Math.min(1,1400/Math.max(bmp.width,bmp.height)); const c=document.createElement('canvas'); c.width=bmp.width*sc; c.height=bmp.height*sc; const x=c.getContext('2d'); x.drawImage(bmp,0,0,c.width,c.height);
-        const w=await getOCR(); const {data}=await w.recognize(c); const res=parseScan(data.text||'');
-        out.innerHTML=`<div class="grp"><h2>Detected</h2><div class="inset"><div class="kv"><b>Brand</b><span>${res.brand?esc(res.brand):'<span class="muted">not recognized</span>'}</span><b>Units</b><span>${res.unit?`<b>${res.unit}</b> <span class="muted small">(${esc(res.why)})</span>`:'<span class="muted">not visible</span>'}</span>${res.step?`<b>Stack step</b><span>${res.step} ${res.unit||''}</span>`:''}${res.nums.length?`<b>Numbers read</b><span class="mono small">${res.nums.slice(0,14).join(' ')}</span>`:''}</div></div>
-          <div class="foot">${res.raw?'Text seen: “'+esc(res.raw.slice(0,120))+'”':'No text found — try closer, with the label flat to the camera.'}</div></div>
-          <button class="big" id="scanApply" ${res.unit||res.brand?'':'disabled'}>Save ${res.brand?esc(res.brand)+' ':''}${res.unit?'· '+res.unit:''}</button>`;
-        if(res.brand) h.querySelector('#mBrand').value=res.brand; if(res.unit){ unit=res.unit; h.querySelectorAll('[data-u]').forEach(x=>x.classList.toggle('on',x.dataset.u===res.unit)); }
-        h.querySelector('#scanApply').onclick=()=>apply(res);
-      }catch(e){ out.innerHTML=`<div class="banner" style="background:var(--fill);color:var(--sec)">${e.message==='ocr-load'?'The text reader couldn’t load here (needs the hosted app and a connection the first time).':'Couldn’t read that photo.'} Set it by hand below.</div>`; } };
+    h.querySelector('#shDone').onclick=apply; h.querySelector('#scanApply').onclick=apply;
+    let bmp=null, run=0;
+    // Reads the whole photo, or the area around a tap at full resolution, so a small badge isn't shrunk away.
+    const read=async(box)=>{ const me=++run, res=h.querySelector('#scanRes'); res.innerHTML=`<div class="banner">${box?'Reading that spot…':'Reading the photo… the first scan downloads the reader (~4 MB) once.'}</div>`;
+      try{ const r=box||{x:0,y:0,w:bmp.width,h:bmp.height}, sc=Math.min(box?4:1,(box?1400:2200)/Math.max(r.w,r.h));
+        const c=document.createElement('canvas'); c.width=Math.round(r.w*sc); c.height=Math.round(r.h*sc); const x=c.getContext('2d'); x.imageSmoothingQuality='high'; x.drawImage(bmp,r.x,r.y,r.w,r.h,0,0,c.width,c.height);
+        const w=await getOCR(); const {data}=await w.recognize(c); if(me!==run||!h.contains(res)) return;
+        const f=parseScan(data.words||[]);
+        if(f.brand){ bIn.value=f.brand; drawPicks(); } if(f.unit){ unit=f.unit; h.querySelectorAll('[data-u]').forEach(b=>b.classList.toggle('on',b.dataset.u===f.unit)); }
+        const got=[f.brand&&`<b>Brand</b><span>${esc(f.brand)}</span>`, f.unit&&`<b>Units</b><span>${uL(f.unit)} <span class="muted small">(${esc(f.why)})</span></span>`, (f.brand||f.unit||box)&&f.nums.length>=3&&`<b>Numbers read</b><span class="mono small">${f.nums.slice(0,14).join(' ')}</span>`].filter(Boolean).join('');
+        const next=f.brand?'':(box?'Still can’t make out a brand there. Take a closer photo, or pick the brand below.':'No brand found. Tap the badge in the photo to zoom in on it.');
+        res.innerHTML=(got?`<div class="inset"><div class="kv">${got}</div></div>`:'')+(next?`<div class="foot">${next}</div>`:'<div class="foot">Check it below, then save.</div>');
+      }catch(e){ if(me===run&&h.contains(res)) res.innerHTML=`<div class="banner" style="background:var(--fill);color:var(--sec)">${e.message==='ocr-load'?'The text reader couldn’t load. It needs a connection the first time.':'Couldn’t read that photo.'} Pick the brand below.</div>`; } };
+    h.querySelector('#scanFile').onchange=async ev=>{ const f=ev.target.files[0]; ev.target.value=''; if(!f) return; run++;
+      try{ bmp?.close?.(); bmp=null; bmp=await createImageBitmap(f); }catch(_){ out.innerHTML='<div class="banner" style="background:var(--fill);color:var(--sec)">Couldn’t open that photo. Pick the brand below.</div>'; return; }
+      out.innerHTML=`<div class="grp"><div style="position:relative;border-radius:18px;overflow:hidden;cursor:zoom-in"><canvas id="scanPic" role="img" aria-label="Your photo. Tap the badge to zoom in on it." style="display:block;width:100%;height:auto"></canvas><div id="scanBox" hidden style="position:absolute;border:2px solid #fff;border-radius:10px;box-shadow:0 0 0 2000px rgba(0,0,0,.35);pointer-events:none"></div></div><div id="scanRes" style="margin-top:10px" aria-live="polite"></div></div>`;
+      const pc=out.querySelector('#scanPic'), k=Math.min(1,1000/Math.max(bmp.width,bmp.height)); pc.width=Math.round(bmp.width*k); pc.height=Math.round(bmp.height*k); pc.getContext('2d').drawImage(bmp,0,0,pc.width,pc.height);
+      pc.onclick=e=>{ const r=pc.getBoundingClientRect(), W=bmp.width, H=bmp.height, w=Math.min(W,Math.max(W,H)*.26), hh=Math.min(H,w*.6); const x=Math.max(0,Math.min(W-w,(e.clientX-r.left)/r.width*W-w/2)), y=Math.max(0,Math.min(H-hh,(e.clientY-r.top)/r.height*H-hh/2));
+        const bx=out.querySelector('#scanBox'); bx.hidden=false; bx.style.left=x/W*100+'%'; bx.style.top=y/H*100+'%'; bx.style.width=w/W*100+'%'; bx.style.height=hh/H*100+'%'; read({x,y,w,h:hh}); };
+      read(null); };
   }, {done:'Save'});
 }
 const KG=0.45359237;
