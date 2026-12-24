@@ -720,7 +720,7 @@ function seed(){
 
 // ---------- Exercise photos (Free Exercise DB, public domain) — load only when hosted ----------
 const IMG_BASE='images/';
-const BUILD='2026-12-24.1';
+const BUILD='2026-12-24.2';
 const PHOTOS_V='7'; // bump only when home photos change, so updates don't re-download them
 const VINTAGE_BASE='images/vintage-1980s-color/';
 const vintSrc=key=>`${VINTAGE_BASE}${key}.jpg?v=${PHOTOS_V}`;
@@ -1909,6 +1909,7 @@ function hrSetupSheet(back){ openSheet('Set Up the Shortcut', `<div class="grp">
     <div><span><b>Find Health Samples.</b> Set Type to Heart Rate. In the Start Date row, change 7 days to 1 day. Set Sort by to Start Date and leave Limit off.</span></div>
     <div><span><b>Text.</b> Insert Health Samples, tap it, choose Start Date, set Date Format to ISO 8601 and turn on ISO 8601 Time. Press return. On the new line insert Health Samples again, tap it and choose Value.</span></div>
     <div><span><b>Copy to Clipboard.</b> It should pick up Text on its own.</span></div>
+    <div><span>In the Settings app, go to Apps, Shortcuts, Advanced and turn on <b>Allow Sharing Large Amounts of Data</b>. Without it, iPhone blocks the copy.</span></div>
     <div><span>Name the shortcut exactly <b>LiftPlan Heart Rate</b>, run it once, and allow access to Health.</span></div></div></div>
     <button class="big gray" id="hrName">Copy the name</button><a class="big yt" href="shortcuts://create-shortcut">Open Shortcuts</a>`, h=>{ h.querySelector('#hrName').onclick=()=>navigator.clipboard.writeText('LiftPlan Heart Rate').then(()=>toast('Copied')).catch(()=>toast('Copying is blocked here')); h.querySelector('#shCancel').onclick=back||closeSheet; }, {cancel:back?'Back':'Done'}); }
 
