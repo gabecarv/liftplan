@@ -465,7 +465,7 @@ pre.ics{font-family:var(--mono);font-size:11px;background:var(--card);border-rad
 .plates{display:flex;align-items:center;gap:3px;background:none;border:0;padding:8px 0;cursor:pointer;color:var(--sec);font-size:13px}.plates i{font-style:normal;font-size:12px;font-weight:700;color:#14201c;border-radius:6px;padding:3px 6px}.plates span{margin-left:4px}
 .barbell{display:flex;align-items:center;gap:3px;height:140px;padding:0 16px;overflow:hidden}.barbell .rod{height:9px;background:var(--ter);flex:none;width:44px;border-radius:3px}.barbell .rod.end{width:26px}.barbell .collar{width:9px;height:26px;border-radius:3px;background:var(--sec);flex:none}.barbell button{flex:0 1 30px;min-width:0;border:0;padding:0;display:grid;place-items:center;border-radius:6px;font:700 12px var(--font);color:#14201c;cursor:pointer}
 .pstrip{grid-column:1/-1;background:var(--tint-soft);border-radius:18px;padding:11px 10px 6px;margin:2px 0 6px;min-width:0;-webkit-user-select:none;user-select:none}.pssum{text-align:center;font-size:14.5px;color:var(--sec);font-variant-numeric:tabular-nums}.pssum b{color:var(--label);font-size:17px}
-.pstrip button{border:0;padding:0;font:700 12px var(--font);color:#14201c;cursor:pointer;touch-action:manipulation}.psbar{display:flex;align-items:center;justify-content:center;gap:2px;height:70px}.psbar button{flex:0 1 28px;min-width:0;border-radius:6px;overflow:hidden}.psbar i{flex:none;background:var(--ter)}.psbar .e{width:12px;height:8px;border-radius:3px}.psbar .c{width:6px;height:20px;border-radius:2px;background:var(--sec)}.psbar span{flex:0 1 84px;min-width:34px;height:15px;border-radius:3px;background:var(--ter);color:#14201c;font-size:11px;font-weight:700;line-height:15px;text-align:center}
+.pstrip button{border:0;padding:0;font:700 12px var(--font);color:#14201c;cursor:pointer;touch-action:manipulation}.psbar{display:flex;align-items:center;justify-content:center;gap:2px;height:70px}.psbar button{flex:0 1 25px;min-width:0;border-radius:5px;overflow:hidden}.psbar button.v,.barbell button.v{writing-mode:vertical-rl;font-size:10px;line-height:1}.psbar i{flex:none;background:var(--ter)}.psbar .e{width:12px;height:8px;border-radius:3px}.psbar .c{width:6px;height:20px;border-radius:2px;background:var(--sec)}.psbar span{flex:0 1 84px;min-width:34px;height:15px;border-radius:3px;background:var(--ter);color:#14201c;font-size:11px;font-weight:700;line-height:15px;text-align:center}
 .psadd{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}.psadd button{height:44px;border-radius:12px;font-size:16px}.psadd button:active{transform:scale(.95)}.psft{display:flex;align-items:center;gap:14px;font-size:12.5px;color:var(--sec)}.psft span{flex:1}.psft button{background:none;color:var(--tint);font-size:13.5px;min-height:38px}
 .exf .plates{flex-wrap:wrap;justify-content:flex-end;min-width:0}.exf .addset{white-space:nowrap;flex:none}.pssum b{white-space:nowrap}
 .pltot{padding-bottom:4px}.pltot input{width:170px}.plsum{text-align:center;color:var(--sec);font-size:15px;min-height:22px;font-variant-numeric:tabular-nums}
@@ -739,7 +739,7 @@ function seed(){
 
 // ---------- Exercise photos (Free Exercise DB, public domain) — load only when hosted ----------
 const IMG_BASE='images/';
-const BUILD='2026-12-24.9';
+const BUILD='2026-12-24.10';
 const PHOTOS_V='7'; // bump only when home photos change, so updates don't re-download them
 const VINTAGE_BASE='images/vintage-1980s-color/';
 const vintSrc=key=>`${VINTAGE_BASE}${key}.jpg?v=${PHOTOS_V}`;
@@ -2047,7 +2047,9 @@ function pickExercise(title, cb){
     q.oninput=draw; draw();
   });
 }
-const PLATES={lbs:[[45,'#5b93c9',1],[35,'#d9a35f',.9],[25,'#6fb48c',.78],[10,'#9aa3a0',.62],[5,'#9d86c6',.5],[2.5,'#d08383',.42]],kg:[[25,'#d08383',1],[20,'#5b93c9',1],[15,'#d9a35f',.9],[10,'#6fb48c',.8],[5,'#9aa3a0',.6],[2.5,'#9d86c6',.5],[1.25,'#7fb6cc',.42]]};
+/** Weight, colour, height (share of the biggest plate) and thickness in px. */
+const PLATES={lbs:[[45,'#5b93c9',1,25],[35,'#d9a35f',.9,22],[25,'#6fb48c',.78,19],[10,'#9aa3a0',.62,16],[5,'#9d86c6',.5,13],[2.5,'#d08383',.42,11]],kg:[[25,'#d08383',1,25],[20,'#5b93c9',1,22],[15,'#d9a35f',.9,20],[10,'#6fb48c',.8,17],[5,'#9aa3a0',.6,14],[2.5,'#9d86c6',.5,12],[1.25,'#7fb6cc',.42,11]]};
+const plateCls=p=>p[0]%1?' class="v"':'';
 function platesFor(total,bar,u){ let rem=+((total-bar)/2).toFixed(3); const out=[]; if(rem<0) return {out,left:rem}; for(const p of PLATES[u]) while(rem>=p[0]-1e-6){ out.push(p); rem=+(rem-p[0]).toFixed(3); } return {out,left:rem}; }
 /** Works both ways: tap the plates on one side to get the total, or type a total to get the plates. `use` = {label, go(total)} fills a set. */
 function plateSheet(total,u,use){
@@ -2059,7 +2061,7 @@ function plateSheet(total,u,use){
     const $=q=>h.querySelector(q), inp=$('#plT');
     const draw=typing=>{ if(!typing) inp.value=fw(t); const each=+side.reduce((a,p)=>a+p[0],0).toFixed(3);
       $('#plSum').textContent=left<0?`Lighter than the ${bar()} ${uL(u)} bar`:(each?`${bar()} bar + ${+each.toFixed(2)} each side`:'Just the bar')+(left>0?`. ${fw(left*2)} ${uL(u)} left over`:'')+(other?` · ${showIn(u==='kg'?t/KG:t*KG,other)} ${uL(other)}`:'');
-      $('#plBar').innerHTML=`<i class="rod"></i><i class="collar"></i>${side.map((p,i)=>`<button data-off="${i}" aria-label="Take off ${p[0]}" style="background:${p[1]};height:${p[2]*100}px">${p[0]}</button>`).join('')}<i class="rod end"></i>`;
+      $('#plBar').innerHTML=`<i class="rod"></i><i class="collar"></i>${side.map((p,i)=>`<button data-off="${i}"${plateCls(p)} aria-label="Take off ${p[0]}" style="background:${p[1]};height:${p[2]*100}px;flex-basis:${Math.round(p[3]*1.2)}px">${p[0]}</button>`).join('')}<i class="rod end"></i>`;
       h.querySelectorAll('[data-p]').forEach(b=>{ const v=PLATES[u][b.dataset.p][0], n=side.filter(p=>p[0]===v).length; b.querySelector('em').textContent=n?`×${n}`:''; b.setAttribute('aria-label',`Add ${v}${n?`, ${n} on each side`:''}`); });
       h.querySelectorAll('[data-off]').forEach(b=>b.onclick=()=>{ side.splice(+b.dataset.off,1); tapped=true; fromPlates(); draw(); }); $('#plClr').hidden=!side.length;
       if(use){ $('#plUse').textContent=`Use ${fw(t)} ${uL(u)} for ${use.label}`; $('#plUse').disabled=!(t>0); } };
@@ -2076,14 +2078,16 @@ function plateSheet(total,u,use){
 function platesForLift(w,k,eu,id){ const g=w.sets.filter(x=>x.order===k); if(!g.length) return; const n=g.find(x=>id?x.id===id:!x.done), s=n||g[g.length-1];
   plateSheet(+showIn(s.weight,eu)||0,eu,n&&{label:n.type==='W'?'warm-up':`set ${g.filter(x=>x.type!=='W').indexOf(n)+1}`,go:t=>{ const v=eu===DB.settings.unit?t:+(eu==='kg'?t/KG:t*KG).toFixed(3), old=n.weight||0;
     if(n.type!=='W') g.slice(g.indexOf(n)+1).forEach(x=>{ if(!x.done&&x.type!=='W'&&(x.weight||0)===old) x.weight=v; }); n.weight=v; save(); render(); }}); }
-/** The loaded bar under a weight box: typing redraws the plates, tapping plates changes the number. Stays open after the keypad closes so nothing jumps under a finger. */
+/** The loaded bar under a weight box: typing redraws the plates, tapping plates changes the number. Closes on a tap anywhere else, but not when only the keypad closes, since that can be covering it. */
+function closeStrip(ev){ const el=document.querySelector('.pstrip'), path=ev.composedPath(); if(!el||(ev.type==='focusin'?!/^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName):Date.now()-el._at<450)) return; /* the tap that opened it can land elsewhere once the rows move */ if(!path.includes(el)&&!path.includes(el._inp)) el.remove(); }
+['click','focusin'].forEach(k=>document.getElementById('app').addEventListener(k,closeStrip));
 function plateStrip(w,inp){ const id=inp.dataset.s, u=inp.dataset.eu, grid=inp.closest('.setgrid'); if(!grid||grid.querySelector(`.pstrip[data-for="${id}"]`)) return; document.querySelectorAll('.pstrip').forEach(x=>x.remove());
-  const el=document.createElement('div'), bar=DB.settings.bar[u], s=w.sets.find(x=>x.id===id); el.className='pstrip'; el.dataset.for=id; grid.querySelector(`[data-chk="${id}"]`).after(el);
+  const el=document.createElement('div'), bar=DB.settings.bar[u], s=w.sets.find(x=>x.id===id); el.className='pstrip'; el.dataset.for=id; el._inp=inp; el._at=Date.now(); const ck=grid.querySelector(`[data-chk="${id}"]`), gr=ck.nextElementSibling; (gr?.classList.contains('sgrip')?gr:ck).after(el);
   el.innerHTML=`<div class="pssum" aria-live="polite"></div><div class="psbar"></div><div class="psadd">${PLATES[u].map((p,i)=>`<button data-add="${i}" style="background:${p[1]}" aria-label="Add a ${p[0]} to each side">${p[0]}</button>`).join('')}</div><div class="psft"><span>Adds to both sides</span><button data-ps="clear">Clear</button><button data-ps="bar">Change bar</button></div>`;
   let side=[]; const put=l=>{ inp.value=fw(bar+2*l.reduce((a,p)=>a+p[0],0)); inp.dispatchEvent(new Event('input')); };
   const draw=()=>{ const t=parseFloat(inp.value)||0, q=platesFor(t||bar,bar,u); side=q.out; const each=+side.reduce((a,p)=>a+p[0],0).toFixed(2), L=uL(u);
     el.querySelector('.pssum').innerHTML=!t?`Empty bar is <b>${bar} ${L}</b>`:q.left<0?`Lighter than the ${bar} ${L} bar`:`${bar} bar + ${each} + ${each} = <b>${fw(bar+2*each)} ${L}</b>${q.left>0?`<br>${fw(q.left*2)} ${L} short of ${fw(t)}`:''}`;
-    const pl=(p,i)=>`<button data-off="${i}" aria-label="Take a ${p[0]} off each side" style="background:${p[1]};height:${Math.round(p[2]*62)}px">${p[0]}</button>`, R=side.map(pl);
+    const pl=(p,i)=>`<button data-off="${i}"${plateCls(p)} aria-label="Take a ${p[0]} off each side" style="background:${p[1]};height:${Math.round(p[2]*62)}px;flex-basis:${p[3]}px">${p[0]}</button>`, R=side.map(pl);
     el.querySelector('.psbar').innerHTML=`<i class="e"></i>${[...R].reverse().join('')}<i class="c"></i><span>${bar}</span><i class="c"></i>${R.join('')}<i class="e"></i>`; };
   inp._strip=draw; draw();
   el.addEventListener('pointerdown',e=>e.preventDefault()); el.addEventListener('mousedown',e=>e.preventDefault()); // keeps the keypad up
@@ -2101,7 +2105,7 @@ const GEAR='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="
 // ---------- Screen shape ----------
 /* iPhone Duo: Safari can't tell a page that the phone is folding, so the layout follows size, shape and safe areas. The crease is always the middle of the open screen. */
 const SHAPE={};
-function measure(){ let p=document.getElementById('inset'); if(!p){ p=document.createElement('div'); p.id='inset'; p.style.cssText='position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)'; document.body.appendChild(p); }
+function measure(){ let p=document.getElementById('inset'); if(!p){ p=document.createElement('div'); p.id='inset'; p.style.cssText='position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)'; document.body.appendChild(p); if(window.ResizeObserver) new ResizeObserver(()=>reshape()).observe(p,{box:'border-box'}); }
   const c=getComputedStyle(p), [T,Rt,B,L]=['Top','Right','Bottom','Left'].map(k=>parseFloat(c['padding'+k])||0), W=innerWidth, H=innerHeight, app=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
   const short=W>H&&H<480, two=W>=720&&W>H&&!short, tall=W>=600&&H>=W&&H>=780, rl=L>Rt+10, col=Math.max(L,Rt)>=64, rail=two||short||col;
   Object.assign(SHAPE,{short,two,tall,rail,rl,key:[short,two,tall,rail,rl].map(Number).join('')}); const w=Math.max(col?Math.max(L,Rt):0,72), b=document.body.classList, st=document.documentElement.style;
@@ -2109,7 +2113,7 @@ function measure(){ let p=document.getElementById('inset'); if(!p){ p=document.c
   st.setProperty('--rail',w+'px'); st.setProperty('--railtop',(col&&!short&&!two&&!tall?Math.max(T+8,256):col||(app&&two)?Math.max(T+8,short?108:128):T+12)+'px'); st.setProperty('--lw',Math.round(W/2-(rail&&rl?w:L))+'px'); }
 /** Folding, unfolding, turning or sharing the screen: same place, same workout, new layout. */
 function reshape(){ const k=SHAPE.key; measure(); if(k===SHAPE.key) return; const a=document.activeElement; if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&document.getElementById('app').contains(a)){ sidePane(); a.addEventListener('blur',()=>setTimeout(render,60),{once:true}); return; } render(); }
-addEventListener('resize',reshape);
+addEventListener('resize',reshape); addEventListener('pageshow',()=>reshape()); addEventListener('orientationchange',()=>setTimeout(reshape,300)); document.addEventListener('visibilitychange',()=>{ if(!document.hidden) setTimeout(reshape,250); });
 const liveW=()=>STATE.active?DB.workouts.find(x=>x.id===STATE.active):null;
 /** The set you're about to do, in the order shown in the log. */
 const nextSet=w=>[...w.sets].map((x,i)=>[x,i]).sort((a,b)=>a[0].order-b[0].order||a[1]-b[1]).map(x=>x[0]).find(x=>!x.done);
