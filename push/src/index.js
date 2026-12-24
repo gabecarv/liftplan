@@ -47,9 +47,11 @@ export class Phone extends DurableObject {
   async test(sub) { return this.send(sub, { title: 'LiftPlan notifications work', body: 'You’ll get one like this when it’s time for a set.' }); }
   async alarm() {
     const { sub, alerts } = Object.fromEntries(await this.ctx.storage.get(['sub', 'alerts'])); if (!sub || !alerts) return;
-    const now = Date.now(), due = alerts.filter(a => a.t <= now + 500), left = alerts.filter(a => a.t > now + 500), a = due.at(-1);
+    const now = Date.now(), due = alerts.filter(a => a.t <= now + 500), a = due.at(-1);
     // Send first: a failure throws and Cloudflare retries. After ten minutes the round has passed, so let it go.
     if (a && now - a.t < 600000) { const s = await this.send(sub, a); if (s === 404 || s === 410) return this.forget(); if (s === 429 || s >= 500) throw new Error('push service said ' + s); if (s >= 400) console.error('push rejected', s); }
+    // Read again: the timer may have changed while that was sending.
+    const left = (await this.ctx.storage.get('alerts') || []).filter(a => a.t > now + 500);
     if (left.length) { await this.ctx.storage.put('alerts', left); await this.ctx.storage.setAlarm(left[0].t); } else await this.ctx.storage.delete('alerts');
   }
   async send(sub, { title, body, t }) {
@@ -58,7 +60,7 @@ export class Phone extends DurableObject {
     const head = part({ typ: 'JWT', alg: 'ES256' }) + '.' + part({ aud: new URL(sub.endpoint).origin, exp: Math.floor(Date.now() / 1000) + 43200, sub: this.env.APP + '/liftplan/' });
     const key = await crypto.subtle.importKey('jwk', k.jwk, EC, false, ['sign']);
     const jwt = head + '.' + b64(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, key, enc.encode(head)));
-    const r = await fetch(sub.endpoint, { method: 'POST', headers: { TTL: '600', Urgency: 'high', Topic: 'liftplan-set', 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream', Authorization: `vapid t=${jwt}, k=${k.pub}` }, body: await seal(sub, JSON.stringify({ title, body, t })) });
+    const r = await fetch(sub.endpoint, { method: 'POST', headers: { TTL: '600', Urgency: 'high', Topic: 'liftplan-set', 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream', Authorization: 'vapid t=' + jwt + ', k=' + k.pub }, body: await seal(sub, JSON.stringify({ title, body, t })) });
     if (!r.ok) console.error(r.status, (await r.text()).slice(0, 200)); return r.status;
   }
 }

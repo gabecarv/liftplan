@@ -6,4 +6,4 @@ Sends set-timer alerts to the phone while LiftPlan is closed. Runs on Cloudflare
 - The signing keys are made on first use and stay inside Cloudflare. There are no secrets in this repo.
 - Workouts, reps and heart rate are never sent here.
 
-Deploy: Cloudflare dashboard, import this repo with the project name `liftplan-push`. Settings are in `wrangler.jsonc` at the top of the repo.
+Live at https://liftplan-push.gabecarv.workers.dev. First published 2026-12-24 through the Cloudflare connector. Pushing to GitHub does not update it: after changing `push/src/index.js`, publish it again with `npx wrangler deploy` or the connector.

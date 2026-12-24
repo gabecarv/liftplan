@@ -743,7 +743,7 @@ function seed(){
 
 // ---------- Exercise photos (Free Exercise DB, public domain) — load only when hosted ----------
 const IMG_BASE='images/';
-const BUILD='2026-12-24.14';
+const BUILD='2026-12-24.15';
 const PHOTOS_V='7'; // bump only when home photos change, so updates don't re-download them
 const VINTAGE_BASE='images/vintage-1980s-color/';
 const vintSrc=key=>`${VINTAGE_BASE}${key}.jpg?v=${PHOTOS_V}`;
@@ -2572,7 +2572,7 @@ function drillICS(d,list){ const f=t=>new Date(t).toISOString().replace(/[-:]/g,
   list.forEach(t=>{ const q=drillLift(t); L.push('BEGIN:VEVENT',`UID:set-${t}@liftplan`,`DTSTAMP:${f(Date.now())}`,`DTSTART:${f(t)}`,`DTEND:${f(t+5*60000)}`,`SUMMARY:Time for ${q.l.toLowerCase()}`,'DESCRIPTION:Do a set\\, then log it in LiftPlan.','TRANSP:TRANSPARENT','BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:Time for ${q.l.toLowerCase()}`,'TRIGGER:PT0S','END:VALARM','END:VEVENT'); });
   L.push('END:VCALENDAR'); return L.join('\r\n')+'\r\n'; }
 // Phone notifications, sent by the small service in push/ so they arrive with LiftPlan closed. Only alert times go there. Empty address = off, calendar alerts instead.
-const PUSH_URL='';
+const PUSH_URL='https://liftplan-push.gabecarv.workers.dev';
 const PUSH_KEY='liftplan.push', pushOK=()=>!!PUSH_URL&&'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
 let PU={}; try{ PU=JSON.parse(localStorage.getItem(PUSH_KEY)||'{}'); }catch(e){} const pushKeep=()=>{ try{ localStorage.setItem(PUSH_KEY,JSON.stringify(PU)); }catch(e){} };
 const pushOn=()=>pushOK()&&!!PU.on&&Notification.permission==='granted';
