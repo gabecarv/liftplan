@@ -720,7 +720,7 @@ function seed(){
 
 // ---------- Exercise photos (Free Exercise DB, public domain) — load only when hosted ----------
 const IMG_BASE='images/';
-const BUILD='2026-12-23.10';
+const BUILD='2026-12-24.1';
 const PHOTOS_V='7'; // bump only when home photos change, so updates don't re-download them
 const VINTAGE_BASE='images/vintage-1980s-color/';
 const vintSrc=key=>`${VINTAGE_BASE}${key}.jpg?v=${PHOTOS_V}`;
@@ -1868,7 +1868,10 @@ function workoutSheet(id, edit=false){
 }
 // ---------- Heart rate (Apple Watch → Health → Shortcut → here) ----------
 // Web apps can't read Apple Health, so a small Shortcut copies the readings and LiftPlan matches them to the workout by time.
-function parseHR(text){ const by=new Map(); const now=new Date();
+/** The quick shortcut copies every time first, then every reading. Pair them up, but only if the counts match. */
+function zipHR(text){ const re=/\d{4}-\d\d-\d\d[T ]\d\d:\d\d(?::\d\d(?:\.\d+)?)?\s?(?:Z|[+-]\d\d:?\d\d)?/g; const t=text.match(re)||[], v=text.replace(re,' ').match(/\d+(?:\.\d+)?/g)||[];
+  if(t.length<2||t.length!==v.length||text.search(/\d{4}-\d\d-\d\d/)<0) return null; const lastT=text.lastIndexOf(t[t.length-1]); if(/\d/.test(text.slice(0,lastT).replace(re,' '))) return null; return t.map((x,i)=>x+','+v[i]).join('\n'); }
+function parseHR(text){ text=String(text); text=zipHR(text)||text; const by=new Map(); const now=new Date();
   for(const raw of String(text).split(/\r?\n/)){ const l=raw.replace(/[\u00a0\u202f\u2009]/g,' ').trim(); const m=l.match(/^"?(.*?)"?((?:\s*[,;\t]\s*"?\d+(?:\.\d+)?\s*(?:count\/min|bpm|beats\/min)?"?)+)$/i); if(!m) continue; const nums=m[2].match(/\d+(?:\.\d+)?/g).map(Number), v=nums[nums.length-1]; if(v<30||v>240) continue;
     let d=m[1].replace(/"/g,'').replace(/\bat\b/i,' ').replace(/^Today/i,now.toDateString()).replace(/^Yesterday/i,new Date(now-864e5).toDateString()).trim(); let t=NaN; if(/^\d{4}-\d\d-\d\d/.test(d)){ d=d.replace(' ','T').replace(/\s*([+-]\d\d):?(\d\d)$/,'$1:$2'); t=Date.parse(d); } else t=Date.parse(d.replace(/,(?=\s*\d{1,2}:)/,'')); if(isNaN(t)) continue; (by.get(t)||by.set(t,[]).get(t)).push(v); }
   const out=[]; [...by.entries()].sort((a,b)=>a[0]-b[0]).forEach(([t,l])=>l.forEach((v,i)=>out.push([t+(l.length>1?i*60000/l.length:0),v]))); return out; }
@@ -1902,12 +1905,10 @@ function hrSheet(w,back){ const url='shortcuts://run-shortcut?name='+encodeURICo
     h.querySelector('#hrPaste').onclick=async()=>{ try{ take(await navigator.clipboard.readText()); }catch(e){ const b=h.querySelector('#hrBox'); b.hidden=false; b.scrollIntoView({block:'center'}); h.querySelector('#hrText').focus(); } };
     h.querySelector('#hrText').oninput=e=>{ if(e.target.value.length>20) take(e.target.value); }; h.querySelector('#hrFile').onchange=e=>{ const f=e.target.files[0]; if(f) f.text().then(take); };
     h.querySelector('#hrSetup').onclick=()=>hrSetupSheet(()=>hrSheet(w,back)); if(back) h.querySelector('#shCancel').onclick=back; }, {cancel:back?'Back':'Done'}); }
-function hrSetupSheet(back){ openSheet('Set Up the Shortcut', `<div class="grp"><div class="foot">In the Shortcuts app, tap + for a new shortcut and add these five actions in order.</div><div class="inset steps">
-    <div><span><b>Find Health Samples.</b> Set the type to Heart Rate. Add a filter: Start Date is in the last 6 hours. Sort by Start Date.</span></div>
-    <div><span><b>Repeat with Each.</b> It should pick up Health Samples on its own.</span></div>
-    <div><span><b>Text</b>, placed inside the repeat. Insert Repeat Item, tap it and choose Start Date with the ISO 8601 format and time included. Type a comma. Insert Repeat Item again and choose Value.</span></div>
-    <div><span><b>Combine Text</b>, placed after End Repeat. Combine Repeat Results with New Lines.</span></div>
-    <div><span><b>Copy to Clipboard.</b></span></div>
+function hrSetupSheet(back){ openSheet('Set Up the Shortcut', `<div class="grp"><div class="foot">In the Shortcuts app, tap + for a new shortcut and add these three actions in order.</div><div class="inset steps">
+    <div><span><b>Find Health Samples.</b> Set Type to Heart Rate. In the Start Date row, change 7 days to 1 day. Set Sort by to Start Date and leave Limit off.</span></div>
+    <div><span><b>Text.</b> Insert Health Samples, tap it, choose Start Date, set Date Format to ISO 8601 and turn on ISO 8601 Time. Press return. On the new line insert Health Samples again, tap it and choose Value.</span></div>
+    <div><span><b>Copy to Clipboard.</b> It should pick up Text on its own.</span></div>
     <div><span>Name the shortcut exactly <b>LiftPlan Heart Rate</b>, run it once, and allow access to Health.</span></div></div></div>
     <button class="big gray" id="hrName">Copy the name</button><a class="big yt" href="shortcuts://create-shortcut">Open Shortcuts</a>`, h=>{ h.querySelector('#hrName').onclick=()=>navigator.clipboard.writeText('LiftPlan Heart Rate').then(()=>toast('Copied')).catch(()=>toast('Copying is blocked here')); h.querySelector('#shCancel').onclick=back||closeSheet; }, {cancel:back?'Back':'Done'}); }
 
