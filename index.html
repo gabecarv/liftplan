@@ -236,8 +236,8 @@ textarea{text-align:left;font-family:var(--mono);font-size:12px;min-height:140px
 .otile .box img.vint{filter:sepia(.14) contrast(1.04) saturate(1.05)}
 .slide .img::after,.ftile .pic::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 55%,rgba(60,40,20,.25) 100%);pointer-events:none}
 /* raised centre tab */
-.tabbar button.center{flex:none;width:64px;margin:-22px 2px 0;position:relative}
-.tabbar button.center .orb{width:56px;height:56px;border-radius:18px;background:var(--label);color:var(--bg);display:grid;place-items:center;box-shadow:0 10px 24px rgba(38,43,41,.28)}
+.tabbar button.center{flex:none;width:64px;margin:-22px 2px 0;padding:0 0 3px;position:relative;color:var(--label);font-weight:600}#app.home .tabbar button.center{color:var(--label)}
+.tabbar button.center .orb{width:50px;height:50px;border-radius:17px;background:var(--label);color:var(--bg);display:grid;place-items:center;box-shadow:0 10px 24px rgba(38,43,41,.28)}
 .tabbar button.center .orb svg{width:26px;height:26px;stroke:var(--bg)}
 .tabbar button.center.on .orb{background:var(--tint)}
 
@@ -509,7 +509,7 @@ a.big{display:block;text-align:center;text-decoration:none}.steps b{font-weight:
 body.rail{padding-right:var(--rail)}body.rail.rail-left{padding-right:max(0px,env(safe-area-inset-right,0px));padding-left:var(--rail)}
 .rail .tabbar{position:fixed;top:0;bottom:0;right:0;left:auto;width:var(--rail);flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;border-top:0;border-left:1px solid var(--sep);background:var(--bg)!important;backdrop-filter:none;-webkit-backdrop-filter:none;padding:var(--railtop) 0 calc(10px + env(safe-area-inset-bottom,0px))}
 .rail.rail-left .tabbar{right:auto;left:0;border-left:0;border-right:1px solid var(--sep)}
-.rail .tabbar button{flex:0 1 58px;width:64px;min-height:44px;justify-content:center}.rail .tabbar button.center{flex:0 0 60px;margin:4px 0;order:9;position:static;transform:none}.rail .tabbar button.center .orb{width:52px;height:52px;margin:0}
+.rail .tabbar button{flex:0 1 58px;width:64px;min-height:44px;justify-content:center}.rail .tabbar button.center{flex:0 0 70px;margin:4px 0;order:9;position:static;transform:none}.rail .tabbar button.center .orb{width:52px;height:52px;margin:0}
 .rail main{padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))!important}
 .rail .livebar{bottom:calc(14px + env(safe-area-inset-bottom,0px))!important}.rail #app.haslive main{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))!important}
 .rail .actionbar{bottom:0!important}.rail .toast{bottom:calc(24px + env(safe-area-inset-bottom,0px))!important}
@@ -721,7 +721,7 @@ function seed(){
 
 // ---------- Exercise photos (Free Exercise DB, public domain) — load only when hosted ----------
 const IMG_BASE='images/';
-const BUILD='2026-12-24.3';
+const BUILD='2026-12-24.4';
 const PHOTOS_V='7'; // bump only when home photos change, so updates don't re-download them
 const VINTAGE_BASE='images/vintage-1980s-color/';
 const vintSrc=key=>`${VINTAGE_BASE}${key}.jpg?v=${PHOTOS_V}`;
@@ -2052,7 +2052,7 @@ function restPane(){ const r=restState(), a=document.querySelector('#side #cpR')
 function render(){ if(!SHAPE.key) measure(); renderMain(); sidePane(); benchView(); document.body.style.background=getComputedStyle(document.getElementById('app')).getPropertyValue('--bg').trim(); }
 function renderMain(){
   const live=!!(STATE.active&&!STATE.min);
-  document.getElementById('tabbar').innerHTML = TABS.map(([k,l,p])=>k==='start'?`<button class="center ${STATE.active?'on':''}" data-tab="start" aria-label="${STATE.active?'Return to workout':'Start workout'}"><span class="orb"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${p}"/></svg></span></button>`:`<button class="${!live&&(STATE.tab===k||{routines:'today',settings:'today',history:'trends'}[STATE.tab]===k)?'on':''}" data-tab="${k}" aria-label="${l}"><svg viewBox="0 0 24 24"><path d="${p}"/></svg>${l}</button>`).join('');
+  document.getElementById('tabbar').innerHTML = TABS.map(([k,l,p])=>k==='start'?`<button class="center ${STATE.active?'on':''}" data-tab="start" aria-label="${STATE.active?'Return to workout':'Start workout'}"><span class="orb"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${p}"/></svg></span>${STATE.active?'Resume':'Start'}</button>`:`<button class="${!live&&(STATE.tab===k||{routines:'today',settings:'today',history:'trends'}[STATE.tab]===k)?'on':''}" data-tab="${k}" aria-label="${l}"><svg viewBox="0 0 24 24"><path d="${p}"/></svg>${l}</button>`).join('');
   document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{ if(SHAPE.two) closeSheet(); if(b.dataset.tab==='start'){ if(STATE.active){ STATE.min=false; STATE._enter=true; document.getElementById('main').scrollTop=0; render(); } else quickStart(); return; } if(STATE.active) STATE.min=true; if(STATE.tab!==b.dataset.tab){ STATE.selecting=false; STATE.selected.clear(); STATE.targetRoutine=null; } STATE.tab=b.dataset.tab; STATE._enter=true; document.getElementById('main').scrollTop=0; render(); });
   const v=document.getElementById('view'); const ta=document.getElementById('topActions'); ta.innerHTML=''; ta.style.minWidth='';
   v.classList.remove('enter'); if(STATE._enter){ void v.offsetWidth; v.classList.add('enter'); STATE._enter=false; }
