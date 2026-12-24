@@ -601,7 +601,7 @@ let STATE = { tab:'today', weekAnchor: todayKey(), selDay: todayKey(), active:nu
               q:'', grp:'all', equip:'all', selecting:false, selected:new Set(), targetRoutine:null,
               nearby:[], nearbyState:'idle', nearbyQuery:'', here:null };
 
-function save(){ try{ localStorage.setItem(KEY, JSON.stringify(DB)); STATE.saveFailed=false; }
+function save(){ pushSoon(); try{ localStorage.setItem(KEY, JSON.stringify(DB)); STATE.saveFailed=false; }
   catch(e){ if(!STATE.saveFailed){ STATE.saveFailed=true; toast('Storage is full or blocked. Export a backup from Settings.'); } } }
 function load(){ let raw=null; try{ raw=localStorage.getItem(KEY); if(raw){ DB=migrate(JSON.parse(raw)); return true; } }
   catch(e){ try{ if(raw) localStorage.setItem(KEY+'.damaged',raw); }catch(_){} } return false; }
@@ -743,7 +743,7 @@ function seed(){
 
 // ---------- Exercise photos (Free Exercise DB, public domain) — load only when hosted ----------
 const IMG_BASE='images/';
-const BUILD='2026-12-24.13';
+const BUILD='2026-12-24.14';
 const PHOTOS_V='7'; // bump only when home photos change, so updates don't re-download them
 const VINTAGE_BASE='images/vintage-1980s-color/';
 const vintSrc=key=>`${VINTAGE_BASE}${key}.jpg?v=${PHOTOS_V}`;
@@ -2556,21 +2556,42 @@ function drillSetup(){ const L=quickLifts(), id=o=>L.find(q=>q.one===o).id, was=
     <button class="big" id="drS">${was?'Update Timer':'Start Timer'}</button>`, h=>{
     const show=()=>{ h.querySelectorAll('[data-de]').forEach(b=>b.classList.toggle('on',b.dataset.de===kind)); h.querySelectorAll('[data-dm]').forEach(b=>b.classList.toggle('on',+b.dataset.dm===every)); const D=mk(), R=ahead(D), nm=t=>L.find(q=>q.id===drillEx(D,t)).l; h.querySelector('#drF').textContent=R.length?(kind==='both'&&R[1]?`${R.length} rounds, taking turns. ${nm(R[0])} at ${tm(R[0])}, then ${nm(R[1]).toLowerCase()} at ${tm(R[1])}.`:`${R.length} round${R.length===1?'':'s'}, ${was?'next':'first'} at ${tm(R[0])}.`):'That ends before the first round. Pick a later time.'; h.querySelector('#drS').disabled=!R.length; };
     h.querySelectorAll('[data-de]').forEach(b=>b.onclick=()=>{ kind=b.dataset.de; show(); }); h.querySelectorAll('[data-dm]').forEach(b=>b.onclick=()=>{ every=+b.dataset.dm; show(); }); h.querySelector('#drU').onchange=ev=>{ until=+ev.target.value; show(); }; show();
-    h.querySelector('#drS').onclick=()=>{ const d=mk(); if(!ahead(d).length) return show(); const old=DB.drill?.cal; DB.drill=d; DB.settings.drill={kind,every,end:new Date(until).getHours()}; save(); unlockSound(); drawQuick(); drillSheet(); if(old) toast('Delete the old alerts in Calendar, then add the new ones'); };
+    h.querySelector('#drS').onclick=()=>{ const d=mk(); if(!ahead(d).length) return show(); const old=DB.drill?.cal; DB.drill=d; DB.settings.drill={kind,every,end:new Date(until).getHours()}; save(); unlockSound(); drawQuick(); drillSheet(); if(old) toast(pushOn()?'Delete the old alerts in Calendar':'Delete the old alerts in Calendar, then add the new ones'); };
     if(was) h.querySelector('#shCancel').onclick=drillSheet; }, {cancel:was?'Back':'Cancel'}); }
 function drillSheet(){ const d=DB.drill, q=drillLift(); if(!d||!q) return drillSetup(); const T=drillTotal(d), nx=drillNext(d), due=drillDue(d), left=drillRounds(d).filter(t=>t>Date.now()&&t>d.cov), past=drillPast(d);
   openSheet('Set Timer', `<div class="tiles"><div class="tile"><div class="k">${due?'Due':'Next'}</div><div class="v">${due?'Now':nx?tm(nx).replace(/\s?([AP]M)/i,'<small> $1</small>'):'—'}</div></div>${T.by.length>1?T.by.map(b=>`<div class="tile"><div class="k">${b.q.l}</div><div class="v">${b.n}</div></div>`).join(''):`<div class="tile"><div class="k">Sets</div><div class="v">${T.sets}</div></div><div class="tile"><div class="k">Reps</div><div class="v">${T.reps}</div></div>`}</div>
     <button class="big" id="dsLog">Log ${q.l}</button>
     ${past.length?`<div class="grp"><h2>Rounds</h2><div class="inset">${past.map(x=>`<div class="cell tap" data-rd="${x.t}"><div class="ico-g rd ${x.s}">${{done:'✓',skip:'–',miss:'?'}[x.s]}</div><div class="body"><div class="t">${quickLifts().find(y=>y.id===x.ex)?.l||''}</div><div class="s">${tm(x.t)} · ${x.s==='done'?`${x.reps} rep${x.reps===1?'':'s'}`:x.s==='skip'?'Skipped':'Not answered'}</div></div><span class="chev">›</span></div>`).join('')}</div><div class="foot">${drillScore(past)}. Tap a round to change it.</div></div>`:''}
-    ${left.length?`<div class="grp"><h2>With your phone locked</h2><div class="inset"><div class="cell tap" id="dsCal"><div class="ico-g">🔔</div><div class="body"><div class="t">${d.cal?'Add the alerts again':'Turn on phone alerts'}</div><div class="s">${left.length} left, through your calendar</div></div><span class="chev">›</span></div></div><div class="foot">LiftPlan can only ring while it’s open on screen. Calendar alerts reach you when the phone is locked. When one goes off, open LiftPlan and it asks for your reps.</div></div>`:''}
+    ${pushOK()?pushHTML():left.length?`<div class="grp"><h2>With your phone locked</h2><div class="inset"><div class="cell tap" id="dsCal"><div class="ico-g">🔔</div><div class="body"><div class="t">${d.cal?'Add the alerts again':'Turn on phone alerts'}</div><div class="s">${left.length} left, through your calendar</div></div><span class="chev">›</span></div></div><div class="foot">LiftPlan can only ring while it’s open on screen. Calendar alerts reach you when the phone is locked. When one goes off, open LiftPlan and it asks for your reps.</div></div>`:''}
     <div class="grp"><div class="inset"><div class="cell tap" id="dsHr"><div class="ico-g hrt">♥</div><div class="body"><div class="t">Add heart rate</div><div class="s">Matches today’s readings to each set</div></div><span class="chev">›</span></div>${T.by.map(b=>`<div class="cell tap" data-all="${b.q.id}"><div class="body"><div class="t">Today’s ${b.q.l.toLowerCase()}</div></div><span class="chev">›</span></div>`).join('')}</div></div>
     <div class="grp"><div class="inset"><div class="cell tap btn-cell" id="dsEdit">Change Timer</div><div class="cell tap btn-cell red" id="dsStop">Stop Timer</div></div><div class="foot">Every ${d.every} minutes until ${tm(d.until)}${d.exs.length>1?', taking turns':''}.</div></div>`, h=>{ const on=(k,f)=>h.querySelector(k)?.addEventListener('click',f);
-    on('#dsLog',drillPrompt); h.querySelectorAll('[data-rd]').forEach(b=>b.onclick=()=>roundSheet(+b.dataset.rd)); on('#dsEdit',drillSetup); h.querySelectorAll('[data-all]').forEach(b=>b.onclick=()=>quickSheet(T.by.find(x=>x.q.id===b.dataset.all).q)); on('#dsHr',()=>hrSheet(null,drillSheet,{after:()=>quickSheet(q)}));
+    wirePush(h); on('#dsLog',drillPrompt); h.querySelectorAll('[data-rd]').forEach(b=>b.onclick=()=>roundSheet(+b.dataset.rd)); on('#dsEdit',drillSetup); h.querySelectorAll('[data-all]').forEach(b=>b.onclick=()=>quickSheet(T.by.find(x=>x.q.id===b.dataset.all).q)); on('#dsHr',()=>hrSheet(null,drillSheet,{after:()=>quickSheet(q)}));
     on('#dsStop',()=>{ closeSheet(); drillEnd(d.cal?'Timer stopped. Delete the remaining alerts in Calendar.':'Timer stopped'); });
     on('#dsCal',()=>icsSheet([],{n:`${left.length} alert${left.length===1?'':'s'}`,text:()=>drillICS(d,left),back:drillSheet,used:()=>{ d.cal=true; save(); }})); }, {cancel:'Done'}); }
 function drillICS(d,list){ const f=t=>new Date(t).toISOString().replace(/[-:]/g,'').replace(/\.\d+/,''), L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//LiftPlan//EN','CALSCALE:GREGORIAN','X-WR-CALNAME:LiftPlan'];
   list.forEach(t=>{ const q=drillLift(t); L.push('BEGIN:VEVENT',`UID:set-${t}@liftplan`,`DTSTAMP:${f(Date.now())}`,`DTSTART:${f(t)}`,`DTEND:${f(t+5*60000)}`,`SUMMARY:Time for ${q.l.toLowerCase()}`,'DESCRIPTION:Do a set\\, then log it in LiftPlan.','TRANSP:TRANSPARENT','BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:Time for ${q.l.toLowerCase()}`,'TRIGGER:PT0S','END:VALARM','END:VEVENT'); });
   L.push('END:VCALENDAR'); return L.join('\r\n')+'\r\n'; }
+// Phone notifications, sent by the small service in push/ so they arrive with LiftPlan closed. Only alert times go there. Empty address = off, calendar alerts instead.
+const PUSH_URL='';
+const PUSH_KEY='liftplan.push', pushOK=()=>!!PUSH_URL&&'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+let PU={}; try{ PU=JSON.parse(localStorage.getItem(PUSH_KEY)||'{}'); }catch(e){} const pushKeep=()=>{ try{ localStorage.setItem(PUSH_KEY,JSON.stringify(PU)); }catch(e){} };
+const pushOn=()=>pushOK()&&!!PU.on&&Notification.permission==='granted';
+const pushCall=async(path,body)=>{ const r=await fetchT(PUSH_URL+path,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{},12000); if(!r.ok) throw new Error('push '+r.status); return r.json(); };
+const pushAlerts=()=>{ const d=DB.drill, now=Date.now(); return d?drillRounds(d).filter(t=>t>now&&t>d.cov).map(t=>({t,title:`Time for ${drillLift(t).l.toLowerCase()}`,body:'Do your set, then tap to log it.'})):[]; };
+var pushT, pushQ=Promise.resolve();
+/** After any change, send the remaining rounds if they differ from what the service already has. */
+function pushSoon(){ if(!PUSH_URL) return; clearTimeout(pushT); pushT=setTimeout(pushSync,600); }
+function pushSync(){ return pushQ=pushQ.then(async()=>{ if(!pushOn()) return; const alerts=pushAlerts(), sig=alerts.map(a=>a.t+a.title).join(); if(sig===(PU.sig||'')) return;
+  const sub=await (await navigator.serviceWorker.ready).pushManager.getSubscription(); if(!sub){ PU.on=false; pushKeep(); return; }
+  await pushCall('/schedule',{id:PU.id,sub:sub.toJSON(),alerts}); PU.sig=sig; pushKeep(); STATE.pushBad=false; }).catch(()=>{ STATE.pushBad=true; }); }
+async function pushEnable(){ if(await Notification.requestPermission()!=='granted') throw new Error('Notifications are blocked. Turn them on in iPhone Settings, Notifications, LiftPlan.');
+  const {key}=await pushCall('/key'), raw=Uint8Array.from(atob(key.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)), pm=(await navigator.serviceWorker.ready).pushManager; let sub=await pm.getSubscription();
+  if(sub&&PU.key!==key){ await sub.unsubscribe(); sub=null; } sub??=await pm.subscribe({userVisibleOnly:true,applicationServerKey:raw}); PU={id:PU.id||crypto.randomUUID(),on:true,key,sig:null}; pushKeep(); await pushSync(); if(STATE.pushBad) throw new Error('Couldn’t reach the notification service. LiftPlan will keep trying.'); }
+async function pushDisable(){ await pushCall('/off',{id:PU.id}); PU.on=false; PU.sig=null; pushKeep(); }
+['visibilitychange','online'].forEach(k=>(k==='online'?window:document).addEventListener(k,()=>{ if(document.visibilityState==='visible') pushSoon(); }));
+function pushHTML(){ const on=pushOn(); return `<div class="grp"><h2>With your phone locked</h2><div class="inset"><div class="cell"><div class="ico-g">🔔</div><div class="body"><div class="t">Phone notifications</div><div class="s">${on?(STATE.pushBad?'Not updated, will retry':'On for every round'):'Off'}</div></div><button class="switch ${on?'on':''}" id="puSw" role="switch" aria-checked="${on}" aria-label="Phone notifications"></button></div>${on?'<div class="cell tap btn-cell" id="puTest">Send a Test</div>':''}</div><div class="foot">${on?'Tap a notification to open LiftPlan and log the set. They stop or update when you change the timer.':'Tells you when each round is due, even with LiftPlan closed.'}</div></div>`; }
+function wirePush(h){ const sw=h.querySelector('#puSw'); if(!sw) return; sw.onclick=async()=>{ sw.disabled=true; const cal=DB.drill?.cal; try{ if(pushOn()){ await pushDisable(); toast('Notifications off'); } else { await pushEnable(); toast(cal?'Notifications on. Delete the old alerts in Calendar.':'Notifications on'); if(DB.drill){ DB.drill.cal=false; save(); } } }catch(e){ toast(/^(Notif|Could)/.test(e.message)?e.message:'Couldn’t reach the notification service. Try again.'); } if(STATE._sheet==='Set Timer'&&h.contains(sw)) drillSheet(); };
+  h.querySelector('#puTest')?.addEventListener('click',async()=>{ try{ const sub=await (await navigator.serviceWorker.ready).pushManager.getSubscription(); await pushCall('/test',{id:PU.id,sub:sub.toJSON()}); toast('Sent. It should arrive in a few seconds.'); }catch(e){ toast('The test didn’t send. Turn notifications off and on, then try again.'); } }); }
 /** Runs each second while the app is open. Never covers a sheet or a live workout: those get a message instead. */
 function drillTick(){ const d=DB.drill; if(!d||document.visibilityState!=='visible') return; const now=Date.now(), due=drillDue(d,now), nx=drillNext(d,now);
   if(!nx&&(!due||now-due>d.every*60000)) return drillEnd();
@@ -2811,7 +2832,7 @@ function welcomeSheet(){
 const returning=load()&&DB.meta.seeded; migrate(DB); ensureLibrary(); DB.meta.seeded=true; resumeWorkout(); save();
 navigator.storage?.persist?.().catch(()=>{});
 loadNearby(); if(STATE.nearby.length) STATE.nearbyState='ok';
-render(); if(!returning) welcomeSheet();
+render(); pushSoon(); if(!returning) welcomeSheet();
 </script>
 
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").then(r=>{r.update();}).catch(()=>{});let refreshed=false;const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!had||refreshed)return;if(typeof STATE!=="undefined"&&STATE.active)return;refreshed=true;location.reload();});}</script>
