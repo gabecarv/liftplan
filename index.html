@@ -432,7 +432,7 @@ pre.ics{font-family:var(--mono);font-size:11px;background:var(--card);border-rad
 .worest,#wostrip{position:relative;display:flex;align-items:center;gap:8px;overflow:hidden}.worest[hidden],#wostrip[hidden]{display:none}
 .worest .fill,#wostrip .fill{position:absolute;left:0;top:0;bottom:0;transition:width .5s linear}.worest > *:not(.fill),#wostrip > *:not(.fill){position:relative}
 .worest button,#wostrip button{border:0;border-radius:12px;height:36px;min-width:50px;padding:0 11px;font:600 15px var(--font);background:rgba(255,255,255,.16);color:#fff;cursor:pointer;touch-action:manipulation}
-.worest{height:52px;margin:0 -10px 2px;border-radius:16px;background:#24302c;color:#fff;padding:0 8px}.worest .fill,#wostrip.rests .fill{background:#3d7f73}.worest.go,.worest.go .fill,#wostrip.go,#wostrip.go .fill{background:#2f7d57}.wotop .worest .rt{flex:1;text-align:center;font-size:23px;font-weight:600;color:#fff;font-variant-numeric:tabular-nums}
+.worest{height:52px;margin:0 -10px 2px;border-radius:16px;background:#24302c;color:#fff;padding:0 8px}.worest .fill,#wostrip.rests .fill{background:#3d7f73}.worest.go,.worest.go .fill,#wostrip.go,#wostrip.go .fill{background:#2f7d57}.worest.soon,.worest.soon .fill,#wostrip.soon,#wostrip.soon .fill,.restbar.soon,.restbar.soon .fill{background:#a8602a}.wotop .worest .rt{flex:1;text-align:center;font-size:23px;font-weight:600;color:#fff;font-variant-numeric:tabular-nums}
 .wotop{min-height:138px}.wotop.rests .bar,.wotop.rests .gymline{display:none}.wotop.rests .row{margin-bottom:7px}
 #wostrip{position:absolute;left:12px;right:12px;top:calc(100% + 5px);height:50px;border-radius:17px;background:var(--card);color:var(--label);box-shadow:0 6px 22px rgba(20,30,26,.16);padding:0 8px 0 14px;opacity:0;transform:translateY(-10px);pointer-events:none;transition:opacity .16s,transform .2s var(--ease)}#wostrip.on{opacity:1;transform:none;pointer-events:auto}
 #wostrip .fill{top:auto;height:3px;background:var(--tint)}#wostrip.rests .fill{top:0;height:auto}#wostrip.rests{background:#24302c;color:#fff}
@@ -739,7 +739,7 @@ function seed(){
 
 // ---------- Exercise photos (Free Exercise DB, public domain) — load only when hosted ----------
 const IMG_BASE='images/';
-const BUILD='2026-12-24.7';
+const BUILD='2026-12-24.8';
 const PHOTOS_V='7'; // bump only when home photos change, so updates don't re-download them
 const VINTAGE_BASE='images/vintage-1980s-color/';
 const vintSrc=key=>`${VINTAGE_BASE}${key}.jpg?v=${PHOTOS_V}`;
@@ -1622,8 +1622,20 @@ function toast(msg,undo){ const t=document.getElementById('toast'); t.textConten
   t.classList.add('show'); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),undo?6000:Math.max(1800,msg.length*55)); }
 /** Run a destructive change and offer to take it back. */
 function undoable(msg,fn){ const snap=JSON.stringify(DB), act=STATE.active; fn(); save(); toast(msg,()=>{ DB=JSON.parse(snap); STATE.active=act&&DB.workouts.some(w=>w.id===act)?act:STATE.active; save(); closeSheet(); render(); }); }
-let AC=null; function unlockSound(){ if(!DB.settings.sound) return; try{ AC??=new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==='suspended') AC.resume(); }catch(e){} }
-function chime(){ if(!DB.settings.sound||!AC) return; try{ [0,.18,.36].forEach((d,i)=>{ const o=AC.createOscillator(), g=AC.createGain(), t=AC.currentTime+d; o.frequency.value=i===2?1175:880; g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(.35,t+.02); g.gain.exponentialRampToValueAtTime(0.0001,t+.16); o.connect(g).connect(AC.destination); o.start(t); o.stop(t+.18); }); }catch(e){} try{ navigator.vibrate?.([120,60,120]); }catch(e){} }
+let AC=null; function unlockSound(){ if(!DB.settings.sound) return; try{ AC??=new (window.AudioContext||window.webkitAudioContext)(); if(AC.state!=='running') AC.resume().catch(()=>{}); }catch(e){} }
+// iPhone pauses sound after a lock or a call, and a reopened app starts silent. Any tap during a workout brings it back.
+['touchend','click'].forEach(k=>document.addEventListener(k,()=>{ if(STATE.active) unlockSound(); },{passive:true,capture:true}));
+function audioOut(c){ const d=c.createDynamicsCompressor(); d.threshold.value=-14; d.ratio.value=6; d.attack.value=.002; d.release.value=.12; const g=c.createGain(); g.gain.value=.8; d.connect(g).connect(c.destination); return d; }
+function ping(c,out,t,f,vol,len){ const o=c.createOscillator(), g=c.createGain(); o.frequency.value=f; g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+.003); g.gain.exponentialRampToValueAtTime(.0001,t+len); o.connect(g).connect(out); o.start(t); o.stop(t+len+.02); }
+function knock(c,out,t,f,vol,len){ const n=Math.ceil(c.sampleRate*len), b=c.createBuffer(1,n,c.sampleRate), d=b.getChannelData(0); for(let i=0;i<n;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/n,4); const q=c.createBufferSource(), h=c.createBiquadFilter(), g=c.createGain(); q.buffer=b; h.type='bandpass'; h.frequency.value=f; h.Q.value=1.2; g.gain.value=vol; q.connect(h).connect(g).connect(out); q.start(t); }
+/** Ringside bell, struck twice: rest is over. */
+function bellAt(c,t){ const out=audioOut(c); [0,.3].forEach((d,i)=>{ knock(c,out,t+d,3800,.5,.03); [[1,.42,1.9],[1.006,.25,1.7],[2.01,.3,1.2],[2.77,.2,.8],[4.1,.13,.45],[5.43,.08,.28]].forEach(([m,v,l])=>ping(c,out,t+d,880*m,v,i?l:l*.8)); }); }
+/** Wooden clapper, three quick knocks: five seconds left. */
+function clapAt(c,t){ const out=audioOut(c); [0,.15,.3].forEach(d=>{ knock(c,out,t+d,2100,1.6,.05); ping(c,out,t+d,1150,.55,.07); ping(c,out,t+d,1870,.3,.045); }); }
+function playSound(fn){ if(!DB.settings.sound||!AC) return; try{ fn(AC,AC.currentTime+.01); }catch(e){} }
+const chime=()=>{ playSound(bellAt); try{ navigator.vibrate?.([120,60,120]); }catch(e){} }, clapper=()=>{ playSound(clapAt); try{ navigator.vibrate?.(80); }catch(e){} };
+/** Lines each sound up with its exact second. Skipping or changing the rest cancels one that is about to play. */
+function restCues(left){ const end=STATE.restEnd; for(const [at,flag,fn,late] of [[5,'warned',clapper,1.5],[0,'rang',chime,3]]) if(STATE[flag]!==end&&left<=at+.6){ STATE[flag]=end; if(left>at-late) setTimeout(()=>{ if(STATE.restEnd===end) fn(); },Math.max(0,(left-at)*1000)); } }
 let WL=null; async function keepAwake(on){ try{ if(on&&DB.settings.awake&&'wakeLock' in navigator&&document.visibilityState==='visible'){ if(!WL||WL.released) WL=await navigator.wakeLock.request('screen'); } else if(!on&&WL){ const x=WL; WL=null; await x.release(); } }catch(e){} }
 document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'&&STATE.active) keepAwake(true); });
 /** Hand a file to the phone: share sheet where files are allowed, plain download otherwise. */
@@ -2505,7 +2517,7 @@ function exMenu(w,k){ const g=w.sets.filter(x=>x.order===k); if(!g.length) retur
     const mv=d=>{ const o=keys[i+d]; w.sets.forEach(x=>{ if(x.order===k) x.order=o; else if(x.order===o) x.order=k; }); if(w.plan){ [w.plan[k],w.plan[o]]=[w.plan[o],w.plan[k]]; } save(); closeSheet(); render(); }; on('#emU',()=>mv(-1)); on('#emDn',()=>mv(1));
     on('#emR',()=>{ closeSheet(); undoable(`Removed ${exName(exId)}`,()=>{ w.sets=w.sets.filter(x=>x.order!==k); }); render(); }); }, {cancel:'Done'});
   document.getElementById('shCancel').onclick=()=>{ closeSheet(); render(); }; }
-function setRest(sec){ STATE.restEnd=sec?Date.now()+sec*1000:null; STATE.restTot=sec||0; STATE.rang=false; const w=DB.workouts.find(x=>x.id===STATE.active); if(w){ if(sec) w.rest={end:STATE.restEnd,tot:sec}; else delete w.rest; } drawRest(); }
+function setRest(sec){ STATE.restEnd=sec?Date.now()+sec*1000:null; STATE.restTot=sec||0; const w=DB.workouts.find(x=>x.id===STATE.active); if(w){ if(sec) w.rest={end:STATE.restEnd,tot:sec}; else delete w.rest; } drawRest(); }
 /** Floating rest timer, shown on every tab while a workout is live. */
 function drawRest(){ drawRestBar(); restPane(); drawStrip(); }
 function restBy(d){ if(!d) return setRest(0); document.querySelector(`#restbar [data-d="${d}"]`)?.click(); }
@@ -2516,13 +2528,13 @@ function drawStrip(){ const el=document.getElementById('wostrip'), app=document.
   if(!el.firstChild){ el.innerHTML='<i class="fill"></i><button class="l" aria-label="Back to the top of the workout"><b></b><small></small></button><span class="rt"></span><button data-r="15" aria-label="15 seconds more">+15</button><button data-r="0">Skip</button>'; el.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>restBy(+b.dataset.r)); el.querySelector('.l').onclick=()=>main.scrollTo({top:0,behavior:'smooth'}); }
   const done=w.sets.filter(x=>x.done).length, tot=w.sets.length; el.hidden=false; el.classList.toggle('on',show); el.inert=!show; el.classList.toggle('rests',!!rs);
   el.querySelector('.l b').textContent=clock((Date.now()-w.startedAt)/1000); el.querySelector('.l small').textContent=`${done}/${tot} sets`;
-  const txt=rs?(rs.left<=0?'Go':`<small>Rest</small> ${rs.txt}`):`${big(vol(w))} <small>${uL()}</small>`; const rt=el.querySelector('.rt'); if(rt._t!==txt){ rt._t=txt; rt.innerHTML=txt; } el.querySelector('.fill').style.width=(rs?rs.pct:tot?done/tot*100:0)+'%';
-  if(rs){ cr.querySelector('.rt').textContent=rs.txt; cr.querySelector('.fill').style.width=rs.pct+'%'; } [el,cr].forEach(x=>x.classList.toggle('go',!!rs&&rs.left<=0)); }
+  const txt=rs?(rs.left<=0?'Go':`<small>${rs.left<=5?'Get set':'Rest'}</small> ${rs.txt}`):`${big(vol(w))} <small>${uL()}</small>`; const rt=el.querySelector('.rt'); if(rt._t!==txt){ rt._t=txt; rt.innerHTML=txt; } el.querySelector('.fill').style.width=(rs?rs.pct:tot?done/tot*100:0)+'%';
+  if(rs){ cr.querySelector('.rt').textContent=rs.txt; cr.querySelector('.fill').style.width=rs.pct+'%'; } [el,cr].forEach(x=>{ x.classList.toggle('go',!!rs&&rs.left<=0); x.classList.toggle('soon',!!rs&&rs.left>0&&rs.left<=5); }); }
 function drawRestBar(){ drawAdvice(); let b=document.getElementById('restbar'); const app=document.getElementById('app'); const on=!!(STATE.active&&STATE.restEnd); app.classList.toggle('resting',on); if(!on){ b?.remove(); return; }
   if(!b){ b=document.createElement('div'); b.id='restbar'; b.className='restbar'; b.innerHTML='<i class="fill"></i><button data-d="-15" aria-label="15 seconds less">−15</button><span role="timer"></span><button data-d="15" aria-label="15 seconds more">+15</button><button data-skip>Skip</button>'; app.appendChild(b);
-    b.querySelectorAll('[data-d]').forEach(x=>x.onclick=()=>{ const left=Math.max(0,STATE.restEnd-Date.now())+ +x.dataset.d*1000; if(left<=0) return setRest(0); STATE.restEnd=Date.now()+left; STATE.restTot=Math.max(STATE.restTot,left/1000); STATE.rang=false; const w=DB.workouts.find(y=>y.id===STATE.active); if(w){ w.rest={end:STATE.restEnd,tot:STATE.restTot}; save(); } drawRest(); }); b.querySelector('[data-skip]').onclick=()=>setRest(0); }
-  const left=(STATE.restEnd-Date.now())/1000; if(left<=0){ if(!STATE.rang){ STATE.rang=true; if(left>-3) chime(); } if(left<-12) return setRest(0); }
-  b.classList.toggle('go',left<=0); b.querySelector('span').textContent=left<=0?(SHAPE.rail?'Go':STATE.ready?'You’re ready':'Rest is up'):clock(Math.ceil(left)); b.querySelector('.fill').style.width=`${Math.max(0,Math.min(100,left/STATE.restTot*100))}%`; }
+    b.querySelectorAll('[data-d]').forEach(x=>x.onclick=()=>{ const left=Math.max(0,STATE.restEnd-Date.now())+ +x.dataset.d*1000; if(left<=0) return setRest(0); STATE.restEnd=Date.now()+left; STATE.restTot=Math.max(STATE.restTot,left/1000); const w=DB.workouts.find(y=>y.id===STATE.active); if(w){ w.rest={end:STATE.restEnd,tot:STATE.restTot}; save(); } drawRest(); }); b.querySelector('[data-skip]').onclick=()=>setRest(0); }
+  const left=(STATE.restEnd-Date.now())/1000; restCues(left); if(left<-12) return setRest(0);
+  b.classList.toggle('go',left<=0); b.classList.toggle('soon',left>0&&left<=5); b.querySelector('span').textContent=left<=0?(SHAPE.rail?'Go':STATE.ready?'You’re ready':'Rest is up'):clock(Math.ceil(left)); b.querySelector('.fill').style.width=`${Math.max(0,Math.min(100,left/STATE.restTot*100))}%`; }
 setInterval(()=>{ if(!STATE.active) return; const w=DB.workouts.find(x=>x.id===STATE.active); if(!w) return; const t=clock((Date.now()-w.startedAt)/1000); for(const i of ['aClock','lbClock']){ const c=document.getElementById(i); if(c) c.textContent=t; } drawRest(); },500);
 
 function finishWorkout(w){ const left=w.sets.filter(s=>!s.done), done=w.sets.length-left.length; const fill=left.filter(s=>s.reps||s.secs||s.dist);
@@ -2619,7 +2631,7 @@ function renderSettings(v,ta){
   const sampleCount=DB.workouts.filter(w=>w.sample).length;
   v.innerHTML=`<div class="grp"><h2>Units</h2><div class="inset"><div class="field"><label>Weight</label><span style="flex:1"></span><div class="seg" style="width:140px"><button class="${DB.settings.unit==='lbs'?'on':''}" data-unit="lbs">lbs</button><button class="${DB.settings.unit==='kg'?'on':''}" data-unit="kg">kg</button></div></div></div><div class="foot">Switching converts your whole history and routines.</div></div>
     <div class="grp"><h2>During a workout</h2><div class="inset"><div class="field"><label for="stRest">Rest between sets</label><span style="flex:1"></span><select id="stRest" style="width:auto;flex:none">${[...new Set([0,30,45,60,75,90,120,150,180,240,300,DB.settings.rest])].sort((a,b)=>a-b).map(n=>`<option value="${n}" ${n===DB.settings.rest?'selected':''}>${n?clock(n):'Off'}</option>`).join('')}</select></div>
-      ${[['sound','Chime when rest is over'],['awake','Keep the screen on']].map(([k,l])=>`<div class="field"><label>${l}</label><span style="flex:1"></span><button class="switch ${DB.settings[k]?'on':''}" data-sw="${k}" role="switch" aria-checked="${!!DB.settings[k]}" aria-label="${l}"></button></div>`).join('')}</div><div class="foot">The chime plays while LiftPlan is open on screen. iPhone doesn’t let web apps ring when locked or in the background.</div></div>
+      ${[['sound','Rest timer sounds'],['awake','Keep the screen on']].map(([k,l])=>`<div class="field"><label>${l}</label><span style="flex:1"></span><button class="switch ${DB.settings[k]?'on':''}" data-sw="${k}" role="switch" aria-checked="${!!DB.settings[k]}" aria-label="${l}"></button></div>`).join('')}</div><div class="foot">Three knocks at 5 seconds left, then a boxing bell when rest is over. They play while LiftPlan is open on screen, with your iPhone off silent. Turn this off and on to hear them.</div></div>
     <div class="grp"><h2>Apple Watch heart rate</h2><div class="inset"><div class="field"><label for="stAge">Your age</label><input type="number" id="stAge" inputmode="numeric" min="18" max="100" value="${DB.settings.age||''}" placeholder="For heart rate zones"></div><div class="cell tap" id="stHr"><div class="body"><div class="t">Set Up the Shortcut</div><div class="s">Brings readings in from Apple Health</div></div><span class="chev">›</span></div></div></div>
     <div class="grp"><h2>Gyms</h2><div class="inset"><div class="cell tap" id="setGyms"><div class="body"><div class="t">My Gyms</div><div class="s">${Object.keys(DB.gyms||{}).length} saved · current: ${currentGym()?esc(currentGym().name):'none'}</div></div><span class="chev">›</span></div></div></div>
     <div class="grp"><h2>Data</h2><div class="inset">
@@ -2643,7 +2655,7 @@ function renderSettings(v,ta){
   v.querySelector('#csvOut').onclick=()=>{ if(!DB.workouts.some(w=>w.endedAt)) return toast('No workouts to export yet'); saveFile(`LiftPlan workouts ${todayKey()}.csv`,'text/csv',exportCSV()); };
   v.querySelector('#stHr').onclick=()=>hrSetupSheet(); v.querySelector('#stAge').onchange=e=>{ const a=+e.target.value; if(a>=10&&a<=100) DB.settings.age=a; else delete DB.settings.age; save(); };
   v.querySelector('#stRest').onchange=e=>{ DB.settings.rest=+e.target.value; save(); };
-  v.querySelectorAll('[data-sw]').forEach(b=>b.onclick=()=>{ const k=b.dataset.sw; DB.settings[k]=!DB.settings[k]; save(); b.classList.toggle('on',DB.settings[k]); b.setAttribute('aria-checked',DB.settings[k]); if(k==='sound'&&DB.settings.sound){ unlockSound(); chime(); } });
+  v.querySelectorAll('[data-sw]').forEach(b=>b.onclick=()=>{ const k=b.dataset.sw; DB.settings[k]=!DB.settings[k]; save(); b.classList.toggle('on',DB.settings[k]); b.setAttribute('aria-checked',DB.settings[k]); if(k==='sound'&&DB.settings.sound){ unlockSound(); clapper(); setTimeout(chime,1100); } });
   v.querySelector('#bkCopy').onclick=()=>navigator.clipboard.writeText(JSON.stringify(DB)).then(()=>toast('Backup copied')).catch(()=>toast('Clipboard blocked'));
   v.querySelector('#bkPaste').onclick=()=>openSheet('Restore Backup',`<div class="grp"><div class="inset"><textarea id="bkText" placeholder="Paste JSON backup"></textarea></div></div>`,h=>{ h.querySelector('#shDone').onclick=()=>{ try{ restore(h.querySelector('#bkText').value); }catch(e){ toast('Not a LiftPlan backup'); } }; },{done:'Restore'});
   v.querySelector('#tplCopy').onclick=()=>navigator.clipboard.writeText(SAMPLE_PLAN.split('\n').slice(0,3).join('\n')).then(()=>toast('Template copied')).catch(()=>toast('Clipboard blocked'));
