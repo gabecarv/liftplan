@@ -210,8 +210,9 @@ def clock(W=118,H=112):
     "A clock whose hand runs backwards."
     return W,H,[G([C('navy',59,56,36),C('paper',59,56,29)],kind='obj'),R('ink',57,36,4,22,2),
                 G([R('red',-2,-25,4,27,2)],lambda t:(59,56,-360*t+90)),C('ink',59,56,4.5)],6.0
-SCENES=dict(push=(press,.5),pull=(lambda:pullup(350,196,1.52),.5),legs=(squat,.25),rest=(rest,.2),rack=(rack,0),week=(week,.9),
-            quick=(pushup,0),exercises=(pullup,.5),routines=(routines,.8),schedule=(schedule,.75),progress=(stack,.85),
+# Lifts on Home use the app's own animated lifter (runLifters in index.html); these scenes are the objects.
+SCENES=dict(rest=(rest,.2),rack=(rack,0),week=(week,.9),
+            routines=(routines,.8),schedule=(schedule,.75),progress=(stack,.85),
             gyms=(pin,0),split=(split,.8),inbox=(inbox,.6),scan=(scan,.1),history=(clock,0))
 # ---------------- SVG writer
 def tf(v):
