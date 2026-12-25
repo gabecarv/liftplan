@@ -6,5 +6,11 @@
   "display": "standalone",
   "background_color": "#f2f2f7",
   "theme_color": "#007aff",
-  "icons": [{"src": "icon-512.png", "sizes": "512x512", "type": "image/png"}, {"src": "icon-180.png", "sizes": "180x180", "type": "image/png"}]
+  "icons": [{"src": "icon-512.png", "sizes": "512x512", "type": "image/png"}, {"src": "icon-180.png", "sizes": "180x180", "type": "image/png"}],
+  "shortcuts": [
+    {"name": "Start workout", "url": "./index.html?go=start", "icons": [{"src": "icon-180.png", "sizes": "180x180", "type": "image/png"}]},
+    {"name": "Log push-ups and pull-ups", "url": "./index.html?go=log", "icons": [{"src": "icon-180.png", "sizes": "180x180", "type": "image/png"}]},
+    {"name": "Coach", "url": "./index.html?go=coach", "icons": [{"src": "icon-180.png", "sizes": "180x180", "type": "image/png"}]},
+    {"name": "Schedule", "url": "./index.html?go=schedule", "icons": [{"src": "icon-180.png", "sizes": "180x180", "type": "image/png"}]}
+  ]
 }

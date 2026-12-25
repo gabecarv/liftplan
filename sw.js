@@ -1,9 +1,9 @@
 // App shell: network first with a short wait, so weak gym signal never leaves a blank screen.
 // Photos and fonts: cache first, kept across releases.
-const C='liftplan-v62',IMG='liftplan-img-v1',EXT='liftplan-ext-v1',CAL='liftplan-cal';
+const C='liftplan-v63',IMG='liftplan-img-v1',EXT='liftplan-ext-v1',CAL='liftplan-cal',BADGE='liftplan-badge';
 const FILES=['./','./index.html','./calendar.html','./manifest.json','./icon.svg','./icon-180.png','./icon-512.png','./sounds/bell.mp3','./sounds/clapper.mp3'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))));self.skipWaiting();});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>![C,IMG,EXT,CAL].includes(k)).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>![C,IMG,EXT,CAL,BADGE].includes(k)).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
 const keep=(name,req,res)=>{if(res&&(res.ok||res.type==='opaque')){const cp=res.clone();caches.open(name).then(c=>c.put(req,cp)).catch(()=>{});}return res;};
 const cacheFirst=(name,req)=>caches.match(req).then(hit=>hit||fetch(req).then(r=>keep(name,req,r)));
 self.addEventListener('fetch',e=>{
@@ -22,5 +22,7 @@ self.addEventListener('fetch',e=>{
   })());
 });
 // Set-timer notifications. A new one replaces the last, so they don't pile up.
-self.addEventListener('push',e=>{let d={};try{d=e.data.json();}catch(_){}e.waitUntil(self.registration.showNotification(d.title||'Time for a set',{body:d.body||'Tap to log it.',icon:'./icon-180.png',tag:'liftplan-set',renotify:true}));});
+// The icon number counts rounds the same way as roundsLeft in index.html.
+const badge=async()=>{try{if(!self.navigator.setAppBadge)return;const r=await(await caches.open(BADGE)).match('./badge');if(!r)return;const {left}=await r.json(),now=Date.now();if(!left.length)return;await self.navigator.setAppBadge(left.filter(t=>t>now).length+(left.some(t=>t<=now)?1:0));}catch(_){}};
+self.addEventListener('push',e=>{let d={};try{d=e.data.json();}catch(_){}e.waitUntil(Promise.all([badge(),self.registration.showNotification(d.title||'Time for a set',{body:d.body||'Tap to log it.',icon:'./icon-180.png',tag:'liftplan-set',renotify:true})]));});
 self.addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(l=>{const c=l.find(x=>!x.url.includes('calendar.html'));return c?c.focus():self.clients.openWindow('./');}));});
