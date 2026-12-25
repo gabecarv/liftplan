@@ -502,6 +502,7 @@ select{cursor:pointer}
 .cues{background:var(--card);border-radius:20px;box-shadow:var(--shadow);padding:6px 16px}.cues div{display:flex;gap:11px;align-items:flex-start;padding:10px 0;font-size:15.5px;line-height:1.35}.cues div::before{content:"✓";flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:var(--tint-soft);color:var(--tint)}.cues .no::before{content:"✕";background:color-mix(in srgb,var(--red) 20%,transparent);color:var(--red)}
 a.big{display:block;text-align:center;text-decoration:none}.steps b{font-weight:600}
 .pimg{display:block;position:relative;overflow:hidden;width:100%;height:100%;z-index:1;border-radius:inherit}.pimg i{position:absolute;top:0;left:50%;height:100%;min-width:100%;aspect-ratio:3/2;transform:translateX(-50%);background-size:400% 400%}
+.qtm .hrt{color:#d9483b;width:27px;text-align:center}
 .ico-g.hrt{color:#d9483b;background:color-mix(in srgb,#d9483b 14%,transparent)}
 .zn{padding:8px 16px}.zn > div{display:grid;grid-template-columns:92px 1fr 50px;align-items:center;gap:10px;padding:7px 0;font-size:14.5px}.zn small{display:block;font-size:12px;color:var(--sec)}.zn b{height:14px;display:block}.zn i{display:block;height:100%;background:var(--red);border-radius:0 4px 4px 0}.zn em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;color:var(--sec)}
 .setgrid .rpe{height:42px;border:0;background:none;padding:0;font-size:15px;color:var(--ter);font-variant-numeric:tabular-nums}.setgrid .rpe.set{color:var(--label);font-weight:600;cursor:pointer}.setgrid .rpe:not(:disabled){cursor:pointer}
@@ -743,7 +744,7 @@ function seed(){
 
 // ---------- Exercise photos (Free Exercise DB, public domain) — load only when hosted ----------
 const IMG_BASE='images/';
-const BUILD='2026-12-24.15';
+const BUILD='2026-12-24.16';
 const PHOTOS_V='7'; // bump only when home photos change, so updates don't re-download them
 const VINTAGE_BASE='images/vintage-1980s-color/';
 const vintSrc=key=>`${VINTAGE_BASE}${key}.jpg?v=${PHOTOS_V}`;
@@ -2488,7 +2489,7 @@ function testDue(ex){ const now=Date.now(); if((DB.settings.testSnooze?.[ex]||0)
 const ago=t=>{ const d=Math.round((parseDay(todayKey())-parseDay(isoDay(new Date(t))))/864e5); return d<=0?'today':d===1?'yesterday':d<14?`${d} days ago`:`${Math.round(d/7)} weeks ago`; };
 function quickHTML(){ const t=todayKey(), wk=weekOf(t), L=quickLifts(), due=!DB.drill&&L.find(q=>testDue(q.id));
   return `<h2>Quick log</h2><div class="inset ql">${L.map(q=>{ const m=repsByDay(q.id); return `<div class="qr"><button class="qn" data-qo="${q.id}" aria-label="${q.l} details"><b>${q.l} ›</b><span>${(m[t]||0).toLocaleString()} today · ${weekTotal(m,wk).toLocaleString()} this week</span></button><button class="qb" data-qa="${q.id}" data-n="5" aria-label="Add 5 ${q.l}">+5</button><button class="qb" data-qa="${q.id}" data-n="10" aria-label="Add 10 ${q.l}">+10</button><button class="qb alt" data-qc="${q.id}" aria-label="Add another number of ${q.l}">•••</button></div>`; }).join('')}
-    ${due?`<div class="qt"><div><b>${testsOf(due.id).length?`Time for a ${due.one} max test`:`Set your ${due.one} baseline`}</b><span>One all-out set, when you’re fresh</span></div><button data-qlater="${due.id}">Later</button><button class="go" data-qtest="${due.id}">Test</button></div>`:''}${drillHTML()}</div>`; }
+    ${due?`<div class="qt"><div><b>${testsOf(due.id).length?`Time for a ${due.one} max test`:`Set your ${due.one} baseline`}</b><span>One all-out set, when you’re fresh</span></div><button data-qlater="${due.id}">Later</button><button class="go" data-qtest="${due.id}">Test</button></div>`:''}${drillHTML()}${quickHRRow()}</div>`; }
 /** Redraws only this card, so the rest of the home screen stays put. */
 function drawQuick(){ const el=document.getElementById('quick'); if(!el) return; el.innerHTML=quickHTML(); wireDrill(el); const L=quickLifts(), by=id=>L.find(q=>q.id===id);
   el.querySelectorAll('[data-qa]').forEach(b=>b.onclick=()=>quickTap(by(b.dataset.qa),+b.dataset.n)); el.querySelectorAll('[data-qc]').forEach(b=>b.onclick=()=>quickCustom(by(b.dataset.qc))); el.querySelectorAll('[data-qo]').forEach(b=>b.onclick=()=>quickSheet(by(b.dataset.qo)));
@@ -2536,7 +2537,9 @@ function roundSheet(t){ const d=DB.drill, x=d&&drillPast(d).find(y=>y.t===t); if
 function stepper(h){ const i=h.querySelector('#drN'); h.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{ i.value=Math.max(1,Math.round(+i.value||0)+ +b.dataset.st); }); return i; }
 function drillHTML(){ const d=DB.drill, q=drillLift(); if(!d||!q) return `<button class="qtm" data-dr="open"><span class="ti">⏱</span><span class="tx"><b>Set timer</b><span>Pull-up and push-up reminders</span></span><i>›</i></button>`;
   const due=drillDue(d), nx=drillNext(d), T=drillTotal(d); return `<div class="qt"><div data-dr="open" role="button"><b>${due?`Time for ${q.l.toLowerCase()}`:nx?`Next ${q.l.toLowerCase()} in <span class="drc">${clock(Math.ceil((nx-Date.now())/1000))}</span>`:'Last round done'}</b><span>${T.sets?T.txt+' so far':`Every ${d.every} min until ${tm(d.until)}`}</span></div>${due?'<button data-dr="skip">Skip</button><button class="go" data-dr="log">Log</button>':'<button data-dr="open">Details</button>'}</div>`; }
-function wireDrill(el){ el.querySelectorAll('[data-dr]').forEach(b=>b.onclick=()=>({open:()=>DB.drill?drillSheet():drillSetup(),skip:drillSkip,log:drillPrompt})[b.dataset.dr]()); }
+/** Heart rate on the home card, once there are sets today to match it to. */
+function quickHRRow(){ const t=todayKey(), l=DB.quick.filter(q=>isoDay(new Date(q.at))===t), n=l.filter(q=>q.hr).length; if(!l.length) return ''; return `<button class="qtm" data-qhr><span class="ti hrt">♥</span><span class="tx"><b>${n?'Update heart rate':'Add heart rate'}</b><span>${n?`${n} of ${l.length} sets today have it`:`For today’s ${l.length} set${l.length===1?'':'s'}, from your watch`}</span></span><i>›</i></button>`; }
+function wireDrill(el){ el.querySelector('[data-qhr]')?.addEventListener('click',()=>hrSheet(null,null,{after:()=>{ drawQuick(); const t=todayKey(), x=DB.quick.filter(q=>q.hr&&isoDay(new Date(q.at))===t).pop(); const q=x&&quickLifts().find(y=>y.id===x.ex); q?quickSheet(q):closeSheet(); }})); el.querySelectorAll('[data-dr]').forEach(b=>b.onclick=()=>({open:()=>DB.drill?drillSheet():drillSetup(),skip:drillSkip,log:drillPrompt})[b.dataset.dr]()); }
 function drillSkip(){ const d=DB.drill, t=d&&drillDue(d); if(!t) return; const cov=d.cov; d.cov=t; d.log[t]={s:'skip',ex:drillEx(d,t)}; save(); drawQuick(); const nx=drillNext(d); if(!nx) return drillEnd(); toast(`Skipped. ${drillLift(nx).l} at ${tm(nx)}`,()=>{ d.cov=cov; delete d.log[t]; save(); drawQuick(); }); }
 function drillEnd(msg){ const d=DB.drill; if(!d) return; const l=drillPast(d); d.log=drillSettle(d); if(l.length) DB.drills.push(d); DB.drill=null; save(); drawQuick(); toast(msg||(l.length?`Timer finished: ${drillScore(l)}`:'Set timer finished')); }
 /** Asks how many you did. Starts at your last number, so most rounds are one tap. */
