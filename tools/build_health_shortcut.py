@@ -13,7 +13,10 @@ import uuid
 SLOT = "\ufffc"
 # Health's name for the reading, the heading LiftPlan looks for, and how many days back to look.
 # One search that finds nothing stops the whole shortcut, so each looks back far enough to always find something. LiftPlan skips what it already has.
-READINGS = [("Sleep", "Sleep", 7), ("Heart Rate", "Heart", 2), ("Respiratory Rate", "Breathing", 7), ("Oxygen Saturation", "Oxygen", 7), ("Weight", "Weight", 90), ("Body Fat Percentage", "Fat", 90)]
+# The ones marked ## come first and also list units and sources, so the app can tell a phone's steps from a watch's.
+READINGS = [("Steps", "## Steps", 3), ("Active Calories", "## Active Calories", 3), ("Walking + Running Distance", "## Walking + Running Distance", 3), ("Flights Climbed", "## Flights Climbed", 30),
+            ("Resting Heart Rate", "## Resting Heart Rate", 14), ("Heart Rate Variability", "## HRV", 14), ("Walking Heart Rate Average", "## Walking Heart Rate Average", 30),
+            ("Sleep", "# Sleep", 7), ("Heart Rate", "# Heart", 2), ("Respiratory Rate", "# Breathing", 7), ("Oxygen Saturation", "# Oxygen", 7), ("Weight", "# Weight", 90), ("Body Fat Percentage", "# Fat", 90)]
 
 
 def uid():
@@ -40,11 +43,11 @@ def find(label, days, ident):
 
 
 def lines(found):
-    """Under each heading, every start date, then every value. Sleep also has its end dates, in between."""
+    """Under each heading, every start date, then every value. Sleep also has its end dates, in between; ## ones add units and sources."""
     text, refs = "", {}
     for heading, ident in found:
         text += heading + "\n"
-        for name in ["Start Date", "End Date", "Value"] if heading == "Sleep" else ["Start Date", "Value"]:
+        for name in ["Start Date", "Value", "Unit", "Source"] if heading[:2] == "##" else ["Start Date", "End Date", "Value"] if heading == "# Sleep" else ["Start Date", "Value"]:
             extra = [{"Type": "WFPropertyVariableAggrandizement", "PropertyName": name}]
             if "Date" in name:
                 extra.append({"Type": "WFDateFormatVariableAggrandizement", "WFDateFormatStyle": "ISO 8601", "WFISO8601IncludeTime": True})
