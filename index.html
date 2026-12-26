@@ -170,8 +170,6 @@ textarea{text-align:left;font-family:var(--mono);font-size:12px;min-height:140px
 .hubbar .sp{flex:1}
 .hubbar .ib{width:40px;height:40px;border-radius:9px;background:var(--card);box-shadow:var(--shadow);border:0;display:grid;place-items:center;color:var(--label);cursor:pointer}
 .hubbar .ib svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.carousel{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -20px;padding:0 20px}
-.carousel::-webkit-scrollbar{display:none}
 /* Pictures: original cut-paper animations on paper-coloured panels. They pause off screen and stop under Reduce Motion. */
 svg.cp{display:block;width:100%;height:auto}
 svg.cp.still .cpa{animation-play-state:paused!important}
@@ -235,7 +233,6 @@ svg.cp.still .cpa{animation-play-state:paused!important}
 @keyframes cp55{0%{transform:translate(59px,56px) rotate(90deg)}2.8%{transform:translate(59px,56px) rotate(80deg)}5.6%{transform:translate(59px,56px) rotate(70deg)}8.3%{transform:translate(59px,56px) rotate(60deg)}11.1%{transform:translate(59px,56px) rotate(50deg)}13.9%{transform:translate(59px,56px) rotate(40deg)}16.7%{transform:translate(59px,56px) rotate(30deg)}19.4%{transform:translate(59px,56px) rotate(20deg)}22.2%{transform:translate(59px,56px) rotate(10deg)}25%{transform:translate(59px,56px) rotate(0deg)}27.8%{transform:translate(59px,56px) rotate(-10deg)}30.6%{transform:translate(59px,56px) rotate(-20deg)}33.3%{transform:translate(59px,56px) rotate(-30deg)}36.1%{transform:translate(59px,56px) rotate(-40deg)}38.9%{transform:translate(59px,56px) rotate(-50deg)}41.7%{transform:translate(59px,56px) rotate(-60deg)}44.4%{transform:translate(59px,56px) rotate(-70deg)}47.2%{transform:translate(59px,56px) rotate(-80deg)}50%{transform:translate(59px,56px) rotate(-90deg)}52.8%{transform:translate(59px,56px) rotate(-100deg)}55.6%{transform:translate(59px,56px) rotate(-110deg)}58.3%{transform:translate(59px,56px) rotate(-120deg)}61.1%{transform:translate(59px,56px) rotate(-130deg)}63.9%{transform:translate(59px,56px) rotate(-140deg)}66.7%{transform:translate(59px,56px) rotate(-150deg)}69.4%{transform:translate(59px,56px) rotate(-160deg)}72.2%{transform:translate(59px,56px) rotate(-170deg)}75%{transform:translate(59px,56px) rotate(-180deg)}77.8%{transform:translate(59px,56px) rotate(-190deg)}80.6%{transform:translate(59px,56px) rotate(-200deg)}83.3%{transform:translate(59px,56px) rotate(-210deg)}86.1%{transform:translate(59px,56px) rotate(-220deg)}88.9%{transform:translate(59px,56px) rotate(-230deg)}91.7%{transform:translate(59px,56px) rotate(-240deg)}94.4%{transform:translate(59px,56px) rotate(-250deg)}97.2%{transform:translate(59px,56px) rotate(-260deg)}100%{transform:translate(59px,56px) rotate(-270deg)}}
 /*CUT-PAPER-ART:END*/
 .slide{flex:none;width:calc(100% - 28px);scroll-snap-align:center;border-radius:9px;overflow:hidden;background:var(--card);color:var(--label);display:flex;flex-direction:column;box-shadow:var(--shadow)}
-.slide:last-child{margin-right:0}
 .slide .img{order:-1;background:var(--pbg,var(--p-sun))}
 .slide .txt{flex:1;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-content:start;padding:14px 16px 16px}
 .slide .txt > *{grid-column:1}
@@ -244,15 +241,7 @@ svg.cp.still .cpa{animation-play-state:paused!important}
 .slide .m{font-size:14.5px;color:var(--sec);margin-top:3px}
 .slide .txt > .cta{grid-column:2;grid-row:1 / span 3;align-self:center;background:var(--accent);color:var(--accent-fg);border:0;border-radius:7px;min-height:48px;padding:0 18px;font-size:16px;font-weight:700;cursor:pointer}
 .slide .cta:active{transform:scale(.97)}
-.slide .stat{display:flex;gap:18px;margin-top:6px}
-.slide .stat b{display:block;font-size:21px;font-weight:700;letter-spacing:-.01em}
-.slide .stat span{font-size:13px;color:var(--sec)}
-.ftile{display:flex;flex-direction:column;border-radius:9px;overflow:hidden;cursor:pointer;background:var(--card);color:var(--label);box-shadow:var(--shadow);transition:transform .2s var(--ease)}
-.ftile:active{transform:scale(.97)}
-.ftile .pic{background:var(--tbg)}
-.ftile .lbl{padding:10px 14px 13px;font-size:18px;font-weight:800;letter-spacing:-.01em}
-.ftile .lbl small{display:block;font-size:14px;font-weight:400;color:var(--sec);letter-spacing:0;margin-top:1px}
-.otile{flex:none;width:118px;cursor:pointer;transition:transform .2s var(--ease)}
+.otile{min-width:0;cursor:pointer;transition:transform .2s var(--ease)}
 .otile:active{transform:scale(.96)}
 .otile .box{border-radius:9px;background:var(--tbg);overflow:hidden;box-shadow:var(--shadow)}
 .otile .box.cal{aspect-ratio:118/112;background:var(--card);color:var(--label);display:flex;flex-direction:column;text-align:center}
@@ -261,13 +250,7 @@ svg.cp.still .cpa{animation-play-state:paused!important}
 .otile .n{text-align:center;font-size:14.5px;font-weight:600;margin-top:8px}
 .otile .n small{display:block;font-size:13px;color:var(--sec);font-weight:400}
 .hello{border-radius:9px;overflow:hidden;background:var(--card);box-shadow:var(--shadow)}.hello .img{background:var(--p-sun)}.hello b{display:block;padding:14px 16px 16px;font-size:25px;font-weight:800;line-height:1.12;letter-spacing:-.02em}
-.qart{background:var(--p-sun)}
-.dots{display:flex;justify-content:center;gap:6px;margin-top:12px}
-.dots i{width:6px;height:6px;border-radius:50%;background:var(--fill2);transition:background .2s,transform .2s}
-.dots i.on{background:var(--label);transform:scale(1.25)}
-.feat{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.others{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;margin:0 -20px;padding:2px 20px 6px}
-.others::-webkit-scrollbar{display:none}
+.others{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 10px}
 /* Home */
 #app.home .grp > h2{font-size:21px;font-weight:800;letter-spacing:-.02em}
 #app.home .hubbar .loc{font-size:19px;font-weight:800;letter-spacing:-.02em}
@@ -357,7 +340,7 @@ svg.cp.still .cpa{animation-play-state:paused!important}
 .week .today .n{color:var(--tint);font-weight:700}
 .week .sel .n{background:var(--tint);color:var(--tint-fg);font-weight:600}
 .week .today.sel .n{color:var(--tint-fg)}
-.week .dots{display:flex;gap:2px;height:5px}
+.week .dots{display:flex;justify-content:center;gap:2px;height:5px;margin-top:12px}
 .week .dots i{width:5px;height:5px;border-radius:50%;display:block}
 .weeknav{display:flex;align-items:center;justify-content:space-between;padding:12px 16px 0;font-size:16px;font-weight:600}
 .weeknav button{background:none;border:0;color:var(--tint);font-size:17px;cursor:pointer;padding:0}
@@ -445,7 +428,6 @@ pre.ics{font-family:var(--mono);font-size:11px;background:var(--card);border-rad
 .editset input{text-align:center;background:var(--fill);border-radius:7px;padding:9px 4px;font-size:16px;width:auto;flex:1}.editset > .small:first-child{width:46px}
 .panel .search{background:var(--card)}
 /* home */
-.carousel{gap:10px;scroll-padding:0 20px}
 .weekrow{background:var(--card);border-radius:12px;padding:14px 10px;box-shadow:var(--shadow)}
 .weekrow .d{font-size:12px;text-transform:none}.weekrow .c{width:38px;height:38px;font-size:15.5px;font-weight:500}
 .weekrow .c.missed{color:var(--sec);box-shadow:inset 0 0 0 1.5px var(--fill2);background:none}.weekrow .c.done{font-weight:700}
@@ -609,8 +591,6 @@ body.benched .restbar{display:none}body.benched .tabbar{background:#10143a!impor
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--edge:rgba(0,0,0,.45)}} :root[data-theme="dark"]{--edge:rgba(0,0,0,.45)}
 .slide .txt > .cta,.platebtn{width:76px;height:76px;min-height:0;padding:0;border-radius:50%;background:var(--accent);color:var(--accent-fg);font-size:17px;font-weight:800;display:grid;place-items:center;box-shadow:inset 0 0 0 5px var(--accent),inset 0 0 0 6.5px var(--rim),0 4px 0 var(--edge);transition:transform .14s var(--ease),box-shadow .14s}
 .slide .txt > .cta:active{transform:translateY(3px);box-shadow:inset 0 0 0 5px var(--accent),inset 0 0 0 6.5px var(--rim),0 1px 0 var(--edge)}
-.slide .txt > .cta.slabby{width:auto;height:auto;min-height:44px;padding:0 14px;border-radius:7px;background:var(--tint-soft);color:var(--tint);font-size:15px;font-weight:700;box-shadow:0 2px 0 var(--edge)}
-.slide .txt > .cta.slabby:active{transform:translateY(2px);box-shadow:none}
 .cap.go{width:58px;height:58px;padding:0;border-radius:50%;font-size:14.5px;font-weight:800;margin:2px 0;box-shadow:inset 0 0 0 4px var(--accent),inset 0 0 0 5.2px var(--rim),0 3px 0 var(--edge)}
 .cap.go:active{transform:translateY(2px);opacity:1;box-shadow:inset 0 0 0 4px var(--accent),inset 0 0 0 5.2px var(--rim),0 1px 0 var(--edge)}
 .tabbar button.center .orb,.rail .tabbar button.center .orb,.rail.short .tabbar button.center .orb{border-radius:50%;box-shadow:inset 0 0 0 3.5px var(--accent),inset 0 0 0 4.7px var(--rim),0 3px 0 var(--edge)}
@@ -649,8 +629,6 @@ body.benched .restbar{display:none}body.benched .tabbar{background:#10143a!impor
 .weekrow .c.plan{width:34px;height:46px;box-shadow:inset 0 0 0 2px var(--tint)}.weekrow .c.missed{width:34px;height:46px;box-shadow:none;border:1.5px dashed var(--ter)}
 /* Lifter pictures */
 canvas.lifter{display:block;width:100%;height:auto;aspect-ratio:350/224}canvas.lifter.strip{aspect-ratio:350/118}
-.ftile.tall{grid-row:span 2}.ftile.tall .pic{flex:1;display:flex}.ftile.tall canvas.lifter{aspect-ratio:auto;height:100%;min-height:230px}
-.ftile.long{grid-column:1/-1;flex-direction:row;align-items:stretch}.ftile.long .pic{width:52%;flex:none}.ftile.long .lbl{align-self:center;padding:12px 18px;font-size:21px}
 /* Coach */
 .coachc{display:flex;align-items:center;gap:14px;width:100%;border:0;text-align:left;cursor:pointer;background:var(--card);color:var(--label);border-radius:12px;padding:16px;box-shadow:0 3px 0 var(--edge);transition:transform .14s var(--ease),box-shadow .14s}.coachc:active{transform:translateY(2px);box-shadow:0 1px 0 var(--edge)}
 .coachc .ct{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;font-size:14.5px;color:var(--sec);line-height:1.35}.coachc b{font-size:20px;font-weight:800;letter-spacing:-.01em;line-height:1.15;color:var(--label)}
@@ -698,6 +676,12 @@ canvas.lifter{display:block;width:100%;height:auto;aspect-ratio:350/224}canvas.l
 @keyframes burstin{from{transform:scale(.2) rotate(-120deg)}to{transform:none}}@keyframes loadl{from{transform:translateX(-46px);opacity:0}to{transform:none;opacity:1}}@keyframes loadr{from{transform:translateX(46px);opacity:0}to{transform:none;opacity:1}}@keyframes liftup{0%{transform:none}45%{transform:translateY(-9px)}100%{transform:none}}
 @keyframes paperfall{0%{transform:translate3d(0,0,0) rotate(0);opacity:1}80%{opacity:1}100%{transform:translate3d(var(--x),105vh,0) rotate(var(--r));opacity:0}}
 @media (prefers-reduced-motion: reduce){#best,#best.out,.bestart *{animation:none!important}}
+
+/* Home: today, the week and quick log fit close to one screen */
+#app.home .view{gap:20px}
+.today .slide{width:100%}.today .slide .img{height:clamp(120px,40vw,240px);overflow:hidden}.today .slide .img canvas.lifter,.today .slide .img svg.cp{width:100%;height:100%;aspect-ratio:auto}
+.today .cta[data-act="resume"]{font-size:15px}.otile .box{aspect-ratio:118/112}.otile .box svg.cp{height:100%}
+.tall .others{grid-template-columns:repeat(6,minmax(0,1fr))}
 
 /* Storefronts */
 .front{position:relative;aspect-ratio:350/224;overflow:hidden}.front svg{position:absolute;inset:0;width:100%;height:100%;display:block}.front text{font-family:var(--display);letter-spacing:.01em}
@@ -3030,50 +3014,35 @@ function renderToday(v,ta){
   const g=currentGym(); const t=todayKey();
   const todays=DB.scheduled.filter(x=>x.date===t); const next=todays.find(x=>!x.done&&DB.routines[x.routine])||null; const liveW=STATE.active?DB.workouts.find(x=>x.id===STATE.active):null;
   const routines=Object.values(DB.routines); const ws=DB.workouts.filter(w=>w.endedAt);
-  const weekStart=Date.now()-7*86400000; const wk=ws.filter(w=>w.startedAt>=weekStart); const wkVol=wk.reduce((a,w)=>a+vol(w),0);
-  const confirmed=g?Object.values(g.equipment||{}).filter(r=>r.source==='explicit').length:0, known=g?Object.keys(g.equipment||{}).length:0;
-  // hero slides
-  const slides=[];
-  if(liveW) slides.push(`<div class="slide"><div class="txt"><div class="k">In progress</div><div class="h">${esc(liveW.name)}</div><div class="m">${liveW.sets.filter(x=>x.done).length} of ${liveW.sets.length} sets done</div><button class="cta" data-act="resume">Resume</button></div><div class="img">${heroLift(DB.exercises[(nextSet(liveW)||liveW.sets[0])?.ex])}</div></div>`);
-  else if(!routines.length) slides.push(`<div class="slide"><div class="txt"><div class="k">Welcome</div><div class="h">Build your first plan</div><div class="m">A few questions, then 4 weeks laid out for you.</div><button class="cta" data-act="coach">Go</button></div><div class="img">${heroLift()}</div></div>`);
+  let hero; // one card: what to do now
+  if(liveW) hero=`<div class="slide"><div class="txt"><div class="k">In progress</div><div class="h">${esc(liveW.name)}</div><div class="m">${liveW.sets.filter(x=>x.done).length} of ${liveW.sets.length} sets done</div><button class="cta" data-act="resume">Resume</button></div><div class="img">${heroLift(DB.exercises[(nextSet(liveW)||liveW.sets[0])?.ex])}</div></div>`;
+  else if(!routines.length) hero=`<div class="slide"><div class="txt"><div class="k">Welcome</div><div class="h">Build your first plan</div><div class="m">A few questions, then 4 weeks laid out for you.</div><button class="cta" data-act="coach">Go</button></div><div class="img">${heroLift()}</div></div>`;
   else if(next){ const r=DB.routines[next.routine]; const its=itemsOf(next), ex0=DB.exercises[its[0]?.ex];
-    slides.push(`<div class="slide" data-slide="start"><div class="txt"><div class="k">Today's session</div><div class="h">${esc(r.name)}</div><div class="m">${isRide(its)?its[0].reps:`${its.length} exercises`}${next.time?' at '+fmtTime(next.time):''}${next.plan?', week '+next.week:''}</div><button class="cta" data-act="startToday">Start</button></div><div class="img">${heroLift(ex0)}</div></div>`); }
-  else slides.push(`<div class="slide" data-slide="rest" style="--pbg:var(--p-rose)"><div class="txt"><div class="k">Today</div><div class="h">${todays.some(x=>x.done)?'All done':'Rest day'}</div><div class="m">${(()=>{ const up=DB.scheduled.find(x=>x.date>t&&!x.done&&DB.routines[x.routine]); return up?`Next: ${esc(DB.routines[up.routine].name)}, ${parseDay(up.date).toLocaleDateString([],{weekday:'long'})}`:'Nothing else scheduled.'; })()}</div><button class="cta" data-act="quick">Start</button></div><div class="img">${art('rest')}</div></div>`);
-  slides.push(`<div class="slide" data-slide="gym" style="--pbg:var(--p-sky)"><div class="txt"><div class="k">Your gym</div><div class="h">${g?esc(g.name):'Pick your gym'}</div>${g?`<div class="stat"><div><b>${confirmed}</b><span>confirmed</span></div><div><b>${known}</b><span>known</span></div></div>`:`<div class="m">Logging there builds its equipment list.</div>`}<button class="cta slabby" data-act="gym">${g?'Equipment':'Find gyms'}</button></div><div class="img">${g?frontHTML(g):art('rack')}</div></div>`);
-  slides.push(`<div class="slide" data-slide="prog" style="--pbg:var(--p-leaf)"><div class="txt"><div class="k">Last 7 days</div><div class="h">${wk.length} workout${wk.length===1?'':'s'}</div><div class="stat"><div><b>${big(wkVol)}</b><span>${uL()} volume</span></div><div><b>${ws.length}</b><span>all time</span></div></div><button class="cta slabby" data-act="trends">Progress</button></div><div class="img">${art('week')}</div></div>`);
+    hero=`<div class="slide" data-slide="start"><div class="txt"><div class="k">Today's session</div><div class="h">${esc(r.name)}</div><div class="m">${isRide(its)?its[0].reps:`${its.length} exercises`}${next.time?' at '+fmtTime(next.time):''}${next.plan?', week '+next.week:''}</div><button class="cta" data-act="startToday">Start</button></div><div class="img">${heroLift(ex0)}</div></div>`; }
+  else hero=`<div class="slide" data-slide="rest" style="--pbg:var(--p-rose)"><div class="txt"><div class="k">Today</div><div class="h">${todays.some(x=>x.done)?'All done':'Rest day'}</div><div class="m">${(()=>{ const up=DB.scheduled.find(x=>x.date>t&&!x.done&&DB.routines[x.routine]); return up?`Next: ${esc(DB.routines[up.routine].name)}, ${parseDay(up.date).toLocaleDateString([],{weekday:'long'})}`:'Nothing else scheduled.'; })()}</div><button class="cta" data-act="quick">Start</button></div><div class="img">${art('rest')}</div></div>`;
   v.innerHTML=`
     <div class="hubbar"><button class="loc" id="hubGym">${g?frontHTML(g,1):''}<span>${g?esc(g.name):'Choose a gym'}</span><i>▾</i></button><span class="sp"></span>
       <button class="ib" id="hubNear" aria-label="Nearby gyms"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></button>
-      <button class="ib" id="hubSettings" aria-label="Settings"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg></button></div>
-    <div class="search"><span class="mag">⌕</span><input type="search" id="hubQ" placeholder="Search exercises" autocomplete="off"></div>
-    <div><div class="carousel" id="caro">${slides.join('')}</div><div class="dots" id="dots">${slides.map((_,i)=>`<i class="${i===0?'on':''}"></i>`).join('')}</div></div>
-    ${easeCard()}${coachCard()}
-    ${(()=>{ const st=weekStreak(); const s0=addDays(t,-parseDay(t).getDay()); const did=new Set([...ws.map(w=>w.startedAt),...cardioDays().map(c=>c.s)].map(t=>isoDay(new Date(t)))); return `<div class="grp"><h2>This week${st>1?`<span class="streak">${st}-week streak</span>`:''}</h2><div class="weekrow">${[...Array(7)].map((_,i)=>{ const d=addDays(s0,i), pl=DB.scheduled.some(x=>x.date===d&&!x.done), dn=did.has(d); return `<button class="d" data-wd="${d}" aria-label="${parseDay(d).toLocaleDateString([],{weekday:'long',month:'long',day:'numeric'})}${dn?', trained':pl?', planned':''}">${WD[i][0]}<span class="c ${dn?'done':pl?(d<t?'missed':'plan'):''} ${d===t?'today':''}">${dn?'✓':parseDay(d).getDate()}</span></button>`; }).join('')}</div></div>`; })()}
-    <div class="grp"><h2>Quick log</h2><div class="inset"><div class="qart">${lifter('Push Up','strip')}</div><div class="ql" id="quick"></div></div></div>
-    <div class="grp"><h2>Featured</h2><div class="feat">
-      <div class="ftile tall" data-go="exercises" style="--tbg:var(--p-sun)"><div class="pic">${lifter('Pull Up')}</div><div class="lbl">Exercises<small>${Object.values(DB.exercises).filter(e=>!e.archived).length} lifts</small></div></div>
-      <div class="ftile" data-go="routines" style="--tbg:var(--p-rose)"><div class="pic">${art('routines')}</div><div class="lbl">Routines<small>${routines.length} saved</small></div></div>
-      <div class="ftile" data-go="schedule" style="--tbg:var(--p-sky)"><div class="pic">${art('schedule')}</div><div class="lbl">Schedule<small>${DB.scheduled.filter(x=>x.date>=t&&!x.done).length} upcoming</small></div></div>
-      <div class="ftile long" data-go="trends" style="--tbg:var(--p-leaf)"><div class="pic">${art('progress')}</div><div class="lbl">Progress<small>${ws.length} workouts</small></div></div>
-    </div></div>
-    <div class="grp"><h2>Others</h2><div class="others">
+      <button class="ib" id="hubSettings" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M4 8h8M18 8h2M4 16h2M12 16h8"/><circle cx="15" cy="8" r="2.6"/><circle cx="9" cy="16" r="2.6"/></svg></button></div>
+    <div class="today">${hero}</div>
+    ${easeCard()}${DB.coach?coachCard():''}
+    ${(()=>{ const st=weekStreak(); const s0=addDays(t,-parseDay(t).getDay()); const did=new Set([...ws.map(w=>w.startedAt),...cardioDays().map(c=>c.s)].map(t=>isoDay(new Date(t)))); return `<div class="grp"><h2>This week${st>1?`<span class="streak">${st}-week streak</span>`:''}</h2><div class="weekrow">${[...Array(7)].map((_,i)=>{ const d=addDays(s0,i), pl=DB.scheduled.some(x=>x.date===d&&!x.done), dn=did.has(d); return `<button class="d" data-wd="${d}" aria-label="${parseDay(d).toLocaleDateString([],{weekday:'long',month:'long',day:'numeric'})}${dn?', trained':pl?', planned':''}">${WD[i][0]}<span class="c ${dn?'done':pl?(d<t?'missed':'plan'):''} ${d===t?'today':''}">${dn?'✓':parseDay(d).getDate()}</span></button>`; }).join('')}</div>${(()=>{ const l=ws.filter(w=>isoDay(new Date(w.startedAt))>=s0), x=l.reduce((a,w)=>a+vol(w),0); return l.length?`<div class="foot">${l.length} workout${l.length===1?'':'s'}${x?`, ${big(x)} ${uL()} lifted`:''}</div>`:''; })()}</div>`; })()}
+    <div class="grp"><h2>Quick log</h2><div class="inset"><div class="ql" id="quick"></div></div></div>
+    ${DB.coach||!routines.length?'':coachCard()}
+    <div class="grp"><h2>More</h2><div class="others">
+      <div class="otile" data-go="routines" style="--tbg:var(--p-rose)"><div class="box">${art('routines')}</div><div class="n">Routines<small>${routines.length} saved</small></div></div>
+      <div class="otile" data-act="history" style="--tbg:var(--p-leaf)"><div class="box">${art('history')}</div><div class="n">History<small>${ws.length} logged</small></div></div>
       <div class="otile" data-act="gyms" style="--tbg:var(--p-sky)"><div class="box">${art('gyms')}</div><div class="n">Gyms<small>${Object.keys(DB.gyms).length} saved</small></div></div>
-      <div class="otile" data-act="split" style="--tbg:var(--p-rose)"><div class="box">${art('split')}</div><div class="n">Build a split<small>templates</small></div></div>
-      <div class="otile" data-act="import" style="--tbg:var(--p-leaf)"><div class="box">${art('inbox')}</div><div class="n">Import plan<small>CSV / paste</small></div></div>
-      <div class="otile" data-act="scan" style="--tbg:var(--p-sun)"><div class="box">${art('scan')}</div><div class="n">Scan gear<small>brand · kg/lb</small></div></div>
-      <div class="otile" data-act="cal"><div class="box cal"><em>${new Date().toLocaleDateString([],{month:'long'})}</em><b>${new Date().getDate()}</b></div><div class="n">Calendar<small>export .ics</small></div></div>
-      <div class="otile" data-act="history" style="--tbg:var(--p-rose)"><div class="box">${art('history')}</div><div class="n">History<small>${ws.length} logged</small></div></div>
+      <div class="otile" data-act="import" style="--tbg:var(--p-leaf)"><div class="box">${art('inbox')}</div><div class="n">Import plan<small>CSV or paste</small></div></div>
+      <div class="otile" data-act="scan" style="--tbg:var(--p-sun)"><div class="box">${art('scan')}</div><div class="n">Scan gear<small>brand, kg or lb</small></div></div>
+      <div class="otile" data-act="cal"><div class="box cal"><em>${new Date().toLocaleDateString([],{month:'long'})}</em><b>${new Date().getDate()}</b></div><div class="n">Calendar<small>${CF.on?'connected':'add your plan'}</small></div></div>
     </div></div>`;
   const go=(tab)=>{ STATE.tab=tab; STATE._enter=true; document.getElementById('main').scrollTop=0; render(); };
   v.querySelector('#hubGym').onclick=gymsSheet; v.querySelector('#hubNear').onclick=()=>{ nearbySheet(); }; v.querySelector('#hubSettings').onclick=()=>go('settings');
-  const q=v.querySelector('#hubQ'); q.onkeydown=e=>{ if(e.key==='Enter'){ STATE.q=q.value.trim(); STATE.grp='all'; STATE.equip='all'; go('exercises'); } }; q.onsearch=()=>{ if(q.value.trim()){ STATE.q=q.value.trim(); go('exercises'); } };
   v.querySelectorAll('[data-go]').forEach(el=>el.onclick=()=>go(el.dataset.go));
   drawQuick(); watchArt(v); runLifters(v); v.querySelectorAll('[data-wd]').forEach(b=>b.onclick=()=>{ STATE.selDay=STATE.weekAnchor=b.dataset.wd; go('schedule'); });
-  const acts={ coach:goCoach, resume:()=>{ STATE.min=false; render(); }, startToday:()=>{ if(schedGym(next,g)) beginWorkout(next.routine,next.id,schedGym(next,g)); else startWorkout(next.routine,next.id); }, quick:quickStart, gym:()=>{ if(g) gymSheet(g.id); else nearbySheet(); }, trends:()=>go('trends'),
-    gyms:gymsSheet, split:splitSheet, import:importSheet, scan:()=>{ if(g) scanSheet({gymId:g.id}); else { gymsSheet(); toast('Choose a gym first'); } }, cal:()=>{ if(CF.on) return calSheet(); const up=DB.scheduled.filter(x=>x.date>=t&&!x.done); if(up.length) icsSheet(up); else toast('Nothing scheduled yet'); }, history:()=>go('history') };
+  const acts={ coach:goCoach, resume:()=>{ STATE.min=false; render(); }, startToday:()=>{ if(schedGym(next,g)) beginWorkout(next.routine,next.id,schedGym(next,g)); else startWorkout(next.routine,next.id); }, quick:quickStart, gyms:gymsSheet, import:importSheet, scan:()=>{ if(g) scanSheet({gymId:g.id}); else { gymsSheet(); toast('Choose a gym first'); } }, cal:()=>{ if(CF.on) return calSheet(); const up=DB.scheduled.filter(x=>x.date>=t&&!x.done); if(up.length) icsSheet(up); else toast('Nothing scheduled yet'); }, history:()=>go('history') };
   v.querySelectorAll('[data-act]').forEach(el=>el.onclick=e=>{ e.stopPropagation(); acts[el.dataset.act]?.(); }); wireEase(v);
-  const caro=v.querySelector('#caro'), dots=v.querySelectorAll('#dots i');
-  caro.addEventListener('scroll',()=>{ const i=Math.round(caro.scrollLeft/(caro.clientWidth-28)); dots.forEach((d,k)=>d.classList.toggle('on',k===i)); },{passive:true});
 }
 /** Nearby gyms as a sheet (moved off the home page). */
 function nearbySheet(){
@@ -3879,7 +3848,7 @@ function renderCoach(v,ta){ const c=DB.coach, F=trainFacts(), t=todayKey();
   on('#coBack',()=>{ undoable('Back to the plan',()=>{ const x=at(), nm=nmOf(x); x.items=x.was.items; x.duration=x.was.duration; if(x.was.date){ x.date=x.was.date<t?t:x.was.date; x.pin=x.was.pin; DB.scheduled.sort((a,b)=>a.date.localeCompare(b.date)); } delete x.was; delete x.eased; delete x.gym; coachNote(`${nm} was put back as planned`); }); STATE.co=null; render(); });
   on('#coStop',()=>{ undoable('Plan stopped',()=>{ DB.scheduled=DB.scheduled.filter(s=>s.done||!s.items||s.plan!==c.plan); delete DB.coach; }); STATE.co=null; render(); }); }
 /** Home: an invitation first, then one line that opens the Coach page. */
-function coachCard(){ const c=DB.coach; if(!c) return `<div class="grp"><button class="coachc new" data-act="coach"><span class="ct"><b>Get a plan built for you</b><span>A few questions, then 4 weeks of sets, reps and weights from your own history.</span></span><span class="platebtn" aria-hidden="true">Go</span></button></div>`;
+function coachCard(){ const c=DB.coach; if(!c) return `<button class="coline" data-act="coach"><b>Coach</b><span>Get a 4-week plan built for you</span><span class="chev">›</span></button>`;
   const L=planLeft(), q=c.quiz, say=!L.length?'Time for your next block':c.note&&Date.now()-c.note.at<2*864e5?c.note.text:`${q.goal==='lift'?`${liftName(q.lift)} to ${fw(q.target)} ${uL()}`:C_GOALS[q.goal][0]}, week ${L[0].week} of 4`;
   return `<button class="coline" data-act="coach"><b>Coach</b><span>${esc(say)}</span><span class="chev">›</span></button>`; }
 
