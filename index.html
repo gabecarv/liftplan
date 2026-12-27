@@ -1795,18 +1795,19 @@ for(const [q,cue] of Object.entries({'Chest Press (Machine)':['Let the handles c
   // rows with a full bar, so the plates stay clear of the hands
   set('Bent Over Row (Barbell)|Pendlay Row (Barbell)|Deficit Pendlay Row (Barbell)|Bent Over Row (Smith Machine)|Shrug (Barbell)|Shrug (Smith Machine)',{oly:46}); set('Pendlay Row (Barbell)|Deficit Pendlay Row (Barbell)',{y:-42});
   for(const n of['Bent Over Row (Smith Machine)','Shrug (Smith Machine)']) set(n,{sc:[['guide',M[n].sc[0][1],41]]});
+  set('Bent Over Row (Dumbbell)',{load:'dbn',g:19});
   // one hand and one knee on the bench, back level, the dumbbell comes up beside the hip
   { const q={hip:[78,76],t:80,ank:[74,127,17],kd:[1,-.2],kz:.2,ank2:[63,99.5,5],kd2:[1,.6],fd2:[-1,.12],hand2:[121,102,13],ed2:[-.6,.2],ed:[-1,-1],ez:.15,nk:-8}, o={load:'dbn',one:1,y:12,ph:17};
     set('Single Arm Row (Dumbbell)',{...o,sc:[['flat',52,152,104]],k:[{...q,hand:[115,107,20]},{...q,t:79,hand:[96,84,20]}]});
     const r={hip:[68,80],ank:[58,126,11],kd:[1,-.1],ank2:[94,127,9],kd2:[1,-.3],hand2:[121,94,12],ed2:[-.5,.4],ed:[-1,-1],ez:.15,nk:-10}; set('Kroc Row (Dumbbell)',{...o,sc:[['flat',112,176,97]],k:[{...r,t:70,hand:[106,104,20]},{...r,t:62,hand:[86,83,20]}]}); }
   // chest on the pad of a T-bar machine
-  set('Chest Supported Row',{sc:[['line',92,104,124,78,7],['line',106,94,112,131,5],['line',52,130,112,130,4.6],['foot',112,16]]});
+  set('Chest Supported Row',{sc:[['line',92,104,124,78,7,0],['line',106,94,112,131,5],['line',52,130,112,130,4.6],['foot',112,16]]});
   // low row: long bench, feet on a plate, pulley at chest height
   set('Seated Row (Cable)',{sc:[['line',40,118.5,104,118.5,7],['line',50,122,50,130,4.6],['foot',50,14],['line',50,126,165,126,4.6],['line',124.5,118,128.5,95,6]]});
   // plate loaded row: chest on the pad, arms turn on a low axle
   set('Seated Row (Machine)',{piv:[113,125],fr:23,wt:[24,98],sc:[['pad',62,96,109],['leg',79,111],['line',95,60,95,90,7],['line',98,82,108,130,4.6],['line',92,130,136,130,4.6],['foot',136,16]]});
   // pulldowns: thighs under the rollers, bar to the top of the chest
-  { const seat2=[['pad',62,94,109],['leg',79,111],['foam',100,81,18,4.6]]; set('Lat Pulldown (Cable)',{sc:seat2}); set('Lat Pulldown (Machine)',{wt:[20,180],sc:[...seat2,['line',134,127,134,34,5.6],['foot',134,18]]});
+  { const seat2=[['pad',62,94,109],['leg',79,111],['foam',100,81,18,4.6]]; set('Lat Pulldown (Cable)',{an:[88,5],sc:seat2}); set('Lat Pulldown (Machine)',{wt:[20,180],sc:[...seat2,['line',134,127,134,34,5.6],['foot',134,18]]});
     pose('Lat Pulldown (Cable)',(k,i)=>i?{hand:[83,62]}:{}); }
   // hang with the bar over the lower chest, so the chest and not the neck comes up to it
   set('Inverted Row',{sc:[['rack',75,76,44],['rod',79,75,50]]}); pose('Inverted Row',(k,i)=>({ank:[147,127],hand:[79,75],...(i?{hip:[99.5,99.3],t:-59.8}:{hip:[93.4,114.6],t:-77})}));
@@ -1816,7 +1817,7 @@ for(const [q,cue] of Object.entries({'Chest Press (Machine)':['Let the handles c
   set('Shrug (Machine)',{piv:[150,86],fr:26,wt:[22,0],sc:[['line',150,127,150,86,5.6],['foot',150,20]]});
   // curls: small plates on a full bar, seen from the front so the biceps show
   set('Bicep Curl (Barbell)|Reverse Curl (Barbell)',{oly:40,y:52}); set('EZ Bar Curl',{oly:27,ez:1,g:11,y:48});
-  { const pre=[['pad',54,86,109],['leg',70,111],['preach',80.5,61.5,50]]; set('Preacher Curl (Barbell)|Preacher Curl (Machine)|Preacher Curl (Dumbbell)|Preacher Hammer Curl (Dumbbell)',{sc:pre}); set('Preacher Curl (Barbell)',{oly:27,ez:1,g:11}); }
+  { const pre=[['pad',54,86,109],['line',69,111,69,130,4.6],['foot',60,14],['preach',80.5,61.5,50]]; set('Preacher Curl (Barbell)|Preacher Curl (Machine)|Preacher Curl (Dumbbell)|Preacher Hammer Curl (Dumbbell)',{sc:pre}); set('Preacher Curl (Barbell)',{oly:27,ez:1,g:11,y:48}); set('Preacher Curl (Dumbbell)|Preacher Hammer Curl (Dumbbell)',{g:15}); }
   set('Incline Curl (Dumbbell)',{y:50,ph:18,sc:[['incl',104,101,-50]]}); pose('Incline Curl (Dumbbell)',()=>({ank:[134,127,19],kz:.34}));
   set('Concentration Curl',{sc:[['flat',24,90,106]]});
   // wrist curls: kneel beside the bench, forearms across it, wrists over the edge
@@ -1824,7 +1825,7 @@ for(const [q,cue] of Object.entries({'Chest Press (Machine)':['Let the handles c
     for(const [n,a,b] of[['Wrist Curl (Barbell)',20,150],['Reverse Wrist Curl (Barbell)',38,122]]) set(n,{k:[{...q,wr:a},{...q,wr:b}]}); }
   set('Neck Curl (Plate)',{sc:[['flat',66,120,97]]}); set('Neck Extension (Plate)',{sc:[['flat',34,114,97]]});
   // chest on an incline bench, arms sweep out to the sides
-  set('Rear Delt Fly (Dumbbell)',{sc:[['line',92,104,124,78,7],['line',106,94,112,131,5],['line',70,130,112,130,4.6],['foot',112,16],['foot',70,14]],k:M['Chest Supported Row'].k.map((k,i)=>({...k,hand:i?[114,78,51]:[129,100,9],ed:i?[-.4,.4]:[-.3,-.2],ez:i?.6:1}))});
+  set('Rear Delt Fly (Dumbbell)',{sc:[['line',92,104,124,78,7,0],['line',106,94,112,131,5],['line',70,130,112,130,4.6],['foot',112,16],['foot',70,14]],k:M['Chest Supported Row'].k.map((k,i)=>({...k,hand:i?[114,78,51]:[129,100,9],ed:i?[-.4,.4]:[-.3,-.2],ez:i?.6:1}))});
 }
 // ---- grip width, stance and camera angle
 const GRIP=[[/Close Grip/,11],[/Bench Press|Floor Press/,24],[/JM|Skull|EZ|Preacher|Wrist/,9],[/Snatch/,34],[/Deadlift|Rack Pull|Clean/,18],[/Row \(Barbell|Pendlay/,21],[/Overhead Press|Push Press|Thruster/,20],[/Front Squat/,14],[/Squat|Good Morning/,24],[/Curl \(Barbell/,15],[/Push Up/,21],[/Dip/,18],[/T Bar/,8],[/Cable|Pull Through|Swing|Goblet|Ab Wheel|Triceps Ext/,4],[/Rowing|Seated Row \(Cable/,8],[/Hanging/,15],[/Burpee/,17]];
@@ -1983,7 +1984,7 @@ function build(m,s,mus){
   for(const q of SC){ const [kind,X,Y]=q, on=(s,w)=>{ const a=q[3]*R; return [X+Math.sin(a)*s+Math.cos(a)*w,Y-Math.cos(a)*s+Math.sin(a)*w]; };
     if(kind==='pad') cushion([X,q[3]-.5],[Y,q[3]-.5],7,10.5);
     if(kind==='leg'){ beam([[X,Y,0],[X,B,0]],4.6); if(SC.filter(o=>o[0]==='leg').length>1) foot(X); else { beam([[X-16,B,0],[X+13,B,0]],4.6); foot(X-16); foot(X+13); } }
-    if(kind==='line') q[5]>=6?cushion([X,Y],[q[3],q[4]],q[5],10.5):beam([[X,Y,0],[q[3],q[4],0]],q[5]);
+    if(kind==='line') q[5]>=6?cushion([X,Y],[q[3],q[4]],q[5],10.5,q[6]??-1):beam([[X,Y,0],[q[3],q[4],0]],q[5]);
     if(kind==='foot') foot(X,Y);
     if(kind==='post'){ beam([[X,Y,0],[X,B,0]],4.6); foot(X); }
     if(kind==='tow') for(const z of[-q[3],q[3]]) beam([[X,Y,z],[X,B,z]],4.6);
@@ -1998,7 +1999,7 @@ function build(m,s,mus){
     if(kind==='dips') for(const z of[-18,18]){ const h=z*c>0?2:-2; beam([[116,78,z],[116,B,z]],4.4); beam([[72,78,z],[72,B,z]],4.4); beam([[62,B,z],[126,B,z]],4.4); rod([66,76,z],[122,76,z],4,0,h); }
     if(kind==='flat'){ const y=q[3]; cushion([X,y+3.5],[Y,y+3.5],7,10.5); beam([[X+7,y+9,0],[Y-7,y+9,0]],4.6); for(const x of[X+13,Y-(Y-X>60?20:11)]){ beam([[x,y+9,0],[x,B,0]],4.6); foot(x); } }
     if(kind==='cross'){ const h=q[3]; cushion([X-10.5,Y+3.5],[X+10.5,Y+3.5],7,h); beam([[X,Y+9,-h+7],[X,Y+9,h-7]],4.6); for(const z of[-h+12,h-12]){ beam([[X,Y+9,z],[X,B,z]],4.6); beam([[X-13,B,z],[X+13,B,z]],4.2); } }
-    if(kind==='preach'){ const a=q[3]*R, u=[Math.sin(a),Math.cos(a)], pt=(s,w)=>[X+u[0]*s-u[1]*w,Y+u[1]*s+u[0]*w], l=pt(22,11); /* X, Y = shoulder, q[3] = lean of the upper arm */ cushion(pt(12.5,7.4),pt(32,7.4),5.4,20); for(const z of[-16,16]) beam([[l[0],l[1],z],[l[0]+12,B,z]],4.4); beam([[l[0]+12,B,-20],[l[0]+12,B,20]],4.4); beam([[X-10,B,0],[l[0]+12,B,0]],4.6); beam([[l[0]+5,B-18,-16],[l[0]+5,B-18,16]],4); }
+    if(kind==='preach'){ const a=q[3]*R, u=[Math.sin(a),Math.cos(a)], pt=(s,w)=>[X+u[0]*s-u[1]*w,Y+u[1]*s+u[0]*w], l=pt(22,11); /* X, Y = shoulder, q[3] = lean of the upper arm */ cushion(pt(12.5,7.4),pt(32,7.4),5.4,20); for(const z of[-16,16]) beam([[l[0],l[1],z],[l[0]+12,B,z]],4.4); beam([[l[0]+12,B,-20],[l[0]+12,B,20]],4.4); beam([[X-20,B,0],[l[0]+12,B,0]],4.6); beam([[l[0]+6,B-20,-16],[l[0]+6,B-20,16]],4); }
     if(kind==='incl'){ cushion(on(1,-12.8),on(58,-12.8),7,10.5); cushion([X-3,Y+13],[X+19,Y+11.6],6.6,10.5); beam([[X-44,B-4,0],[X+10,B-4,0]],4.6); beam([[X+7,Y+17,0],[X+7,B-4,0]],4.6); beam([p3(on(33,-16.5)),[X-36,B-4,0]],4.4); foot(X-44,14); foot(X+10,14); }
     if(kind==='decl'){ const a=on(-6,-17), b=on(47,-17); cushion(on(-10,-12.8),on(60,-12.8),7,10.5); beam([p3(on(-4,-18)),p3(on(54,-18))],4.6); beam([p3(a),[X+16,B,0]],4.6); beam([p3(b),[b[0]-2,B,0]],4.6); foot(X+16,14); foot(b[0]-2,14); beam([[X+14,B-9,0],[b[0]-1,B-9,0]],4); if(q[4]){ const [x,y]=q[4]; beam([p3(on(-8,-17)),[x-3,y+13,0],[x,y,0]],4,-1); foam([x,y],4.4,17); } }
     if(kind==='rack'){ const w=q[3], bar2=(x,a,b,v)=>{ seg(x,a,b,v+1.4,C.steelD); seg(x,a,b,v-.4,C.steel); }; beam([[X-9,B,-w],[X-9,B,w]],4.2);
@@ -2067,8 +2068,10 @@ function build(m,s,mus){
   const HAIRLINE=[[0,31],[28,31],[52,28],[70,17],[80,-3],[94,-7],[112,-17],[136,-30],[180,-35]];
   put(pr(hdC)[2]+(toCam(htd)>0?4:1),x=>{ const at3=(o,h,l,w)=>V(V(V(o,htd,h),lat,l),hfw,w), ax3=(h,l,w)=>[mul(htd,h),mul(lat,l),mul(hfw,w)];
     const skull=at3(hdC,.8,0,-.6), SK=[8.4,7.3,8.3], face=[at3(hdC,-2.4,0,1.5),ax3(6.8,6.2,6.7)], chin=[at3(hdC,-6.9,0,3.1),ax3(3.2,4,3.7)], nose=hull([[at3(hdC,-1,0,7.7),ax3(.7,.7,.7)],[at3(hdC,-3.4,0,8.75),ax3(1.25,1.15,1.1)],[at3(hdC,-3.9,0,7.3),ax3(.9,1.35,.9)]]), quiff=[at3(hdC,7.4,0,2.6),ax3(2.8,5.6,4.6)], below=toCam(htd)<0, HL2='#24170f';
-    /** a point on the skull, by height angle and by turn from the front */
-    const dome=(e,g,k=1)=>{ const E=e*R, G=g*R, ce=Math.cos(E), q=[Math.sin(E),ce*Math.sin(G),ce*Math.cos(G)]; return { o:at3(skull,q[0]*SK[0]*k,q[1]*SK[1]*k,q[2]*SK[2]*k), f:toCam(at3([0,0,0],q[0]/SK[0],q[1]/SK[1],q[2]/SK[2])) }; };
+    /** a point on the skull, by height angle and by turn from the front. f > 0 when you can see it: it faces you, and from below no jaw or cheek is in the way */
+    const eye=[htd,lat,hfw].map(toCam), dome=(e,g,k=1)=>{ const E=e*R, G=g*R, ce=Math.cos(E), q=[Math.sin(E),ce*Math.sin(G),ce*Math.cos(G)], l=q.map((v,i)=>v*SK[i]*k); let f=toCam(at3([0,0,0],q[0]/SK[0],q[1]/SK[1],q[2]/SK[2]))*8;
+      if(below) for(const [h,w,r] of[[3.2,-2.1,[6.8,6.2,6.7]],[7.7,-3.7,[3.2,4,3.7]]]){ const a=[l[0]+h,l[1],l[2]+w].map((v,i)=>v/r[i]), b=eye.map((v,i)=>v/r[i]), A=dot(b,b), D=dot(a,b), t=D*D-A*(dot(a,a)-1); f=Math.min(f,-Math.min(t*40,t>0?(Math.sqrt(t)-D)/A:t)); }
+      return { o:at3(skull,...l), f }; };
     /** the part of a cap or band on the skull that faces you, as thin strips */
     const strips=(hi,lo,k)=>{ const P=new Path2D(), n=60, col=i=>{ const g=i/n*360, a=hi(g), b=lo(g), l=[]; let v=null; for(let j=0;j<=12;j++){ const e=a+(b-a)*j/12, q=dome(e,g,k); if(v&&(v.f>0)!==(q.f>0)){ const t=v.f/(v.f-q.f); l.push(pr(mid(v.o,q.o,t))); } if(q.f>0) l.push(pr(q.o)); v=q; } return l; }; let p0=col(0); for(let i=1;i<=n;i++){ const p1=col(i); if(p0.length&&p1.length) [...p0,...p1.slice().reverse()].forEach((q,j)=>j?P.lineTo(q[0],q[1]):P.moveTo(q[0],q[1])), P.closePath(); p0=p1; } return P; };
     const hair=()=>{ const P=strips(()=>90,g=>prof(HAIRLINE,g>180?360-g:g,1),1.06); x.strokeStyle=HL2; x.lineWidth=1.3; x.lineJoin='round'; x.stroke(P); x.fillStyle=C.hair; x.fill(P); x.lineWidth=.5; x.strokeStyle=C.hair; x.stroke(P); };
@@ -2076,9 +2079,8 @@ function build(m,s,mus){
     { const P=blob([[skull,ax3(...SK)],face,chin]); P.addPath(nose); paint(x,P,C.skin,C.skinD,{to:toCam(hfw)<-.1?[['trunk',V(V(hdC,htd,-6.6),hfw,-1),5.4]]:[]}); PART.head={id:'head',P}; }
     hair(); if(!below&&toCam(hfw)>-.4) paint(x,blob([quiff]),C.hair,null,{line:HL2,w:.5});
     { const P=strips(()=>34,()=>16,1.09); x.strokeStyle='#a92d20'; x.lineWidth=1.3; x.lineJoin='round'; x.stroke(P); x.fillStyle=C.band; x.fill(P); x.lineWidth=.4; x.strokeStyle=C.band; x.stroke(P); }
-    if(below){ const J=blob([face,chin]); within(x,J,()=>{ x.translate(-1.1,-1.3); x.fillStyle=C.skin; x.fill(J); }); }
     for(const q of[-1,1]) if(toCam(mul(lat,q))>.1) paint(x,blob([[at3(hdC,-1.4,q*7.1,-1.1),ax3(2.4,.9,1.6)]]),C.skin,C.skinD,{w:.6,lx:.5,ly:.6});
-    if(below) within(x,PART.head.P,()=>{ x.globalAlpha=.75; x.strokeStyle=C.line; x.lineWidth=.8; x.lineCap=x.lineJoin='round'; x.beginPath(); for(let i=0;i<=20;i++){ const a=(i/20*2-1)*76*R, q=pr(at3(hdC,-6.2-3.6*Math.cos(a),5.9*Math.sin(a),-1.2+6.6*Math.cos(a))); i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]); } x.stroke(); });
+    if(below&&eye[2]>-.15) within(x,PART.head.P,()=>{ x.globalAlpha=Math.min(.75,(eye[2]+.15)*2.5); x.strokeStyle=C.line; x.lineWidth=.8; x.lineCap=x.lineJoin='round'; x.beginPath(); for(let i=0;i<=20;i++){ const a=(i/20*2-1)*76*R, q=pr(at3(hdC,-6.2-3.6*Math.cos(a),5.9*Math.sin(a),-1.2+6.6*Math.cos(a))); i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]); } x.stroke(); });
     // the face itself: brows, eyes, nose, mouth, each on the surface and only when it is turned to you
     const skinAt=(h,l)=>{ const f=(c0,a)=>{ const k=1-((h-c0[0])/a[0])**2-(l/a[1])**2; return k>0?c0[1]+a[2]*Math.sqrt(k):-9; }, A=f([-2.4,1.5],[6.8,6.2,6.7]), B=f([-6.9,3.1],[3.2,4,3.7]), D=f([.8,-.6],[8.4,7.3,8.3]), w=Math.max(A,B,D), [c0,a]=w===A?[[-2.4,1.5],[6.8,6.2,6.7]]:w===B?[[-6.9,3.1],[3.2,4,3.7]]:[[.8,-.6],[8.4,7.3,8.3]]; return [at3(hdC,h,l,w),nor(at3([0,0,0],(h-c0[0])/a[0]**2,l/a[1]**2,(w-c0[1])/a[2]**2))]; };
     const line=(q,w,c0)=>{ x.strokeStyle=c0; x.lineWidth=w; x.lineCap='round'; x.lineJoin='round'; x.beginPath(); let on=false; for(const [h,l] of q){ const [o,nn]=skinAt(h,l); if(toCam(nn)>.02){ const a=pr(V(o,nn,.15)); on?x.lineTo(a[0],a[1]):x.moveTo(a[0],a[1]); on=true; } else on=false; } x.stroke(); };
@@ -2095,6 +2097,7 @@ function build(m,s,mus){
   if(ld==='latm') for(const q of[n,f]){ const o=V(q.el,[0,0,q.sd*6.5]); rod(V(o,[-6,0,0]),V(o,[7,0,0]),6.5); rod(o,[54,q.sj[1]+2,q.sd*16],3.2); if(q===n){ rod([54,q.sj[1]+2,-16],[54,q.sj[1]+2,16],3.2); rod([54,q.sj[1]+2,0],[54,fl,0],4.4,-2); } }
   if(ld==='kbh'||ld==='kbc'||ld==='kbgob') for(const q of ld==='kbh'?[n,f]:[n]){ const two=ld==='kbh', h=two?q.ha:hands, o=two?V(h,[-5,7,q.sd*7]):V(h,ld==='kbc'?[0,10,0]:[3,8,0]), g=two?'grip'+q.sd:'kb'; bb(V(pr(o),[8,8,0])); bb(V(pr(o),[-8,-8,0]));
     put(pr(o)[2]+2,x=>{ for(const v of[-1,1]) seg(x,V(h,Z,v*4),V(o,Z,v*3),2.6,C.dark); if(!two) seg(x,V(h,Z,-4),V(h,Z,4),2.6,C.dark); ell(x,o,[[7.6,0,0],[0,7.6,0],[0,0,7.6]],C.dark,C.darkL,.6); ell(x,V(o,[0,0,c>0?5:-5]),[[3.2,0,0],[0,3.2,0]],'#5a6871'); },0,[[o,o,7.6]],'',two?[g,toCam([0,0,q.sd])>0?2:-1]:undefined); if(two) put(pr(h)[2],x=>seg(x,V(h,Z,-4),V(h,Z,4),2.6,C.dark),0,[[V(h,Z,-4),V(h,Z,4),1]],'',[g,0]); }
+  const socket=(b,d)=>put(pr(b)[2]+2,x=>{ const o=[b[0],fl-1,b[2]]; seg(x,V(o,[-8,0,0]),V(o,[8,0,0]),6,C.darkL); seg(x,V(o,[-8,0,0]),V(o,[8,0,0]),4.6,C.dark); seg(x,b,V(b,d,-9),6.4,C.darkL); seg(x,b,V(b,d,-9),5,C.dark); },-1);
   if(ld==='mead'){ const a=n.ha, b=[a[0]+4,fl-3,a[2]+135], d=nor(sub(b,a)), o=V(a,d,-6), k=V(a,d,34); bb(pr(o)); bb(pr(k)); put((pr(o)[2]+pr(k)[2])/2,x=>{ seg(x,o,b,3.8,C.steelD); seg(x,o,b,2.4,C.steel); },0,[[o,k,1.8]]); plate(V(a,d,10),12); plate(V(a,d,14),12); }
   if(ld==='trap'){ const [X,Y]=hands, y=Y+4, hx=[[X,y,35],[X+21,y,17],[X+21,y,-17],[X,y,-35],[X-21,y,-17],[X-21,y,17]]; hx.forEach((a,i)=>rod(a,hx[(i+1)%6],3)); for(const z of[-1,1]){ rod([X,y,z*34],[X,y,z*52],2.8); plate([X,y,z*42],14); plate([X,y,z*46],10); for(const e of[-8,8]) rod([X+e,Y,z*22],[X+e,y,z*27],2.4); rod([X-8,Y,z*22],[X+8,Y,z*22],3); } }
   if(ld==='dbv'){ const d=nor(sub(hands,mid(n.el,f.el))); bell(V(hands,d,2),d); }
@@ -2104,7 +2107,7 @@ function build(m,s,mus){
   if(ld==='neck') disc(V(V(hdC,hfw,p.face*10.5),htd,p.fy||0),hfw,8.5); if(ld==='chestpl') disc(V(hands,fw,1),fw,9.5);
   if(ld==='roller'){ const y=116-46*u; rod([hands[0],hands[1],-19],[hands[0],hands[1],19],5); rope([hands[0],hands[1],0],[hands[0],y-8,0]); plate([hands[0],y,0],9); }
   if(ld==='yoke'){ for(const q of[n,f]){ const a=[52,fl-5,q.sd*m.g], d=nor(sub(q.ha,a)), e=V(q.ha,d,15); rod(a,e,3.2); plate(V(e,Z,q.sd*4),10.5); rod(V(e,d,-4),V(V(e,d,-4),Z,q.sd*4),3); } rod([52,fl-5,-m.g],[52,fl-5,m.g],3.4,-2); }
-  if(ld==='tbar'){ const e=V(hands,[7,3,0]); rod([20,fl-3,0],V(e,[12,-1.5,0]),3); plate(V(e,[7,0,0]),12); hold(10); }
+  if(ld==='tbar'){ const e=V(hands,[7,3,0]), b=[20,fl-3,0]; rod(b,V(e,[12,-1.5,0]),3.4); socket(b,nor(sub(b,e))); plate(V(e,[7,0,0]),12); hold(10); }
   if(ld==='db'||ld==='dbn'){ const wv=p.wr!=null?mul([...dir(p.wr),0],5):[0,0,0]; bell(V(n.ha,wv),dbAxis(n),0,'db1'); if(!m.one) bell(V(f.ha,wv),dbAxis(f),0,'db-1'); } if(ld==='db1') bell(n.ha,Z,0,'db1');
   if(ld==='gob'){ const q=V(hands,[2,1,0]); bell(q,[0,1,0],-2); } if(ld==='kb'||ld==='kb1'){ const o=ld==='kb1'?V(n.ha,[-3,9,4]):V(hands,p.t>30?[-4,10,0]:[9,5,0]); bb(V(pr(o),[8,8,0])); put(pr(o)[2]+(ld==='kb1'?-3:3),x=>{ seg(x,V(ld==='kb1'?n.ha:hands,Z,-4),o,2.6,C.dark); seg(x,V(ld==='kb1'?n.ha:hands,Z,4),o,2.6,C.dark); ell(x,o,[[8,0,0],[0,8,0],[0,0,8]],C.dark,C.darkL,.6); ell(x,V(o,[0,0,c>0?5:-5]),[[3.4,0,0],[0,3.4,0]],'#5a6871'); },0,[[o,o,8]]); }
   /** Weight stack between two uprights. a = foot of the front one [x, z], o = away from the lifter, up = how far the plates are lifted, more = what the front upright carries on the lifter's side. */
