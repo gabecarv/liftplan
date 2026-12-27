@@ -5344,7 +5344,7 @@ const syncSwap=(o,al)=>JSON.parse(JSON.stringify(o).replace(/"([a-z0-9]{10,30})"
 function syncPlan(a,b,tb,ta){ if(tb>=ta){ [a,b]=[b,a]; [ta,tb]=[tb,ta]; } // a = later, b = earlier
   const B=new Map(b.scheduled.map(x=>[x.id,x])), A=new Set(a.scheduled.map(x=>x.id)), block=c=>c?`${c.plan}|${c.start}`:'', same=tb>0&&block(a.coach)===block(b.coach), was=SY.ps||{};
   const out=[]; for(const x of a.scheduled){ const y=B.get(x.id); if(y) out.push(y.done&&!x.done?y:same&&!x.done&&was[x.id]===syncHash(x)?y:x); else if(x.done||!same||!was[x.id]||was[x.id]!==syncHash(x)) out.push(x); }
-  for(const y of b.scheduled) if(!A.has(y.id)&&(y.done||(tb>0&&!was[y.id]&&(same||!y.items)))) out.push(y);
+  for(const y of b.scheduled) if(!A.has(y.id)&&(y.done||(tb>0&&!was[y.id]&&(same||!y.items||y.mine)))) out.push(y);
   return {scheduled:out.sort((x,y)=>x.date.localeCompare(y.date)),coach:a.coach}; }
 /** Both devices changed one workout. The later edit decides, but a set done on either side is never lost. */
 function syncWorkout(a,b){ const have=new Map(a.sets.map((x,i)=>[x.id,i])), sets=[...a.sets]; for(const y of b.sets) if(y.done){ const i=have.get(y.id); if(i==null) sets.push(y); else if(!sets[i].done) sets[i]=y; } return {...b,...a,sets:sets.sort((x,y)=>x.order-y.order||x.idx-y.idx)}; }
