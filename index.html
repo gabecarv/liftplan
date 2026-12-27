@@ -92,6 +92,7 @@ main{flex:1;overflow-y:auto;overflow-x:hidden;padding:0 20px calc(100px + env(sa
 .cell.tap:active{background:var(--fill)}
 .cell.btn-cell{color:var(--tint);justify-content:center;cursor:pointer;font-weight:450}
 .cell.btn-cell.red{color:var(--red)}
+.sycode{padding:18px 10px;font-size:18px;font-weight:700;letter-spacing:.02em;text-align:center;line-height:1.45;font-variant-numeric:tabular-nums;user-select:all;-webkit-user-select:all}.syin{width:100%;border:0;background:none;color:var(--label);font:700 18px var(--font);letter-spacing:.03em;text-align:center;padding:17px 8px;text-transform:uppercase}.syin::placeholder{color:var(--sec);font-weight:400}
 .dot{width:10px;height:10px;border-radius:50%;flex:none}
 .cap{background:var(--tint);color:var(--tint-fg);border:0;border-radius:10px;padding:8px 16px;font-size:14.5px;font-weight:500;cursor:pointer;white-space:nowrap;transition:transform .15s var(--ease),opacity .15s}
 .cap:active{transform:scale(.96);opacity:.9}
@@ -797,9 +798,9 @@ let STATE = { tab:'today', weekAnchor: todayKey(), selDay: todayKey(), active:nu
               q:'', grp:'all', equip:'all', selecting:false, selected:new Set(), targetRoutine:null,
               nearby:[], nearbyState:'idle', nearbyQuery:'', here:null };
 
-function save(){ pushSoon(); calSoon(); badgeSoon(); try{ localStorage.setItem(KEY, JSON.stringify(DB)); STATE.saveFailed=false; }
+function save(){ pushSoon(); calSoon(); badgeSoon(); syncSoon(); try{ const s=JSON.stringify(DB); localStorage.setItem(KEY,s); STATE.raw=s; STATE.saveFailed=false; }
   catch(e){ if(!STATE.saveFailed){ STATE.saveFailed=true; toast('Storage is full or blocked. Export a backup from Settings.'); } } }
-function load(){ let raw=null; try{ raw=localStorage.getItem(KEY); if(raw){ DB=migrate(JSON.parse(raw)); return true; } }
+function load(){ let raw=null; try{ raw=STATE.raw=localStorage.getItem(KEY); if(raw){ DB=migrate(JSON.parse(raw)); return true; } }
   catch(e){ try{ if(raw) localStorage.setItem(KEY+'.damaged',raw); }catch(_){} } return false; }
 /** Fill in anything an older save or a hand-edited backup lacks. */
 function migrate(d){ d.exercises??={}; d.routines??={}; d.scheduled??=[]; d.workouts??=[]; d.quick??=[]; d.maxTests??=[]; d.cardio??=[]; d.nights??={}; d.body??={}; d.gyms??={}; d.settings??={}; d.meta??={};
@@ -2757,9 +2758,9 @@ function normTime(t){ if(!t) return null; const m=String(t).trim().match(/^(\d{1
 function fmtTime(t){ const n=normTime(t); if(!n) return ''; const [h,m]=n.split(':').map(Number); return new Date(2000,0,1,h,m).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}); }
 function normDay(d){ const t=String(d).trim(); let m; if((m=t.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})$/))){ const y=m[3].length===2?2000+ +m[3]:+m[3]; if(+m[1]>=1&&+m[1]<=12&&+m[2]>=1&&+m[2]<=31) return `${y}-${m[1].padStart(2,'0')}-${m[2].padStart(2,'0')}`; } return t; }
 /** Switch units and convert every stored number, so 185 lb becomes 83.9 kg rather than 185 kg. */
-function convertUnits(to){ if(to===DB.settings.unit) return; const f=to==='kg'?KG:1/KG, d=to==='kg'?1.609344:1/1.609344; const r3=n=>Math.abs(n*2-Math.round(n*2))<.02?Math.round(n*2)/2:+n.toFixed(3);
-  DB.workouts.forEach(w=>{ w.sets.forEach(x=>{ if(x.weight) x.weight=r3(x.weight*f); if(x.dist) x.dist=r3(x.dist*d); }); Object.values(w.plan||{}).forEach(p=>{ if(p.weight) p.weight=r3(p.weight*f); }); });
-  Object.values(DB.routines).forEach(r=>r.exercises.forEach(e=>{ if(e.weight) e.weight=r3(e.weight*f); })); DB.scheduled.forEach(q=>[...(q.items||[]),...(q.was?.items||[])].forEach(e=>{ if(e.weight) e.weight=r3(e.weight*f); })); if(DB.coach){ if(DB.coach.from) DB.coach.from=r3(DB.coach.from*f); if(DB.coach.quiz.target) DB.coach.quiz.target=r3(DB.coach.quiz.target*f); } DB.settings.unit=to; }
+function convertUnits(to,d0=DB){ if(d0===DB&&to===DB.settings.unit) return; const f=to==='kg'?KG:1/KG, d=to==='kg'?1.609344:1/1.609344; const r3=n=>Math.abs(n*2-Math.round(n*2))<.02?Math.round(n*2)/2:+n.toFixed(3);
+  d0.workouts.forEach(w=>{ w.sets.forEach(x=>{ if(x.weight) x.weight=r3(x.weight*f); if(x.dist) x.dist=r3(x.dist*d); }); Object.values(w.plan||{}).forEach(p=>{ if(p.weight) p.weight=r3(p.weight*f); }); });
+  Object.values(d0.routines).forEach(r=>r.exercises.forEach(e=>{ if(e.weight) e.weight=r3(e.weight*f); })); d0.scheduled.forEach(q=>[...(q.items||[]),...(q.was?.items||[])].forEach(e=>{ if(e.weight) e.weight=r3(e.weight*f); })); if(d0.coach){ if(d0.coach.from) d0.coach.from=r3(d0.coach.from*f); if(d0.coach.quiz.target) d0.coach.quiz.target=r3(d0.coach.quiz.target*f); } d0.settings.unit=to; }
 
 // ---------- Exercise lookup ----------
 // ---------- Grip ----------
@@ -4317,7 +4318,7 @@ function calSheet(){ const link=`${CAL_URL}/${CF.feed}.ics`, on=CF.on&&CF.feed;
     <div class="grp"><div class="inset"><div class="cell"><div class="body"><div class="t">${STATE.calBad?'Not sent yet, will retry':'Up to date'}</div><div class="s wrap">${CF.at?`Last sent ${new Date(CF.at).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}. `:''}Your iPhone can take a few hours to show changes.</div></div></div></div></div>
     <div class="grp"><h2>If that doesn’t open</h2><div class="inset"><div class="cell tap btn-cell" id="cfCopy">Copy the calendar link</div></div><div class="foot">In Apple Calendar, tap Calendars, Add Calendar, Add Subscription Calendar, then paste the link.</div></div>
     <div class="grp"><div class="inset"><div class="cell tap btn-cell red" id="cfOff">Turn off and delete the online copy</div></div><div class="foot">Anyone with the link can see your schedule, so keep it private.</div></div>`
-   :`<div class="grp"><div class="inset steps"><div><span>Add it to Apple Calendar once.</span></div><div><span>When your plan changes or slides, the calendar follows.</span></div><div><span>Old sessions disappear by themselves, so no duplicates.</span></div></div><div class="foot">Your workout names, dates, times, sets and weights are stored on your Cloudflare account, behind a private link. What you log stays on this phone.</div></div><button class="big" id="cfOn">Turn on</button>`, h=>{
+   :`<div class="grp"><div class="inset steps"><div><span>Add it to Apple Calendar once.</span></div><div><span>When your plan changes or slides, the calendar follows.</span></div><div><span>Old sessions disappear by themselves, so no duplicates.</span></div></div><div class="foot">Your workout names, dates, times, sets and weights are stored on your Cloudflare account, behind a private link. What you log isn’t part of it.</div></div><button class="big" id="cfOn">Turn on</button>`, h=>{
     h.querySelector('#cfOn')?.addEventListener('click',async e=>{ const b=e.currentTarget; b.disabled=true; CF={id:CF.id||crypto.randomUUID(),on:true}; calKeep(); await calSync(); if(!CF.feed){ CF.on=false; calKeep(); b.disabled=false; return toast('Couldn’t reach the calendar service. Try again.'); } render(); if(h.contains(b)) calSheet(); });
     h.querySelector('#cfCopy')?.addEventListener('click',()=>navigator.clipboard.writeText(link).then(()=>toast('Link copied')).catch(()=>toast('Copying is blocked here')));
     h.querySelector('#cfOff')?.addEventListener('click',async()=>{ clearTimeout(calT); await calQ; try{ await calCall('/off',{id:CF.id}); }catch(e){ return toast('Couldn’t reach the calendar service. Try again.'); } CF={}; calKeep(); closeSheet(); render(); toast('Turned off. Unsubscribe in Apple Calendar too.'); }); },{cancel:'Done'}); }
@@ -4986,6 +4987,7 @@ function renderSettings(v,ta){
     <div class="grp"><h2>Coach</h2><div class="inset"><div class="cell tap" id="setCoach"><div class="body"><div class="t">${DB.coach?esc(DB.coach.plan):'Build a plan from my history'}</div><div class="s">${DB.coach?'Goals, days and upcoming sessions':'Answer a few questions to start'}</div></div><span class="chev">›</span></div></div></div>
     <div class="grp"><h2>Gyms</h2><div class="inset"><div class="cell tap" id="setGyms"><div class="body"><div class="t">My Gyms</div><div class="s">${Object.keys(DB.gyms||{}).length} saved · current: ${currentGym()?esc(currentGym().name):'none'}</div></div><span class="chev">›</span></div></div></div>
     <div class="grp"><h2>Data</h2><div class="inset">
+      <div class="cell tap" id="setSync"><div class="body"><div class="t">Sync between devices</div><div class="s" data-syline>${syncLine()}</div></div><span class="chev">›</span></div>
       <label class="cell tap"><div class="body"><div class="t">Import Strong History</div><div class="s">Strong → Settings → Export Strong Data</div></div><span class="chev">›</span><input type="file" id="strongFile" accept=".csv,text/csv" hidden></label>
       <div class="cell tap" data-hkopen><div class="body"><div class="t">Import from Apple Health</div><div class="s">${DB.cardio.length?`${DB.cardio.length.toLocaleString()} rides, runs and more added`:'Rides, runs, sleep and overnight readings'}</div></div><span class="chev">›</span></div>
       <div class="cell tap" id="bkSave"><div class="body"><div class="t">Save a Backup File</div><div class="s">${DB.meta.backupAt?'Last saved '+new Date(DB.meta.backupAt).toLocaleDateString([],{month:'short',day:'numeric',year:'numeric'}):'Never backed up'}</div></div><span class="chev">›</span></div>
@@ -4994,13 +4996,13 @@ function renderSettings(v,ta){
       <div class="cell tap" id="bkCopy"><div class="body"><div class="t">Copy Backup as Text</div></div><span class="chev">›</span></div>
       <div class="cell tap" id="bkPaste"><div class="body"><div class="t">Paste a Backup…</div></div><span class="chev">›</span></div>
       <div class="cell tap" id="tplCopy"><div class="body"><div class="t">Copy Plan CSV Template</div><div class="s">Headers + two example rows</div></div><span class="chev">›</span></div></div>
-      <div class="foot">Everything lives on this phone only, so save a backup now and then. Importing from Strong or Apple Health again is safe; duplicates are skipped.</div></div>
+      <div class="foot">${SY.code?'Everything is kept on each synced device. Save a backup now and then too.':'Everything lives on this device only, so save a backup now and then.'} Importing from Strong or Apple Health again is safe; duplicates are skipped.</div></div>
     <div class="grp"><h2>Plan CSV columns</h2><div class="inset"><div class="kv"><b>day</b><span>Mon…Sun or 2026-11-02 (required)</span><b>routine</b><span>workout name (required)</span><b>exercise</b><span>blank = schedule an existing routine</span><b>sets · reps</b><span>3 · "8", "8-12", "AMRAP"</span><b>weight · rpe</b><span>optional targets</span><b>rest</b><span>seconds, default 90</span><b>week</b><span>same routine with new numbers later → "Upper A (W3)"</span><b>time · duration</b><span>06:30 · minutes; blank time = all-day event</span><b>plan</b><span>block name; re-import replaces its schedule</span></div></div></div>
     <div class="grp"><div class="inset">${sampleCount?`<div class="cell tap btn-cell" id="rmSample">Remove Sample Data (${sampleCount} workouts)</div>`:''}<div class="cell tap btn-cell red" id="reset">Reset All Data</div></div><div class="foot">For a full-screen app on iPhone, open in Safari and tap Share, then Add to Home Screen. Build ${BUILD}.</div></div>
     <div class="grp"><h2>Picture credits</h2><div class="foot">Home pictures are original to LiftPlan. Exercise photos: Free Exercise DB (public domain).</div></div><div class="grp"><h2>Sound credits</h2><div class="foot">Boxing bell: Joseph Sardin, BigSoundBank. Wooden clapper: Versilian Community Sample Library. Both CC0.</div></div>`;
-  v.querySelector('#setGyms').onclick=gymsSheet; v.querySelector('#setCoach').onclick=goCoach; v.querySelector('[data-hkopen]').onclick=healthSheet;
+  v.querySelector('#setGyms').onclick=gymsSheet; v.querySelector('#setSync').onclick=()=>syncSheet(); v.querySelector('#setCoach').onclick=goCoach; v.querySelector('[data-hkopen]').onclick=healthSheet;
   v.querySelector('#strongFile').onchange=ev=>{ const f=ev.target.files[0]; if(!f) return; const rd=new FileReader(); rd.onload=()=>{ try{ const r=importStrong(rd.result); toast(`Imported ${r.w} workouts, skipped ${r.d} duplicates${r.moved?`, moved ${r.moved} sets to the right lift`:''}`); render(); }catch(e){ toast(e.message); } }; rd.readAsText(f); };
-  const restore=txt=>{ const d=JSON.parse(txt); if(!d.exercises||!d.routines) throw 0; closeSheet(); undoable(`Restored ${(d.workouts||[]).length} workouts`,()=>{ DB=migrate(d); DB.meta.seeded=true; STATE.active=null; ensureLibrary(); }); resumeWorkout(); render(); };
+  const restore=txt=>{ const d=JSON.parse(txt); if(!d.exercises||!d.routines) throw 0; closeSheet(); const syd=!!SY.code; syncStop(); undoable(`Restored ${(d.workouts||[]).length} workouts${syd?'. Sync is off on this device':''}`,()=>{ DB=migrate(d); delete DB.meta.sync; DB.meta.seeded=true; STATE.active=null; ensureLibrary(); }); resumeWorkout(); render(); };
   v.querySelector('#bkSave').onclick=async()=>{ if(await saveFile(`LiftPlan backup ${todayKey()}.json`,'application/json',JSON.stringify(DB))){ DB.meta.backupAt=Date.now(); save(); render(); } };
   v.querySelector('#bkFile').onchange=ev=>{ const f=ev.target.files[0]; if(f) f.text().then(restore).catch(()=>toast('That isn’t a LiftPlan backup')); };
   v.querySelector('#csvOut').onclick=()=>{ if(!DB.workouts.some(w=>w.endedAt)) return toast('No workouts to export yet'); saveFile(`LiftPlan workouts ${todayKey()}.csv`,'text/csv',exportCSV()); };
@@ -5011,8 +5013,8 @@ function renderSettings(v,ta){
   v.querySelector('#bkCopy').onclick=()=>navigator.clipboard.writeText(JSON.stringify(DB)).then(()=>toast('Backup copied')).catch(()=>toast('Clipboard blocked'));
   v.querySelector('#bkPaste').onclick=()=>openSheet('Restore Backup',`<div class="grp"><div class="inset"><textarea id="bkText" placeholder="Paste JSON backup"></textarea></div></div>`,h=>{ h.querySelector('#shDone').onclick=()=>{ try{ restore(h.querySelector('#bkText').value); }catch(e){ toast('Not a LiftPlan backup'); } }; },{done:'Restore'});
   v.querySelector('#tplCopy').onclick=()=>navigator.clipboard.writeText(SAMPLE_PLAN.split('\n').slice(0,3).join('\n')).then(()=>toast('Template copied')).catch(()=>toast('Clipboard blocked'));
-  v.querySelector('#rmSample')?.addEventListener('click',()=>{ DB.workouts=DB.workouts.filter(w=>!w.sample); DB.scheduled=DB.scheduled.filter(s=>s.plan!=='Fall Strength Block'&&!s.sample); Object.values(DB.gyms).filter(g=>g.sample).forEach(g=>{ delete DB.gyms[g.id]; if(DB.settings.currentGym===g.id) DB.settings.currentGym=null; }); save(); toast('Sample data removed'); render(); });
-  v.querySelector('#reset').onclick=()=>openSheet('Reset All Data?',`<div class="grp"><div class="inset"><div class="cell tap btn-cell red" id="rsGo">Delete Everything</div></div><div class="foot">All routines, schedule and history in this browser will be deleted.</div></div>`,h=>{ h.querySelector('#rsGo').onclick=()=>{ try{localStorage.removeItem(KEY);localStorage.removeItem(NEARBY_KEY);}catch(e){} location.reload(); }; });
+  v.querySelector('#rmSample')?.addEventListener('click',()=>{ dropSample(); save(); toast('Sample data removed'); render(); });
+  v.querySelector('#reset').onclick=()=>openSheet('Reset All Data?',`<div class="grp"><div class="inset"><div class="cell tap btn-cell red" id="rsGo">Delete Everything</div></div><div class="foot">All routines, schedule and history in this browser will be deleted.${SY.code?' Your other devices and the online copy keep theirs.':''}</div></div>`,h=>{ h.querySelector('#rsGo').onclick=()=>{ try{ clearTimeout(syncT); SY={}; localStorage.removeItem(SYNC_KEY); indexedDB.deleteDatabase('liftplan-before-sync'); localStorage.removeItem(KEY);localStorage.removeItem(NEARBY_KEY);}catch(e){} location.reload(); }; });
   v.querySelectorAll('[data-look],[data-theme-pick]').forEach(b=>b.onclick=()=>{ const l=b.dataset.look, t=b.dataset.themePick; if(l) DB.settings.look=l; else if(t) DB.settings.theme=t; else delete DB.settings.theme; save(); render(); document.querySelector(l?`[data-look="${l}"]`:`[data-theme-pick="${t}"]`)?.focus({preventScroll:true}); });
   v.querySelectorAll('[data-unit]').forEach(b=>b.onclick=()=>{ const to=b.dataset.unit; if(to===DB.settings.unit) return; undoable(`Converted everything to ${uL(to)}`,()=>convertUnits(to)); STATE.exUnit={}; render(); });
 }
@@ -5041,19 +5043,163 @@ function welcomeSheet(){
   openSheet('Welcome to LiftPlan', `<div class="hello"><div class="img">${heroLift()}</div><b>Plan it, lift it, see it add up.</b></div>
     <div class="grp"><h2>I lift in</h2><div class="seg"><button class="${DB.settings.unit==='lbs'?'on':''}" data-u="lbs">Pounds</button><button class="${DB.settings.unit==='kg'?'on':''}" data-u="kg">Kilograms</button></div></div>
     <button class="big" id="wlSplit">Build my split</button>
-    <div class="grp"><div class="inset"><div class="cell tap" id="wlPlan"><div class="body"><div class="t">I have a plan to import</div><div class="s">From a spreadsheet or CSV</div></div><span class="chev">›</span></div><div class="cell tap" id="wlStrong"><div class="body"><div class="t">I’m coming from Strong</div><div class="s">Bring your workout history</div></div><span class="chev">›</span></div><div class="cell tap" id="wlDemo"><div class="body"><div class="t">Just look around</div><div class="s">Loads sample data you can remove later</div></div><span class="chev">›</span></div></div></div>`, h=>{ runLifters(h);
+    <div class="grp"><div class="inset"><div class="cell tap" id="wlPlan"><div class="body"><div class="t">I have a plan to import</div><div class="s">From a spreadsheet or CSV</div></div><span class="chev">›</span></div><div class="cell tap" id="wlStrong"><div class="body"><div class="t">I’m coming from Strong</div><div class="s">Bring your workout history</div></div><span class="chev">›</span></div><div class="cell tap" id="wlSync"><div class="body"><div class="t">I use LiftPlan on another device</div><div class="s">Bring everything here with your sync code</div></div><span class="chev">›</span></div><div class="cell tap" id="wlDemo"><div class="body"><div class="t">Just look around</div><div class="s">Loads sample data you can remove later</div></div><span class="chev">›</span></div></div></div>`, h=>{ runLifters(h);
     h.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{ DB.settings.unit=b.dataset.u; save(); h.querySelectorAll('[data-u]').forEach(x=>x.classList.toggle('on',x===b)); });
-    h.querySelector('#wlSplit').onclick=splitSheet; h.querySelector('#wlPlan').onclick=importSheet; h.querySelector('#wlStrong').onclick=()=>{ closeSheet(); STATE.tab='settings'; render(); toast('Tap Import Strong History'); };
+    h.querySelector('#wlSplit').onclick=splitSheet; h.querySelector('#wlPlan').onclick=importSheet; h.querySelector('#wlSync').onclick=()=>syncSheet('code'); h.querySelector('#wlStrong').onclick=()=>{ closeSheet(); STATE.tab='settings'; render(); toast('Tap Import Strong History'); };
     h.querySelector('#wlDemo').onclick=()=>{ DB.settings.unit='lbs'; seed(); closeSheet(); render(); };
   }, {cancel:'Skip'});
 }
+
+// ---------- Sync between devices (Cloudflare service in history-sync/) ----------
+// Each workout, routine, exercise and reading travels as its own locked record. The plan (sessions and coach) travels as one, so two edits can't leave half of each.
+// The key is made from the sync code and never leaves the device. A workout in progress and sample data stay where they are.
+const SYNC_URL='https://liftplan-sync.gabecarv.workers.dev', SYNC_KEY='liftplan.sync', SYNC_ABC='0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+const SYNC_MAPS={e:'exercises',r:'routines',g:'gyms',n:'nights',b:'body'}, SYNC_LISTS={w:'workouts',q:'quick',t:'maxTests',c:'cardio',d:'drills'}, SYNC_ORDER={w:'startedAt',q:'at',t:'at',c:'s',d:'start'};
+/** Settings that describe you travel. Colors, sounds, the icon number and screen choices stay with each device. */
+const SYNC_SET=['unit','rest','age','maxHr','testWeeks','testSnooze','bar','currentGym'];
+/** code, id, cur (how far this device has read), base {record: [version, hash]}, at {record changed here: [when, hash]}, ps {session: hash}, alias {old id: id in use}, last */
+let SY={}; const syncLoad=()=>{ try{ SY=JSON.parse(localStorage.getItem(SYNC_KEY)||'{}'); }catch(e){ SY={}; } }; syncLoad();
+const syncKeep=()=>{ if(STATE.saveFailed) return; try{ localStorage.setItem(SYNC_KEY,JSON.stringify(SY)); }catch(e){} };
+const syncNew=code=>({code,id:uid(),cur:0,base:{},at:{},ps:{},alias:{}});
+const syncHash=o=>{ const s=JSON.stringify(o); let a=0xdeadbeef, b=0x41c6ce57; for(let i=0;i<s.length;i++){ const c=s.charCodeAt(i); a=Math.imul(a^c,2654435761); b=Math.imul(b^c,1597334677); } a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909); b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909); return (4294967296*(2097151&b)+(a>>>0)).toString(36); };
+const syncSample=x=>x.sample||x.plan==='Fall Strength Block', syncId=(k,x)=>x.id||(k==='d'?String(x.start):null);
+/** The data as separate records, plus the workouts being held back because they aren't finished. */
+function syncParts(){ const P=new Map(), held=new Set(); for(const [k,f] of Object.entries(SYNC_MAPS)) for(const [id,x] of Object.entries(DB[f])) if(!syncSample(x)) P.set(`${k}/${id}`,x);
+  for(const [k,f] of Object.entries(SYNC_LISTS)) for(const x of DB[f]){ const id=syncId(k,x); if(!id||syncSample(x)) continue; if(k==='w'&&!x.endedAt) held.add('w/'+id); else P.set(`${k}/${id}`,x); }
+  for(const k of SYNC_SET) if(DB.settings[k]!=null) P.set('s/'+k,DB.settings[k]); if(DB.meta.notWorkouts) P.set('m/notWorkouts',DB.meta.notWorkouts);
+  const plan={scheduled:DB.scheduled.filter(x=>!syncSample(x)),coach:DB.coach||null}; if(plan.scheduled.length||plan.coach||SY.base['p/plan']) P.set('p/plan',plan); return {P,held}; }
+function syncPut(n,x){ const k=n[0], id=n.slice(2); if(SYNC_MAPS[k]){ const m=DB[SYNC_MAPS[k]]; if(x==null) delete m[id]; else m[id]=x; }
+  else if(SYNC_LISTS[k]){ const f=SYNC_LISTS[k], i=DB[f].findIndex(y=>syncId(k,y)===id); if(x==null){ if(i>=0) DB[f].splice(i,1); } else if(i>=0) DB[f][i]=x; else DB[f].push(x); }
+  else if(k==='s'){ if(!SYNC_SET.includes(id)) return; if(x==null) delete DB.settings[id]; else DB.settings[id]=x; } else if(n==='m/notWorkouts'){ if(x==null) delete DB.meta.notWorkouts; else DB.meta.notWorkouts=x; }
+  else if(n==='p/plan'){ DB.scheduled=[...DB.scheduled.filter(syncSample),...(x?.scheduled||[])].sort((a,b)=>a.date.localeCompare(b.date)); if(x?.coach) DB.coach=x.coach; else delete DB.coach; } }
+const syncSessions=x=>Object.fromEntries((x?.scheduled||[]).map(q=>[q.id,syncHash(q)]));
+/** Forget what was shared and read it all again, keeping what's here. Nothing is deleted anywhere by this. */
+function syncAgain(){ SY={...SY,cur:0,base:{},at:{},ps:{},again:true}; (DB.meta??={}).sync=SY.id; }
+/** Note what changed here since it was last shared. auto: the app changed it by itself, so any real edit elsewhere wins. */
+function syncNote(auto){ if(!SY.code) return; if(DB.meta.sync!==SY.id) syncAgain(); const {P,held}=syncParts(), now=Date.now(), t=auto||SY.again?0:now, at={}; let lost=0;
+  const mark=(n,h)=>{ const o=SY.at[n]; at[n]=o?(o[1]===h?o:[t||o[0],h]):[t,h]; };
+  for(const [n,x] of P){ const h=syncHash(x); if(SY.base[n]?.[1]!==h) mark(n,h); }
+  for(const [n,b] of Object.entries(SY.base)) if(b[1]&&!P.has(n)&&!held.has(n)){ mark(n,''); if(n[0]==='w'&&!SY.at[n]) lost++; }
+  // Many workouts vanishing at once is a fault or a swapped-in backup, never a choice made here. Fetch them back instead.
+  if(lost>5){ syncAgain(); return syncNote(true); } SY.at=at; }
+const syncAuto=fn=>{ syncNote(); fn(); syncNote(true); syncKeep(); };
+
+// ---- locking
+const syncClean=s=>String(s||'').toUpperCase().replace(/O/g,'0').replace(/[IL]/g,'1').replace(/[^0-9A-Z]/g,''), syncShow=c=>c.match(/.{4}/g).join('-');
+const syncCode=()=>[...crypto.getRandomValues(new Uint8Array(20))].map(b=>SYNC_ABC[b&31]).join('');
+const syncHex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(''), syncB64=u=>{ let s=''; for(let i=0;i<u.length;i+=8192) s+=String.fromCharCode(...u.subarray(i,i+8192)); return btoa(s); }, syncUn64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+let syncKK={}; async function syncKeys(code){ if(syncKK.code===code) return syncKK; const E=new TextEncoder(), S=crypto.subtle, ikm=await S.importKey('raw',E.encode(code),'HKDF',false,['deriveBits']), part=i=>S.deriveBits({name:'HKDF',hash:'SHA-256',salt:E.encode('liftplan-sync-v1'),info:E.encode(i)},ikm,256);
+  return syncKK={code,token:syncHex(await part('token')),enc:await S.importKey('raw',await part('enc'),'AES-GCM',false,['encrypt','decrypt']),mac:await S.importKey('raw',await part('mac'),{name:'HMAC',hash:'SHA-256'},false,['sign'])}; }
+const syncName=async(K,n)=>syncHex(await crypto.subtle.sign('HMAC',K.mac,new TextEncoder().encode(n))).slice(0,32);
+async function syncLock(K,k,o){ const E=new TextEncoder(), iv=crypto.getRandomValues(new Uint8Array(12)), c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:E.encode(k)},K.enc,E.encode(JSON.stringify(o)))), u=new Uint8Array(12+c.length); u.set(iv); u.set(c,12); return syncB64(u); }
+async function syncOpen(K,k,s){ const u=syncUn64(s); return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.subarray(0,12),additionalData:new TextEncoder().encode(k)},K.enc,u.subarray(12)))); }
+async function syncCall(K,path,body){ const r=await fetchT(SYNC_URL+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:K.token,...body})},30000); if(!r.ok) throw Object.assign(new Error('sync '+r.status),{status:r.status}); return r.json(); }
+
+// ---- merging
+/** The same lift, gym or import made separately on two devices gets one id. */
+const syncTwin=(k,x)=>k==='e'?norm(x.name):k==='g'?norm(x.name+'|'+(x.address||'')):k==='w'?x.startedAt+'|'+x.name:k==='c'?x.s+'|'+(x.e||'')+'|'+(x.t||''):k==='r'?norm(x.name):null;
+const syncSwap=(o,al)=>JSON.parse(JSON.stringify(o).replace(/"([a-z0-9]{10,30})"/g,(m,id)=>Object.hasOwn(al,id)?`"${al[id]}"`:m));
+/** Both devices changed the plan. The later edit decides, except: done stays done, and a session only one side touched keeps that side's version. */
+function syncPlan(a,b,tb,ta){ if(tb>=ta){ [a,b]=[b,a]; [ta,tb]=[tb,ta]; } // a = later, b = earlier
+  const B=new Map(b.scheduled.map(x=>[x.id,x])), A=new Set(a.scheduled.map(x=>x.id)), block=c=>c?`${c.plan}|${c.start}`:'', same=tb>0&&block(a.coach)===block(b.coach), was=SY.ps||{};
+  const out=[]; for(const x of a.scheduled){ const y=B.get(x.id); if(y) out.push(y.done&&!x.done?y:same&&!x.done&&was[x.id]===syncHash(x)?y:x); else if(x.done||!same||!was[x.id]||was[x.id]!==syncHash(x)) out.push(x); }
+  for(const y of b.scheduled) if(!A.has(y.id)&&(y.done||(tb>0&&!was[y.id]&&(same||!y.items)))) out.push(y);
+  return {scheduled:out.sort((x,y)=>x.date.localeCompare(y.date)),coach:a.coach}; }
+/** Both devices changed one workout. The later edit decides, but a set done on either side is never lost. */
+function syncWorkout(a,b){ const have=new Map(a.sets.map((x,i)=>[x.id,i])), sets=[...a.sets]; for(const y of b.sets) if(y.done){ const i=have.get(y.id); if(i==null) sets.push(y); else if(!sets[i].done) sets[i]=y; } return {...b,...a,sets:sets.sort((x,y)=>x.order-y.order||x.idx-y.idx)}; }
+/** Take in what other devices sent. All in one go, with nothing else running, and saved before the bookkeeping. */
+function syncApply(recs,cur,since){ syncNote(); if(SY.cur!==since) return null; // started over while that was on its way, so read from the top
+  recs=recs.filter(([n,seq])=>(SY.base[n]?.[0]||0)<seq); if(!recs.length){ SY.cur=cur; delete SY.again; syncKeep(); return false; }
+  const al={...SY.alias}, was=JSON.stringify(DB), mine={}; for(const k of ['e','g','w','c','r']){ mine[k]=new Map(); const f=SYNC_MAPS[k]||SYNC_LISTS[k]; for(const x of Object.values(DB[f])) if(x.id&&!syncSample(x)&&(k!=='w'||x.endedAt)){ const t=syncTwin(k,x); if(!mine[k].has(t)) mine[k].set(t,x.id); } }
+  const fresh={}, twin=new Set(); for(const [n,,r] of recs){ const k=n[0], R=n.slice(2); if(!r.x||!mine[k]) continue; const f=SYNC_MAPS[k]?DB[SYNC_MAPS[k]][R]:DB[SYNC_LISTS[k]].some(y=>y.id===R); if(f||al[R]) continue; const L=mine[k].get(syncTwin(k,r.x)); if(!L||L===R||al[L]) continue;
+    const shared=!!SY.base[`${k}/${L}`]?.[1]; if(k==='r'&&(shared||!SY.again)) continue; if(shared&&L<R) al[R]=L; else { al[L]=R; fresh[L]=1; twin.add(n); } }
+  for(const id in al){ let to=al[id]; for(let i=0;al[to]&&i<9;i++) to=al[to]; al[id]=to; } SY.alias=al;
+  if(Object.keys(fresh).length){ DB=syncSwap(DB,al); SY.ps={}; for(const n of Object.keys(SY.at)) if(fresh[n.slice(2)]) delete SY.at[n]; if(STATE.selected?.size) STATE.selected=new Set([...STATE.selected].map(x=>al[x]||x)); syncNote(true); }
+  const by=new Map(recs.map(r=>[r[0],r])), U=by.get('s/unit'); // pounds or kilos first, so every weight below lands in the right one
+  if(U?.[2].x&&U[2].x!==DB.settings.unit&&(!SY.at['s/unit']||U[2].t>=SY.at['s/unit'][0])){ convertUnits(U[2].x); const {P}=syncParts(); for(const [n,x] of P){ const h=syncHash(x); if(SY.at[n]) SY.at[n][1]=h; else if(SY.base[n]) SY.base[n][1]=h; } SY.ps=syncSessions(P.get('p/plan')); }
+  const {P,held}=syncParts(); for(const [n,seq,r] of recs){ let x=r.x??null; const id=n.slice(2); if(x&&Object.keys(al).length) x=syncSwap(x,al); if(x&&r.u&&r.u!==DB.settings.unit&&/^[wrp]\//.test(n)) x=syncUnit(n,x,DB.settings.unit);
+    if(al[id]){ SY.base[n]=[seq,x?syncHash(x):'']; continue; } const h=x==null?'':syncHash(x), d=SY.at[n], loc=P.get(n)??null; SY.base[n]=[seq,h]; if(n==='p/plan'&&!d) SY.ps=syncSessions(x);
+    if(held.has(n)) continue; if(!d||d[1]===h){ if(!d) syncPut(n,x); else if(n==='p/plan') SY.ps=syncSessions(x); delete SY.at[n]; continue; }
+    if(n==='p/plan'){ const m=syncPlan(loc||{scheduled:[],coach:null},x||{scheduled:[],coach:null},r.t,d[0]); SY.ps=syncSessions(x); syncPut(n,m); SY.at[n]=[Math.max(d[0],r.t),syncHash(m)]; continue; }
+    if(n[0]==='w'&&x&&loc&&!twin.has(n)&&(d[0]||SY.again)){ const m=r.t>=d[0]?syncWorkout(x,loc):syncWorkout(loc,x); syncPut(n,m); SY.at[n]=[Math.max(d[0],r.t),syncHash(m)]; continue; }
+    if(n[0]==='w'&&!x&&loc&&d[0]) continue; // deleted there, edited here: keep it
+    if(/^[bn]/.test(n)&&x&&loc){ const m=r.t>=d[0]?{...loc,...x}:{...x,...loc}; syncPut(n,m); SY.at[n]=[Math.max(d[0],r.t),syncHash(m)]; continue; }
+    if(r.t>=d[0]){ syncPut(n,x); delete SY.at[n]; } }
+  for(const [k,f] of Object.entries(SYNC_LISTS)) if(recs.some(r=>r[0][0]===k)) DB[f].sort((a,b)=>(a[SYNC_ORDER[k]]||0)-(b[SYNC_ORDER[k]]||0));
+  migrate(DB); DB.meta.sync=SY.id; SY.cur=cur; delete SY.again; syncNote(true); save(); syncKeep(); return JSON.stringify(DB)!==was; }
+/** One record in the other unit. */
+function syncUnit(n,x,to){ const d={workouts:[],routines:{},scheduled:[],settings:{}}; if(n[0]==='w') d.workouts=[x]; else if(n[0]==='r') d.routines={r:x}; else { d.scheduled=x.scheduled; if(x.coach) d.coach=x.coach; } convertUnits(to,d); return x; }
+
+// ---- running
+/** Never swap data out from under an open card, a live workout or an Undo that is still on screen. Sending is always fine. */
+const syncBusy=()=>!!(STATE.active||(STATE._sheet&&STATE._sheet!=='Sync')||document.querySelector('#toast.show.act')||/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName||''));
+/** Another tab saved: use its copy, so an old tab can't undo newer work. */
+function syncFresh(){ if(!SY.code||STATE.saveFailed) return; let raw=null; try{ raw=localStorage.getItem(KEY); }catch(e){ return; } if(!raw||raw===STATE.raw) return; try{ DB=migrate(JSON.parse(raw)); STATE.raw=raw; }catch(e){ return; } syncLoad(); if(STATE.active&&!DB.workouts.some(w=>w.id===STATE.active&&!w.endedAt)) STATE.active=null; if(!STATE._sheet) render(); }
+var syncT, syncOn=null;
+function syncSoon(ms=1500){ if(!SY.code) return; clearTimeout(syncT); syncT=setTimeout(()=>{ syncNote(); syncKeep(); if(Object.keys(SY.at).length||STATE.syncWait) syncRun(); },ms); }
+function syncRun(){ if(!SY.code) return Promise.resolve(); if(syncOn) return syncOn; const go=async()=>{ try{ await syncOnce(); STATE.syncBad=null; }catch(e){ STATE.syncBad=e.status===404?'gone':e.status===507?'full':e.status||e.name==='OperationError'?'error':'offline'; if(e.status===404) syncGone(); } };
+  const p=navigator.locks?navigator.locks.request('liftplan.sync',{ifAvailable:true},l=>l?go():null):go(); syncOn=Promise.resolve(p).catch(()=>{}).finally(()=>{ syncOn=null; syncPaint(); if(STATE.syncWait) syncSoon(STATE.active?20000:4000); else if(!STATE.syncBad&&SY.code&&Object.keys(SY.at).length) syncSoon(2500); }); syncPaint(); return syncOn; }
+async function syncPull(K,since){ const recs=[]; let cur=since, more=true; while(more){ const r=await syncCall(K,'/pull',{since:cur}); for(const [k,seq,blob] of r.recs){ const o=await syncOpen(K,k,blob); recs.push([o.n,seq,o]); } cur=r.seq; more=r.more; } return {recs:[...new Map(recs.map(r=>[r[0],r])).values()],cur}; }
+async function syncOnce(){ const code=SY.code, K=await syncKeys(code); STATE.syncWait=false; for(let round=0;round<6;round++){ syncFresh(); syncNote();
+    if(!syncBusy()){ const since=SY.cur, {recs,cur}=await syncPull(K,since); if(SY.code!==code) return; if(syncBusy()) STATE.syncWait=true; else { syncFresh(); const r=syncApply(recs,cur,since); if(r===null) continue; if(r) render(); } } else STATE.syncWait=true;
+    if(SY.again) return; // nothing goes out until everything there has been read
+    syncNote(); syncKeep(); const {P}=syncParts(), all=Object.entries(SY.at).filter(([n,a])=>a[1]||SY.base[n]?.[1]).map(([n,[t,h]])=>({n,h,prev:SY.base[n]?.[0]||0,ps:n==='p/plan'?syncSessions(P.get(n)):null,o:JSON.parse(JSON.stringify({n,t,u:DB.settings.unit,x:h?P.get(n):null}))})); if(!all.length){ if(STATE.syncWait) return; break; } let clash=false;
+    for(let i=0;i<all.length;){ const part=[]; let size=0; while(i<all.length&&part.length<300&&(size<600000||!part.length)){ const q=all[i++]; q.k=await syncName(K,q.n); q.b=await syncLock(K,q.k,q.o); size+=q.b.length; part.push(q); }
+      const r=await syncCall(K,'/push',{items:part.map(q=>[q.k,q.prev,q.b])}); if(SY.code!==code) return; const ok=new Map(r.ok); clash=clash||r.clash.length>0;
+      for(const q of part) if(ok.has(q.k)){ SY.base[q.n]=[ok.get(q.k),q.h]; if(q.ps) SY.ps=q.ps; if(SY.at[q.n]?.[1]===q.h) delete SY.at[q.n]; } STATE.syncLeft=all.length-i; syncKeep(); syncPaint(); }
+    if(STATE.syncWait) return; if(!clash) break; }
+  STATE.syncLeft=0; SY.last=Date.now(); syncKeep(); }
+/** Stop on this device. What's here stays here. */
+function syncStop(){ clearTimeout(syncT); SY={}; delete DB.meta.sync; try{ localStorage.removeItem(SYNC_KEY); }catch(e){} STATE.syncBad=null; STATE.syncWait=false; }
+function syncGone(){ syncStop(); save(); toast('Sync was turned off from another device. Everything here is kept.'); if(STATE._sheet==='Sync') syncSheet(); else if(!STATE._sheet) render(); }
+const syncWhen=()=>{ const d=new Date(SY.last); return (isoDay(d)===todayKey()?'':d.toLocaleDateString([],{month:'short',day:'numeric'})+', ')+d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}); };
+const syncLine=()=>!SY.code?'Off':STATE.active?'Waits until your workout is finished':syncOn?(STATE.syncLeft?`Sending, ${STATE.syncLeft} to go`:'Syncing…'):STATE.syncBad==='offline'?'No connection. It will catch up by itself':STATE.syncBad==='full'?'The online copy is full':STATE.syncBad?'Couldn’t sync. It will try again':SY.last?`Up to date, ${syncWhen()}`:'Getting ready';
+function syncPaint(){ document.querySelectorAll('[data-syline]').forEach(e=>{ e.textContent=syncLine(); }); }
+/** Kept aside before joining, in roomier storage than the app's own. */
+const syncShelf=(mode,fn)=>new Promise((ok,no)=>{ const o=indexedDB.open('liftplan-before-sync',1); o.onupgradeneeded=()=>o.result.createObjectStore('s'); o.onerror=()=>no(o.error); o.onsuccess=()=>{ const t=o.result.transaction('s',mode), q=fn(t.objectStore('s')); t.oncomplete=()=>{ o.result.close(); ok(q.result); }; t.onerror=()=>no(t.error); }; });
+const syncAhead=l=>l.filter(x=>!x.done&&x.date>=todayKey()&&!syncSample(x)).length;
+function dropSample(){ DB.workouts=DB.workouts.filter(w=>!w.sample); DB.scheduled=DB.scheduled.filter(s=>s.plan!=='Fall Strength Block'&&!s.sample); Object.values(DB.gyms).filter(g=>g.sample).forEach(g=>{ delete DB.gyms[g.id]; if(DB.settings.currentGym===g.id) DB.settings.currentGym=null; }); }
+async function syncStart(){ const code=syncCode(), K=await syncKeys(code); await syncCall(K,'/create',{}); await syncShelf('readwrite',s=>s.put(JSON.stringify(DB),'db')).catch(()=>{}); dropSample(); SY=syncNew(code); DB.meta.sync=SY.id; syncNote(); save(); syncKeep(); syncRun(); }
+/** Join with a code. ask(theirs, mine) is called only when both devices have a plan ahead, and answers 'theirs', 'mine' or null to stop. */
+async function syncJoin(code,ask){ const K=await syncKeys(code), {recs,cur}=await syncPull(K,0), plan=recs.find(r=>r[0]==='p/plan')?.[2].x, n=syncAhead(plan?.scheduled||[]), m=syncAhead(DB.scheduled); let keep=n||!m?'theirs':'mine'; if(n&&m) keep=await ask(n,m); if(!keep) return false;
+  await syncShelf('readwrite',s=>s.put(JSON.stringify(DB),'db')); dropSample(); SY=syncNew(code); SY.again=true; DB.meta.sync=SY.id;
+  if(keep==='theirs'){ DB.scheduled=DB.scheduled.filter(x=>x.done); delete DB.coach; } syncNote(true); if(keep==='mine'&&SY.at['p/plan']) SY.at['p/plan'][0]=Date.now(); syncApply(recs,cur,0); delete SY.again; syncKeep(); await syncRun(); return true; }
+function syncSheet(view){ const on=!!SY.code, last=view==='code';
+  openSheet('Sync',on?`<div class="grp"><div class="inset"><div class="cell"><div class="body"><div class="t">Sync is on</div><div class="s" data-syline>${syncLine()}</div></div></div></div></div>
+    <div class="grp"><h2>Your sync code</h2><div class="inset"><div class="sycode" id="syCode">${syncShow(SY.code).replace(/-/g,'<wbr>-')}</div><div class="cell tap btn-cell" id="syCopy">Copy the code</div></div><div class="foot">Anyone with this code can open your workouts, so keep it private. Save it somewhere safe too. If you lose every device, it’s the way back in.</div></div>
+    <div class="grp"><h2>Add your other device</h2><div class="inset steps"><div><span>Open LiftPlan there.</span></div><div><span>Go to Settings, then Sync between devices.</span></div><div><span>Tap <b>I have a code</b> and enter it.</span></div></div></div>
+    <button class="big" id="syNow">Sync now</button>
+    <div class="grp"><div class="inset"><div class="cell tap btn-cell" id="syOff">Stop syncing this device</div><div class="cell tap btn-cell red" id="syWipe">Delete the online copy</div></div><div class="foot">Both keep everything already on this device.</div></div>`
+   :last?`<div class="grp"><h2>Code from your other device</h2><div class="inset"><input type="text" id="syIn" class="syin" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX" aria-label="Sync code"></div><div class="foot" id="syMsg">On the other device: Settings, then Sync between devices. Workouts already here are added to the ones there.</div></div><button class="big" id="syGo">Connect</button>`
+   :`<div class="grp"><div class="inset steps"><div><span>A workout you finish on your phone shows up on your computer.</span></div><div><span>A plan you change on your computer shows up on your phone.</span></div><div><span>With no connection everything still works, and catches up later.</span></div></div><div class="foot">Your data is locked on this device before it’s sent. The copy on your Cloudflare account can’t be read without your code.</div></div>
+    <button class="big" id="syOn">Turn on sync<small>Start on the device with your workouts</small></button><div class="grp"><div class="inset"><div class="cell tap btn-cell" id="syHave">I have a code</div>${view==='back'?'<div class="cell tap btn-cell" id="syBack">Go back to before sync</div>':''}</div></div>`, h=>{ const $=q=>h.querySelector(q);
+    const say=e=>e.status===404?'That code doesn’t match. Check each letter and number.':e.status?'Sync had a problem. Try again in a minute.':'No connection to the sync service. Try again.';
+    if(!on&&!view) syncShelf('readonly',s=>s.count()).then(n=>{ if(n&&STATE._sheet==='Sync'&&h.contains($('#syOn'))) syncSheet('back'); }).catch(()=>{});
+    $('#syOn')?.addEventListener('click',async e=>{ const b=e.currentTarget; b.disabled=true; try{ await syncStart(); render(); syncSheet(); }catch(x){ b.disabled=false; toast(say(x)); } });
+    $('#syHave')?.addEventListener('click',()=>syncSheet('code'));
+    $('#syBack')?.addEventListener('click',async()=>{ const s=await syncShelf('readonly',s=>s.get('db')).catch(()=>null); if(!s) return toast('Nothing was saved'); closeSheet(); undoable('Back to before sync',()=>{ DB=migrate(JSON.parse(s)); delete DB.meta.sync; STATE.active=null; ensureLibrary(); }); render(); });
+    const inp=$('#syIn'); if(inp){ inp.focus({preventScroll:true}); inp.oninput=()=>{ const c=syncClean(inp.value).slice(0,20), v=c.replace(/(.{4})(?=.)/g,'$1-'); if(inp.selectionStart===inp.value.length) inp.value=v; }; inp.onkeydown=e=>{ if(e.key==='Enter') $('#syGo').click(); }; }
+    $('#syGo')?.addEventListener('click',async e=>{ const b=e.currentTarget, c=syncClean(inp.value); if(c.length!==20) return toast('The code has 20 letters and numbers'); if(STATE.active) return toast('Finish your workout first'); b.disabled=true; b.textContent='Connecting…';
+      const ask=(n,m)=>new Promise(ok=>openSheet('Which plan?',`<div class="grp"><div class="foot">Both devices have sessions coming up. Pick the plan to use on both. Finished workouts are kept from both.</div><div class="inset"><div class="cell tap" data-k="theirs"><div class="body"><div class="t">The other device’s plan</div><div class="s">${n} sessions ahead</div></div><span class="chev">›</span></div><div class="cell tap" data-k="mine"><div class="body"><div class="t">This device’s plan</div><div class="s">${m} sessions ahead</div></div><span class="chev">›</span></div></div></div>`,q=>{ q.querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>ok(x.dataset.k)); q.querySelector('#shCancel').onclick=()=>ok(null); }));
+      try{ if(await syncJoin(c,ask)){ render(); syncSheet(); toast('Connected'); } else syncSheet('code'); }catch(x){ if(h.contains(b)){ b.disabled=false; b.textContent='Connect'; } toast(say(x)); } });
+    $('#syCopy')?.addEventListener('click',()=>navigator.clipboard.writeText(syncShow(SY.code)).then(()=>toast('Code copied')).catch(()=>toast('Copying is blocked here')));
+    $('#syNow')?.addEventListener('click',()=>syncRun().then(()=>toast(STATE.syncBad?syncLine():'Up to date')));
+    $('#syOff')?.addEventListener('click',()=>{ syncStop(); save(); render(); syncSheet(); toast('This device stopped syncing'); });
+    $('#syWipe')?.addEventListener('click',()=>openSheet('Delete the Online Copy?',`<div class="grp"><div class="inset"><div class="cell tap btn-cell red" id="syWipeGo">Delete and turn off sync</div></div><div class="foot">Sync stops on every device. Each one keeps what it has now.</div></div>`,q=>{ q.querySelector('#shCancel').onclick=()=>syncSheet(); q.querySelector('#syWipeGo').onclick=async()=>{ try{ await syncCall(await syncKeys(SY.code),'/wipe',{}); }catch(x){ return toast(say(x)); } syncStop(); save(); render(); syncSheet(); toast('Online copy deleted'); }; }));
+  },{cancel:'Done'}); if(last) document.getElementById('shCancel').onclick=()=>syncSheet(); }
+document.addEventListener('visibilitychange',()=>{ if(!SY.code) return; if(document.visibilityState==='visible'){ syncFresh(); syncRun(); } else { syncNote(); syncKeep(); if(Object.keys(SY.at).length) syncRun(); } });
+addEventListener('online',()=>syncRun()); setInterval(()=>{ if(document.visibilityState==='visible') syncRun(); },30000);
+addEventListener('storage',e=>{ if(e.key===KEY||e.key===SYNC_KEY){ if(!SY.code&&e.key===SYNC_KEY) syncLoad(); syncFresh(); if(e.key===SYNC_KEY) syncLoad(); } });
 
 // ---------- Boot ----------
 (function tickStatus(){ const el=document.getElementById('stTime'); if(el) el.textContent=new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}).replace(/\s?[AP]M/i,''); setTimeout(tickStatus,30000); })();
 const returning=load()&&DB.meta.seeded; migrate(DB); ensureLibrary(); DB.meta.seeded=true; resumeWorkout(); save();
 navigator.storage?.persist?.().catch(()=>{});
 loadNearby(); if(STATE.nearby.length) STATE.nearbyState='ok';
-render(); pushSoon(); if(!returning) welcomeSheet(); repairPlan(); guidePlan(); slidePlan(); coachMissed(); render();
+render(); pushSoon(); if(!returning) welcomeSheet(); 
+const tidyPlan=()=>{ if(SY.code) syncAuto(()=>{ repairPlan(); guidePlan(); slidePlan(); coachMissed(); }); else { repairPlan(); guidePlan(); slidePlan(); coachMissed(); } render(); };
+// With sync on, hear from the other devices first, so a workout done elsewhere isn't treated as missed here.
+if(SY.code) Promise.race([syncRun(),new Promise(r=>setTimeout(r,5000))]).then(()=>{ if(!STATE._sheet) tidyPlan(); }); else tidyPlan();
 // Direct links, used by the press-and-hold icon menu in manifest.json: ?go=start, log, coach or schedule.
 (()=>{ const go=new URLSearchParams(location.search).get('go'); if(!go) return; history.replaceState(null,'',location.pathname); if(!returning) return;
   if(go==='start'){ if(STATE.active){ STATE.min=false; render(); } else quickStart(); return; }
@@ -5061,7 +5207,7 @@ render(); pushSoon(); if(!returning) welcomeSheet(); repairPlan(); guidePlan(); 
   if(go==='coach') return goCoach(); STATE.tab=go==='log'?'today':'schedule'; render(); if(go==='log') document.getElementById('quick')?.closest('.grp').scrollIntoView({block:'center'}); })();
 // iPhone can close LiftPlan while the shortcut runs. Reopen where the paste goes.
 if(returning&&!STATE.active&&+(localStorage.getItem(HK_RAN)||0)>Date.now()-15*60000) healthUpdate();
-let slideDay=todayKey(); document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&slideDay!==todayKey()){ slideDay=todayKey(); slidePlan(); coachMissed(); render(); } });
+let slideDay=todayKey(); document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&slideDay!==todayKey()){ slideDay=todayKey(); if(SY.code) Promise.race([syncRun(),new Promise(r=>setTimeout(r,5000))]).then(()=>{ if(!STATE._sheet&&!STATE.active) tidyPlan(); }); else { slidePlan(); coachMissed(); render(); } } });
 </script>
 
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").then(r=>{r.update();}).catch(()=>{});let refreshed=false;const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!had||refreshed)return;if(typeof STATE!=="undefined"&&STATE.active)return;refreshed=true;location.reload();});}</script>
