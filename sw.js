@@ -24,5 +24,5 @@ self.addEventListener('fetch',e=>{
 // Set-timer notifications. A new one replaces the last, so they don't pile up.
 // The icon number counts rounds the same way as roundsLeft in index.html.
 const badge=async()=>{try{if(!self.navigator.setAppBadge)return;const r=await(await caches.open(BADGE)).match('./badge');if(!r)return;const {left}=await r.json(),now=Date.now();if(!left.length)return;await self.navigator.setAppBadge(left.filter(t=>t>now).length+(left.some(t=>t<=now)?1:0));}catch(_){}};
-self.addEventListener('push',e=>{let d={};try{d=e.data.json();}catch(_){}e.waitUntil(Promise.all([badge(),self.registration.showNotification(d.title||'Time for a set',{body:d.body||'Tap to log it.',icon:'./icon-180.png','./icon-192.png',tag:'liftplan-set',renotify:true})]));});
+self.addEventListener('push',e=>{let d={};try{d=e.data.json();}catch(_){}e.waitUntil(Promise.all([badge(),self.registration.showNotification(d.title||'Time for a set',{body:d.body||'Tap to log it.',icon:'./icon-180.png',tag:'liftplan-set',renotify:true})]));});
 self.addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(l=>{const c=l.find(x=>!/(calendar|weigh-in)\.html/.test(x.url));return c?c.focus():self.clients.openWindow('./');}));});
