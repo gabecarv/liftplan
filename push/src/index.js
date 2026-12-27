@@ -57,7 +57,8 @@ export class Phone extends DurableObject {
   async send(sub, { title, body, t }) {
     const k = await this.env.PHONE.get(this.env.PHONE.idFromName('keys')).keys();
     const part = o => b64(enc.encode(JSON.stringify(o)));
-    const head = part({ typ: 'JWT', alg: 'ES256' }) + '.' + part({ aud: new URL(sub.endpoint).origin, exp: Math.floor(Date.now() / 1000) + 43200, sub: this.env.APP + '/liftplan/' });
+    // Apple refuses the token (BadJwtToken) if sub is a URL with a path, so send the bare site address.
+    const head = part({ typ: 'JWT', alg: 'ES256' }) + '.' + part({ aud: new URL(sub.endpoint).origin, exp: Math.floor(Date.now() / 1000) + 43200, sub: this.env.APP });
     const key = await crypto.subtle.importKey('jwk', k.jwk, EC, false, ['sign']);
     const jwt = head + '.' + b64(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, key, enc.encode(head)));
     const r = await fetch(sub.endpoint, { method: 'POST', headers: { TTL: '600', Urgency: 'high', Topic: 'liftplan-set', 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream', Authorization: 'vapid t=' + jwt + ', k=' + k.pub }, body: await seal(sub, JSON.stringify({ title, body, t })) });
