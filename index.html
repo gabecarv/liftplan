@@ -4874,8 +4874,9 @@ function trainPlan(q,F=trainFacts()){ F=readyFacts(q,F);
     let c=bad?S.sore[bad].map(byName):[...pool,...mine,...S.def.map(byName)]; c=[...new Set(c.filter(Boolean))].filter(e=>okEq(e)&&!broken(e)&&e.id!==lift?.id); if(!c.length) return null;
     return c.find(e=>!used[e.id])||c.sort((a,b)=>used[a.id]-used[b.id])[0]; };
   for(const first of [true,false]) days.forEach(d=>{ const here=d.here??=new Set(); d.slots=d.slots.filter(s=>{ if(big(s)!==first) return true; const e=pick(s); if(!e||here.has(e.id)) return false; here.add(e.id); used[e.id]=(used[e.id]||0)+1; s.e=e; return true; }); });
-  days.forEach(d=>{ const here=d.here;
-    for(const k of ['core','legs','pulldown','squat','calf']){ if(d.slots.length>=3) break; const s={k,role:'extra'}, e=pick(s); if(e&&!here.has(e.id)){ here.add(e.id); used[e.id]=(used[e.id]||0)+1; s.e=e; d.slots.push(s); } } });
+  // A short day is filled up, but never with a big muscle it doesn't already train, because the day next to it may be that muscle's day.
+  days.forEach(d=>{ const here=d.here, own=bigOf(d.slots.map(s=>s.e.id)), any=!d.slots.length;
+    for(const k of ['core','legs','pulldown','squat','core','calf']){ if(d.slots.length>=3) break; const s={k,role:'extra'}, e=pick(s); if(e&&!here.has(e.id)&&(any||[...bigOf([e.id])].every(m=>own.has(m)))){ here.add(e.id); used[e.id]=(used[e.id]||0)+1; s.e=e; d.slots.push(s); } } });
   // Sets, reps and effort by goal. Four numbers per scheme = weeks 1 to 4; week 4 is lighter.
   // Fewer, harder sets (q.vol==='low'): two sets, close to failure. Growth depends on getting close to failure, strength mostly on heavy weight
   // (Robinson 2024), and trained lifters still progress on very few sets (Hermann 2025). So main lifts keep their sets unless size is the goal.
