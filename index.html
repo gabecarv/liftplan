@@ -1197,6 +1197,8 @@ function ensureLibrary(){
   for(const e of Object.values(DB.exercises)){ if(!e.equip){ const m=e.name.match(/\(([^)]+)\)/); e.equip=m?m[1].toLowerCase():'other'; } }
   // once: file earlier imports that landed under "other"
   if(!DB.meta.exFix){ for(const e of Object.values(DB.exercises)) if(e.custom){ if(e.equip==='other') e.equip=guessEquip(e.name); if(e.group==='other') e.group=guessGroup(e.name,e.equip); } DB.meta.exFix=1; }
+  // the rack used to be saved under a longer name
+  for(const g of Object.values(DB.gyms||{})){ const q=g.equipment, k='Squat rack / power rack'; if(q?.[k]){ q['Squat rack']??=q[k]; delete q[k]; } }
   // once: deadlifts used to put a platform on a gym's list by themselves. Drop those guesses; one added by hand or scanned stays.
   if(!DB.meta.platFix){ for(const g of Object.values(DB.gyms||{})){ const r=g.equipment?.['Deadlift platform']; if(r&&!r.broken&&!r.brand&&!r.unit&&(r.source==='logged'||r.source==='explicit'&&r.count>1)) delete g.equipment['Deadlift platform']; } DB.meta.platFix=1; }
 }
@@ -1270,7 +1272,7 @@ function seed(){
   }
   // One sample gym so the equipment map has something to show; sample workouts are tagged to it.
   const gym={id:uid(),name:'Sample Gym — Lakeview',chain:null,address:'Chicago, IL (example)',createdAt:Date.now(),sample:true,equipment:{}};
-  ['Barbell + plates','Dumbbells','Flat bench','Adjustable bench','Squat rack / power rack','Deadlift platform','Leg press','Leg curl','Lat pulldown (cable)','Seated cable row','Cable station / crossover','Pull-up bar','Treadmill','Rower']
+  ['Barbell + plates','Dumbbells','Flat bench','Adjustable bench','Squat rack','Deadlift platform','Leg press','Leg curl','Lat pulldown (cable)','Seated cable row','Cable station / crossover','Pull-up bar','Treadmill','Rower']
     .forEach(t=>{ gym.equipment[t]={firstSeen:Date.now(),lastSeen:Date.now(),count:0,source:'explicit',broken:false}; });
   DB.gyms[gym.id]=gym; DB.settings.currentGym=gym.id;
   DB.workouts.forEach(w=>{ w.gym=gym.id; w.sets.forEach(s=>reqFor(DB.exercises[s.ex]).forEach(t=>upsertEq(gym,t,'logged'))); });
@@ -2944,7 +2946,7 @@ function startMotion(h,e,grip){ const box=h.querySelector('#mo'), m=gripMotion(M
 function demoSheet(id,back,grip){ const e=DB.exercises[id]; if(!e) return; openSheet(e.name, motionHTML(e,grip)+saysHTML(e), h=>{ startMotion(h,e,grip); if(back) h.querySelector('#shCancel').onclick=back; }, {cancel:back?'Back':'Done'}); }
 const EQUIP_TYPES = [
   ['Barbell + plates','free weight'],['Dumbbells','free weight'],['Kettlebells','free weight'],['EZ curl bar','free weight'],['Trap bar','free weight'],
-  ['Flat bench','free weight'],['Adjustable bench','free weight'],['Squat rack / power rack','rack/platform'],['Deadlift platform','rack/platform'],['Smith machine','machine'],
+  ['Flat bench','free weight'],['Adjustable bench','free weight'],['Squat rack','rack/platform'],['Deadlift platform','rack/platform'],['Smith machine','machine'],
   ['Leg press','machine'],['Hack squat','machine'],['Pendulum squat','machine'],['Leg extension','machine'],['Leg curl','machine'],['Hip thrust machine','machine'],['Hip abduction / adduction','machine'],
   ['Calf raise machine','machine'],['Chest press machine','machine'],['Pec deck / fly machine','machine'],['Shoulder press machine','machine'],['Lat pulldown machine','machine'],
   ['Seated row machine','machine'],['Chest-supported row','machine'],['Preacher curl machine','machine'],['Back extension bench','machine'],['Glute-ham / Nordic bench','machine'],
@@ -2959,7 +2961,7 @@ function reqFor(e){
   const R=[];
   if(/smith/.test(n)) return ['Smith machine'];
   if(/meadows/.test(n)) return ['Barbell + plates','Landmine']; if(/reverse nordic|single leg hip thrust/.test(n)) return n.includes('nordic')?[]:['Flat bench']; if(/pendulum/.test(n)) return ['Pendulum squat']; if(/half ?-?kneeling/.test(n)) return ['Cable station / crossover'];
-  if(/wrist roller/.test(n)) return ['Wrist roller']; if(/^neck /.test(n)) return ['Barbell + plates','Flat bench']; if(/crunch \(plate\)/.test(n)) return ['Barbell + plates']; if(/lean ?-?in lateral/.test(n)) return ['Dumbbells','Adjustable bench']; if(/landmine/.test(n)) return ['Barbell + plates','Landmine']; if(/inverted row/.test(n)) return ['Barbell + plates','Squat rack / power rack']; if(/box jump/.test(n)) return ['Plyo box']; if(/ball slam/.test(n)) return ['Medicine ball']; if(/battle rope/.test(n)) return ['Battle ropes']; if(/pullover \(dumbbell\)/.test(n)) return ['Dumbbells','Flat bench'];
+  if(/wrist roller/.test(n)) return ['Wrist roller']; if(/^neck /.test(n)) return ['Barbell + plates','Flat bench']; if(/crunch \(plate\)/.test(n)) return ['Barbell + plates']; if(/lean ?-?in lateral/.test(n)) return ['Dumbbells','Adjustable bench']; if(/landmine/.test(n)) return ['Barbell + plates','Landmine']; if(/inverted row/.test(n)) return ['Barbell + plates','Squat rack']; if(/box jump/.test(n)) return ['Plyo box']; if(/ball slam/.test(n)) return ['Medicine ball']; if(/battle rope/.test(n)) return ['Battle ropes']; if(/pullover \(dumbbell\)/.test(n)) return ['Dumbbells','Flat bench'];
   if(/leg press/.test(n)) return ['Leg press']; if(/hack squat/.test(n)) return ['Hack squat']; if(/leg extension/.test(n)) return ['Leg extension']; if(/leg curl/.test(n)) return ['Leg curl'];
   if(/hip thrust \(machine\)/.test(n)) return ['Hip thrust machine']; if(/hip (abduction|adduction)/.test(n)) return ['Hip abduction / adduction'];
   if(/calf (raise|press)/.test(n)&&eq==='machine') return ['Calf raise machine']; if(/chest press \(machine\)/.test(n)) return ['Chest press machine'];
@@ -2971,7 +2973,7 @@ function reqFor(e){
   if(/pull up|chin up|dead hang|hanging/.test(n)) return ['Pull-up bar']; if(/dip/.test(n)) return ['Dip station']; if(/ab wheel/.test(n)) return ['Ab wheel']; if(/jump rope/.test(n)) return ['Jump rope']; if(/sled/.test(n)) return ['Sled / turf'];
   if(/running|treadmill/.test(n)) return ['Treadmill']; if(/cycling/.test(n)) return ['Stationary bike']; if(/rowing \(machine\)/.test(n)) return ['Rower']; if(/stair/.test(n)) return ['Stair climber']; if(/elliptical/.test(n)) return ['Elliptical']; if(/assault/.test(n)) return ['Assault bike'];
   if(eq==='kettlebell') return ['Kettlebells']; if(/ez bar/.test(n)) return ['EZ curl bar']; if(/trap bar/.test(n)) return ['Trap bar'];
-  if(eq==='barbell'){ R.push('Barbell + plates'); if(p==='squat'||/squat|good morning|lunge|rack pull/.test(n)) R.push('Squat rack / power rack'); if(/^bench press|floor press|close grip|skullcrusher|decline/.test(n)) R.push('Flat bench'); if(/incline/.test(n)) R.push('Adjustable bench'); return R; } // no platform for deadlifts or cleans: a bar, plates and floor will do
+  if(eq==='barbell'){ R.push('Barbell + plates'); if(p==='squat'||/squat|good morning|lunge|deadlift|rack pull|clean|snatch/.test(n)) R.push('Squat rack'); if(/^bench press|floor press|close grip|skullcrusher|decline/.test(n)) R.push('Flat bench'); if(/incline/.test(n)) R.push('Adjustable bench'); return R; } // deadlifts and cleans go by the squat rack, never a platform
   if(eq==='dumbbell'){ R.push('Dumbbells'); if(/incline|arnold|seated/.test(n)) R.push('Adjustable bench'); else if(p==='bench'||/row \(dumbbell\)|single arm row/.test(n)) R.push('Flat bench'); return R; }
   return R; // bodyweight floor work
 }
@@ -3444,7 +3446,7 @@ function addGymSheet(cb){
       const dup=Object.values(DB.gyms).find(g=>norm(g.name)===norm(name)); if(dup){ closeSheet(); toast('Already added'); cb?.(dup); return; }
       const g={id:uid(),name,chain:h.querySelector('#gChain').value.trim()||null,address:h.querySelector('#gAddr').value.trim()||'',createdAt:Date.now(),equipment:{},front:frontOf(T)};
       const base=h.querySelector('[name=gBase]:checked').value; const BASE={ 'Planet Fitness':['Dumbbells','Smith machine','Leg press','Leg extension','Leg curl','Chest press machine','Pec deck / fly machine','Shoulder press machine','Lat pulldown machine','Seated row machine','Cable station / crossover','Treadmill','Elliptical','Stationary bike','Adjustable bench','Flat bench'],
-        'LA Fitness':['Barbell + plates','Dumbbells','Flat bench','Adjustable bench','Squat rack / power rack','Smith machine','Leg press','Hack squat','Leg extension','Leg curl','Calf raise machine','Chest press machine','Pec deck / fly machine','Lat pulldown (cable)','Seated cable row','Cable station / crossover','Pull-up bar','Dip station','Treadmill','Stationary bike','Elliptical','Stair climber'],
+        'LA Fitness':['Barbell + plates','Dumbbells','Flat bench','Adjustable bench','Squat rack','Smith machine','Leg press','Hack squat','Leg extension','Leg curl','Calf raise machine','Chest press machine','Pec deck / fly machine','Lat pulldown (cable)','Seated cable row','Cable station / crossover','Pull-up bar','Dip station','Treadmill','Stationary bike','Elliptical','Stair climber'],
         'Equinox':EQUIP_TYPES.map(t=>t[0]).filter(t=>!['Assault bike'].includes(t)), 'Hotel gym':['Dumbbells','Adjustable bench','Cable station / crossover','Treadmill','Stationary bike','Elliptical'] }[base]||[];
       BASE.forEach(t=>{ g.equipment[t]={firstSeen:Date.now(),lastSeen:Date.now(),count:0,source:'baseline',broken:false}; });
       DB.gyms[g.id]=g; DB.settings.currentGym=g.id; save(); closeSheet(); toast(`Added ${name}`); render(); cb?.(g); };
