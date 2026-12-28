@@ -4830,20 +4830,26 @@ function settle(L,now){ const D=864e5; let S=L.s; if(S.length>2){ const mid=S.ma
 /** Share of strength to leave off after time away. It mostly holds for four weeks, then goes faster. */
 const awayCut=d=>d<=28?0:Math.min(.25,.02+(d-28)*.0015);
 /** Everything the plan needs to know from the log, as it stood at a given time. Working sets only, and a very long set counts as a set of 12, since the formula runs wild past that; sample data is ignored once there is real data. */
-function trainFacts(now=Date.now()){
+function readLog(now){ const known={};
   const D=864e5, real=DB.workouts.some(w=>w.endedAt&&!w.sample), ws=DB.workouts.filter(w=>w.endedAt&&w.startedAt<now&&w.sets.length&&!isRide(w.sets)&&(!real||!w.sample)).sort((a,b)=>a.startedAt-b.startedAt);
   const F={n:ws.filter(liftedIn).length,lifts:{},mus:{},push:0,pull:0,days:{},span:ws.length?(now-ws[0].startedAt)/D:0}; const span8=Math.max(7,Math.min(56,F.span)), wk8=span8/7;
   for(const w of ws){ const age=(now-w.startedAt)/D, seen=new Set(), lf=liftedIn(w), day={}, end={}; if(lf) F.off=age; w.sets.forEach(x=>{ if(x.done&&x.type!=='W') end[x.order]=x; }); if(lf&&age<=90){ const k=new Date(w.startedAt).getDay(); F.days[k]=(F.days[k]||0)+1; } if(lf&&age<=56) F.r8=(F.r8||0)+1;
-    for(const x of w.sets){ const e=DB.exercises[x.ex]; if(!e||!x.done||x.type==='W'||e.group==='cardio') continue; const L=F.lifts[x.ex]??=noLift(x.ex);
+    for(const x of w.sets){ const e=DB.exercises[x.ex]; if(!e||!x.done||x.type==='W'||e.group==='cardio') continue; const L=F.lifts[x.ex]??=noLift(x.ex), K=known[x.ex]??={s:cSlotOf(e),m:musclesOf(e),hi:C_REPS[e.name]?20:12};
       if(!seen.has(x.ex)){ seen.add(x.ex); L.dates.push(w.startedAt); L.lastAt=w.startedAt; if(age<=180) L.n180++; }
-      const hi=C_REPS[e.name]?20:12, n=x.reps<=hi?x.reps:x.reps<=30?hi:0, v=n?e1rm({...x,reps:n}):0, p=w.plan?.[x.order]; if(v) (day[x.ex]??=[]).push({f:v,v:maxOf(x.weight,n,n<x.reps?0:repsLeft(x,p,w.effort,end[x.order]===x)),sure:x.rpe!=null||!!(p?.weight&&p.rpe),test:p?.reps==='AMRAP'}); if(age<=42) L.recent=Math.max(L.recent,v); else if(age<=130) L.before=Math.max(L.before,v); if(!x.weight&&age<=180) L.maxReps=Math.max(L.maxReps,x.reps||0);
-      const s=cSlotOf(e); if(age<=180){ if(s==='bench'||s==='ohp') F.push++; if(s==='row'||s==='pulldown') F.pull++; }
-      if(lf&&age<=span8){ const m=musclesOf(e); m.main.forEach(q=>F.mus[q]=(F.mus[q]||0)+1/wk8); m.also.forEach(q=>F.mus[q]=(F.mus[q]||0)+.5/wk8); } }
+      const n=x.reps<=K.hi?x.reps:x.reps<=30?K.hi:0, v=!n?0:n===x.reps?e1rm(x):e1rm({...x,reps:n}), p=w.plan?.[x.order]; if(v) (day[x.ex]??=[]).push({f:v,v:maxOf(x.weight,n,n<x.reps?0:repsLeft(x,p,w.effort,end[x.order]===x)),sure:x.rpe!=null||!!(p?.weight&&p.rpe),test:p?.reps==='AMRAP'}); if(age<=42) L.recent=Math.max(L.recent,v); else if(age<=130) L.before=Math.max(L.before,v); if(!x.weight&&age<=180) L.maxReps=Math.max(L.maxReps,x.reps||0);
+      if(age<=180){ if(K.s==='bench'||K.s==='ohp') F.push++; if(K.s==='row'||K.s==='pulldown') F.pull++; }
+      if(lf&&age<=span8){ const m=K.m; m.main.forEach(q=>F.mus[q]=(F.mus[q]||0)+1/wk8); m.also.forEach(q=>F.mus[q]=(F.mus[q]||0)+.5/wk8); } }
     for(const [id,l] of Object.entries(day)){ l.sort((a,b)=>b.v-a.v); F.lifts[id].s.push({t:w.startedAt,f:Math.max(...l.map(a=>a.f)),v:l[0].test?l[0].v:avg(l.slice(0,2).map(a=>a.v)),sure:l[0].sure,test:l[0].test}); } }
   F.cut=awayCut(F.off||0); for(const L of Object.values(F.lifts)) L.e=settle(L,F.cut?now-F.off*D:now)*(1-F.cut);
   for(const q of DB.quick||[]){ if(now-q.at<180*D&&q.at<now){ const L=F.lifts[q.ex]??=noLift(q.ex); L.maxReps=Math.max(L.maxReps,q.reps||0); } }
   for(const q of DB.maxTests||[]) if(now-q.at<120*D&&q.at<now&&F.lifts[q.ex]) F.lifts[q.ex].maxReps=Math.max(F.lifts[q.ex].maxReps,q.reps||0);
   F.perWeek=(F.r8||0)/wk8; F.level=F.n<20||F.span<120?'new':F.span<700?'mid':'exp'; return F; }
+/** One number that changes whenever anything in the log does. */
+function logMark(){ let h=DB.workouts.length; const mix=v=>{ h=Math.imul(h,31)+(v*8|0)|0; }; for(const w of DB.workouts){ mix(w.startedAt/1e3); mix(w.endedAt?1:0); mix(w.effort||0); mix(w.sample?1:0); for(const x of w.sets){ mix(x.weight||0); mix(x.reps||0); mix(x.rpe||0); mix(x.order||0); mix(x.done?x.type==='W'?2:1:0); mix((x.ex||'').charCodeAt(0)*256+(x.ex||'').charCodeAt((x.ex||'').length-1)); } }
+  for(const l of [DB.quick,DB.maxTests]){ mix(l?.length||0); (l||[]).forEach(q=>mix(q.reps||0)); } return h; }
+const factsKept={mark:null,at:new Map()};
+/** The facts as of a moment. One screen asks for them several times and years of workouts take a while to read, so they're kept until the log changes. */
+function trainFacts(now=Date.now()){ const mark=logMark(), k=Math.abs(now-Date.now())<2e3?`now${Math.floor(now/3e5)}`:now, K=factsKept; if(K.mark!==mark||K.at.size>8){ K.at.clear(); K.mark=mark; } if(!K.at.has(k)) K.at.set(k,readLog(now)); const F=K.at.get(k); return {...F,lifts:{...F.lifts}}; }
 const noLift=id=>({id,n180:0,dates:[],s:[],e:0,recent:0,before:0,maxReps:0,lastAt:0});
 /** Average days between sessions of a lift over the last six months. */
 function liftGap(L){ const a=(L?.dates||[]).filter(t=>Date.now()-t<180*864e5); return a.length<3?null:(a[a.length-1]-a[0])/864e5/(a.length-1); }
@@ -5459,7 +5465,7 @@ function renderCoach(v,ta){ const c=DB.coach, F=trainFacts(), t=todayKey();
   on('#coStop',()=>{ undoable('Plan stopped',()=>{ DB.scheduled=DB.scheduled.filter(s=>s.done||!s.items||s.plan!==c.plan); delete DB.coach; }); STATE.co=null; render(); }); }
 /** Home: an invitation first, then one line that opens the Coach page. */
 function coachCard(){ const c=DB.coach; if(!c) return `<button class="coline" data-act="coach"><b>Coach</b><span>Get a 4-week plan built for you</span><span class="chev">›</span></button>`;
-  const L=planLeft(), q=c.quiz, say=!L.length?`Block ${q.block||1} is done. See how it went`:backIn()?'Welcome back. Let’s ease in':openRead()?'Changes from your last workout':checkIn()?`Your week ${checkIn().wk} check-in is ready`:c.note&&Date.now()-c.note.at<2*864e5?c.note.text:`${q.goal==='lift'?`${liftName(q.lift)} to ${fw(q.target)} ${uL()}`:C_GOALS[q.goal][0]}, week ${L[0].week} of 4`;
+  let CI; const L=planLeft(), q=c.quiz, say=!L.length?`Block ${q.block||1} is done. See how it went`:backIn()?'Welcome back. Let’s ease in':openRead()?'Changes from your last workout':(CI=checkIn())?`Your week ${CI.wk} check-in is ready`:c.note&&Date.now()-c.note.at<2*864e5?c.note.text:`${q.goal==='lift'?`${liftName(q.lift)} to ${fw(q.target)} ${uL()}`:C_GOALS[q.goal][0]}, week ${L[0].week} of 4`;
   return `<button class="coline" data-act="coach"><b>Coach</b><span>${esc(say)}</span><span class="chev">›</span></button>`; }
 
 // ---------- Rest advice: reps first, effort second ----------
