@@ -1197,6 +1197,10 @@ function ensureLibrary(){
   for(const e of Object.values(DB.exercises)){ if(!e.equip){ const m=e.name.match(/\(([^)]+)\)/); e.equip=m?m[1].toLowerCase():'other'; } }
   // once: file earlier imports that landed under "other"
   if(!DB.meta.exFix){ for(const e of Object.values(DB.exercises)) if(e.custom){ if(e.equip==='other') e.equip=guessEquip(e.name); if(e.group==='other') e.group=guessGroup(e.name,e.equip); } DB.meta.exFix=1; }
+  // the rack used to be saved under a longer name
+  for(const g of Object.values(DB.gyms||{})){ const q=g.equipment, k='Squat rack / power rack'; if(q?.[k]){ q['Squat rack']??=q[k]; delete q[k]; } }
+  // once: deadlifts used to put a platform on a gym's list by themselves. Drop those guesses; one added by hand or scanned stays.
+  if(!DB.meta.platFix){ for(const g of Object.values(DB.gyms||{})){ const r=g.equipment?.['Deadlift platform']; if(r&&!r.broken&&!r.brand&&!r.unit&&(r.source==='logged'||r.source==='explicit'&&r.count>1)) delete g.equipment['Deadlift platform']; } DB.meta.platFix=1; }
 }
 const SPLITS = [
   { name:'Push / Pull / Legs', days:3, desc:'3 days · classic hypertrophy split', routines:[
@@ -1268,7 +1272,7 @@ function seed(){
   }
   // One sample gym so the equipment map has something to show; sample workouts are tagged to it.
   const gym={id:uid(),name:'Sample Gym — Lakeview',chain:null,address:'Chicago, IL (example)',createdAt:Date.now(),sample:true,equipment:{}};
-  ['Barbell + plates','Dumbbells','Flat bench','Adjustable bench','Squat rack / power rack','Deadlift platform','Leg press','Leg curl','Lat pulldown (cable)','Seated cable row','Cable station / crossover','Pull-up bar','Treadmill','Rower']
+  ['Barbell + plates','Dumbbells','Flat bench','Adjustable bench','Squat rack','Deadlift platform','Leg press','Leg curl','Lat pulldown (cable)','Seated cable row','Cable station / crossover','Pull-up bar','Treadmill','Rower']
     .forEach(t=>{ gym.equipment[t]={firstSeen:Date.now(),lastSeen:Date.now(),count:0,source:'explicit',broken:false}; });
   DB.gyms[gym.id]=gym; DB.settings.currentGym=gym.id;
   DB.workouts.forEach(w=>{ w.gym=gym.id; w.sets.forEach(s=>reqFor(DB.exercises[s.ex]).forEach(t=>upsertEq(gym,t,'logged'))); });
@@ -2945,7 +2949,7 @@ function startMotion(h,e,grip){ const box=h.querySelector('#mo'), m=gripMotion(M
 function demoSheet(id,back,grip){ const e=DB.exercises[id]; if(!e) return; openSheet(e.name, motionHTML(e,grip)+saysHTML(e), h=>{ startMotion(h,e,grip); if(back) h.querySelector('#shCancel').onclick=back; }, {cancel:back?'Back':'Done'}); }
 const EQUIP_TYPES = [
   ['Barbell + plates','free weight'],['Dumbbells','free weight'],['Kettlebells','free weight'],['EZ curl bar','free weight'],['Trap bar','free weight'],
-  ['Flat bench','free weight'],['Adjustable bench','free weight'],['Squat rack / power rack','rack/platform'],['Deadlift platform','rack/platform'],['Smith machine','machine'],
+  ['Flat bench','free weight'],['Adjustable bench','free weight'],['Squat rack','rack/platform'],['Deadlift platform','rack/platform'],['Smith machine','machine'],
   ['Leg press','machine'],['Hack squat','machine'],['Pendulum squat','machine'],['Leg extension','machine'],['Leg curl','machine'],['Hip thrust machine','machine'],['Hip abduction / adduction','machine'],
   ['Calf raise machine','machine'],['Chest press machine','machine'],['Pec deck / fly machine','machine'],['Shoulder press machine','machine'],['Lat pulldown machine','machine'],
   ['Seated row machine','machine'],['Chest-supported row','machine'],['Preacher curl machine','machine'],['Back extension bench','machine'],['Glute-ham / Nordic bench','machine'],
@@ -2954,13 +2958,17 @@ const EQUIP_TYPES = [
   ['Treadmill','cardio'],['Stationary bike','cardio'],['Rower','cardio'],['Stair climber','cardio'],['Elliptical','cardio'],['Assault bike','cardio'],
 ];
 const EQ_CATS = ['free weight','rack/platform','machine','cable','cardio','other'];
+/** Where barbell deadlifts and cleans happen at a gym: picked by the lifter per gym (g.deadliftAt), else its platform if it has one, else the squat rack. */
+const DL_SPOTS=[['Squat rack','Squat rack'],['Deadlift platform','Deadlift platform'],['floor','Open floor']], isPull=e=>e?.equip==='barbell'&&/deadlift|clean|snatch/.test(norm(e.name));
+function deadliftAt(g){ const r=g?.equipment?.['Deadlift platform'], plat=!!r&&!r.broken; return g?.deadliftAt==='floor'?'floor':g?.deadliftAt==='Squat rack'||!plat?'Squat rack':'Deadlift platform'; }
+const spotField=(g,id)=>`<div class="field"><label for="${id}">Deadlifts</label><select id="${id}">${DL_SPOTS.map(([v,l])=>`<option value="${v}" ${deadliftAt(g)===v?'selected':''}>${l}</option>`).join('')}</select></div>`;
 /** Required equipment types for an exercise (FR: Exercise.required equipment). Bodyweight floor work returns []. */
-function reqFor(e){
+function reqFor(e,g=currentGym()){
   const n=norm(e.name); const p=patternFor(e); const eq=e.equip;
   const R=[];
   if(/smith/.test(n)) return ['Smith machine'];
   if(/meadows/.test(n)) return ['Barbell + plates','Landmine']; if(/reverse nordic|single leg hip thrust/.test(n)) return n.includes('nordic')?[]:['Flat bench']; if(/pendulum/.test(n)) return ['Pendulum squat']; if(/half ?-?kneeling/.test(n)) return ['Cable station / crossover'];
-  if(/wrist roller/.test(n)) return ['Wrist roller']; if(/^neck /.test(n)) return ['Barbell + plates','Flat bench']; if(/crunch \(plate\)/.test(n)) return ['Barbell + plates']; if(/lean ?-?in lateral/.test(n)) return ['Dumbbells','Adjustable bench']; if(/landmine/.test(n)) return ['Barbell + plates','Landmine']; if(/inverted row/.test(n)) return ['Barbell + plates','Squat rack / power rack']; if(/box jump/.test(n)) return ['Plyo box']; if(/ball slam/.test(n)) return ['Medicine ball']; if(/battle rope/.test(n)) return ['Battle ropes']; if(/pullover \(dumbbell\)/.test(n)) return ['Dumbbells','Flat bench'];
+  if(/wrist roller/.test(n)) return ['Wrist roller']; if(/^neck /.test(n)) return ['Barbell + plates','Flat bench']; if(/crunch \(plate\)/.test(n)) return ['Barbell + plates']; if(/lean ?-?in lateral/.test(n)) return ['Dumbbells','Adjustable bench']; if(/landmine/.test(n)) return ['Barbell + plates','Landmine']; if(/inverted row/.test(n)) return ['Barbell + plates','Squat rack']; if(/box jump/.test(n)) return ['Plyo box']; if(/ball slam/.test(n)) return ['Medicine ball']; if(/battle rope/.test(n)) return ['Battle ropes']; if(/pullover \(dumbbell\)/.test(n)) return ['Dumbbells','Flat bench'];
   if(/leg press/.test(n)) return ['Leg press']; if(/hack squat/.test(n)) return ['Hack squat']; if(/leg extension/.test(n)) return ['Leg extension']; if(/leg curl/.test(n)) return ['Leg curl'];
   if(/hip thrust \(machine\)/.test(n)) return ['Hip thrust machine']; if(/hip (abduction|adduction)/.test(n)) return ['Hip abduction / adduction'];
   if(/calf (raise|press)/.test(n)&&eq==='machine') return ['Calf raise machine']; if(/chest press \(machine\)/.test(n)) return ['Chest press machine'];
@@ -2972,7 +2980,7 @@ function reqFor(e){
   if(/pull up|chin up|dead hang|hanging/.test(n)) return ['Pull-up bar']; if(/dip/.test(n)) return ['Dip station']; if(/ab wheel/.test(n)) return ['Ab wheel']; if(/jump rope/.test(n)) return ['Jump rope']; if(/sled/.test(n)) return ['Sled / turf'];
   if(/running|treadmill/.test(n)) return ['Treadmill']; if(/cycling/.test(n)) return ['Stationary bike']; if(/rowing \(machine\)/.test(n)) return ['Rower']; if(/stair/.test(n)) return ['Stair climber']; if(/elliptical/.test(n)) return ['Elliptical']; if(/assault/.test(n)) return ['Assault bike'];
   if(eq==='kettlebell') return ['Kettlebells']; if(/ez bar/.test(n)) return ['EZ curl bar']; if(/trap bar/.test(n)) return ['Trap bar'];
-  if(eq==='barbell'){ R.push('Barbell + plates'); if(p==='squat'||/squat|good morning|lunge/.test(n)) R.push('Squat rack / power rack'); if(/^bench press|floor press|close grip|skullcrusher|decline/.test(n)) R.push('Flat bench'); if(/incline/.test(n)) R.push('Adjustable bench'); if(/deadlift|rack pull|clean|snatch/.test(n)) R.push('Deadlift platform'); return R; }
+  if(eq==='barbell'){ R.push('Barbell + plates'); if(p==='squat'||/squat|good morning|lunge|rack pull/.test(n)) R.push('Squat rack'); else if(isPull(e)&&deadliftAt(g)!=='floor') R.push(deadliftAt(g)); if(/^bench press|floor press|close grip|skullcrusher|decline/.test(n)) R.push('Flat bench'); if(/incline/.test(n)) R.push('Adjustable bench'); return R; }
   if(eq==='dumbbell'){ R.push('Dumbbells'); if(/incline|arnold|seated/.test(n)) R.push('Adjustable bench'); else if(p==='bench'||/row \(dumbbell\)|single arm row/.test(n)) R.push('Flat bench'); return R; }
   return R; // bodyweight floor work
 }
@@ -2984,10 +2992,10 @@ function upsertEq(g,t,source){ g.equipment??={}; const r=g.equipment[t]; const n
   if(!r) g.equipment[t]={firstSeen:now,lastSeen:now,count:1,source,broken:false};
   else { r.lastSeen=now; r.count=(r.count||0)+1; if(source==='explicit') r.source='explicit'; else if(r.source==='baseline') r.source='logged'; if(source==='explicit') r.broken=false; } }
 /** Exercises in a routine whose required equipment isn't confirmed/seen at the gym (FR-13). */
-function missingFor(routine, gym){ if(!gym) return []; return routine.exercises.map((e,i)=>({i,e,miss:reqFor(DB.exercises[e.ex]||{name:'',equip:'other'}).filter(t=>{ const s=eqStatus(gym,t); return s==='unknown'||s==='broken'; })})).filter(x=>x.miss.length); }
+function missingFor(routine, gym){ if(!gym) return []; return routine.exercises.map((e,i)=>({i,e,miss:reqFor(DB.exercises[e.ex]||{name:'',equip:'other'},gym).filter(t=>{ const s=eqStatus(gym,t); return s==='unknown'||s==='broken'; })})).filter(x=>x.miss.length); }
 /** Alternatives: same movement pattern & muscle group, all equipment available at the gym (or none needed). */
 function alternatives(exId, gym){ const e=DB.exercises[exId]; if(!e) return []; const p=patternFor(e), jb=x=>JBOOK[e.name]&&JBOOK[x.name]?.[1]===JBOOK[e.name][1]?1:0;
-  return Object.values(DB.exercises).filter(x=>x.id!==exId&&!x.archived&&x.group===e.group&&patternFor(x)===p&&reqFor(x).every(t=>!gym||['confirmed','seen'].includes(eqStatus(gym,t)))).sort((a,b)=>jb(b)-jb(a)||a.name.localeCompare(b.name)); }
+  return Object.values(DB.exercises).filter(x=>x.id!==exId&&!x.archived&&x.group===e.group&&patternFor(x)===p&&reqFor(x,gym||undefined).every(t=>!gym||['confirmed','seen'].includes(eqStatus(gym,t)))).sort((a,b)=>jb(b)-jb(a)||a.name.localeCompare(b.name)); }
 /** Lifts that bend one joint, and moves that are held, jumped or done without a load. They're a step away from a big lift with weight on it. */
 const ONE_JOINT=/curl|(leg|triceps|back|neck) extension|fly|raise|crossover|pushdown|kickback|abduction|adduction|pullover|straight arm|shrug|sissy|reverse nordic|skullcrusher|face pull|pull through|external rotation/, NO_LOAD=/wall sit|drop squat|jump|dead hang|superman/;
 /** Lifts that train the same muscles in a clearly different way. Two lifts from one line are closer than two from different lines. */
@@ -2998,13 +3006,13 @@ function swapList(exId, gym, near=[]){ const e=DB.exercises[exId]; if(!e) return
   const root=x=>n(x).replace(/ \(.*\)/,''), best=sl?[...new Set([...(C_POOL[sl]||[]),...C_SLOT[sl].def])]:[];
   return Object.values(DB.exercises).filter(x=>x.id!==exId&&!x.archived&&(x.group==='cardio')===(e.group==='cardio')).map(x=>{ const m=musclesOf(x), both=m.main.filter(y=>mu.main.includes(y)).length, samePat=pat(x)===p, sameSlot=!!sl&&slot(x)===sl;
     if(!(sameSlot||samePat&&both)) return null;
-    const miss=gym?reqFor(x).filter(t=>!near.includes(t)&&!['confirmed','seen'].includes(eqStatus(gym,t))):[]; if(miss.some(t=>eqStatus(gym,t)==='broken')) return null;
+    const miss=gym?reqFor(x,gym).filter(t=>!near.includes(t)&&!['confirmed','seen'].includes(eqStatus(gym,t))):[]; if(miss.some(t=>eqStatus(gym,t)==='broken')) return null;
     const far=(root(x)===root(e)?-2:0)+(sameSlot?0:3)+(samePat?0:2)+(1-both/new Set([...m.main,...mu.main]).size)*3+(ONE_JOINT.test(n(x))!==one?4:0)+(free(x)&&!free(e)?3:0)+(kindOf(x)!==kindOf(e)?3:0)+(light(x)&&!light(e)?2:0)+(k0<0&&kin(x)<0?0:kin(x)===k0?-1.5:1.5)+(best.includes(x.name)?-1:0)+(used.has(x.id)?-.5:0)+(miss.length?.5:0);
     return {x,miss,far}; }).filter(Boolean).sort((a,b)=>a.far-b.far||a.x.name.localeCompare(b.x.name)); }
 /** "Machine · Leg press". Only a bodyweight move says it needs nothing. */
 const needsText=e=>{ const r=reqFor(e), l=EQ_LABEL[e.equip]||e.equip; return r.length?(r.length===1&&norm(r[0])===norm(l)?l:`${l} · ${r.join(', ')}`):['bodyweight','none'].includes(e.equip)?`${l} · no equipment`:l; };
 /** Equipment used so far in a workout, so it counts as being at the gym before the workout is finished. */
-const usedIn=w=>[...new Set(w.sets.filter(s=>s.done&&DB.exercises[s.ex]).flatMap(s=>reqFor(DB.exercises[s.ex])))];
+const usedIn=w=>[...new Set(w.sets.filter(s=>s.done&&DB.exercises[s.ex]).flatMap(s=>reqFor(DB.exercises[s.ex],DB.gyms?.[w.gym])))];
 function currentGym(){ return DB.gyms?.[DB.settings.currentGym]||null; }
 
 // ---------- Nearby gyms (OpenStreetMap via Overpass; needs the hosted origin + location permission) ----------
@@ -3094,7 +3102,7 @@ function parseScan(words){
 }
 /** ctx: {gymId, equipType?, exId?, onDone?} */
 function scanSheet(ctx){
-  const g=ctx.gymId?DB.gyms[ctx.gymId]:currentGym(); const ex=ctx.exId?DB.exercises[ctx.exId]:null; const types=ex?reqFor(ex):(ctx.equipType?[ctx.equipType]:[]);
+  const g=ctx.gymId?DB.gyms[ctx.gymId]:currentGym(); const ex=ctx.exId?DB.exercises[ctx.exId]:null; const types=ex?reqFor(ex,g||undefined):(ctx.equipType?[ctx.equipType]:[]);
   openSheet('Scan Equipment', `
     <div class="grp"><div class="inset"><label class="cell tap btn-cell" style="min-height:64px;font-size:17px">📷 Take a photo of the label or plates<input type="file" id="scanFile" accept="image/*" capture="environment" hidden></label></div>
       <div class="foot">Get close: fill the frame with the badge or the weight stack numbers. The photo stays on your phone.</div></div>
@@ -3137,7 +3145,7 @@ function scanSheet(ctx){
   }, {done:'Save'});
 }
 const KG=0.45359237;
-function eqUnitFor(gym, exId){ if(!gym) return null; const ex=DB.exercises[exId]; if(!ex) return null; for(const t of reqFor(ex)){ const r=gymEq(gym,t); if(r?.unit) return r.unit; } return gym.unit||null; }
+function eqUnitFor(gym, exId){ if(!gym) return null; const ex=DB.exercises[exId]; if(!ex) return null; for(const t of reqFor(ex,gym)){ const r=gymEq(gym,t); if(r?.unit) return r.unit; } return gym.unit||null; }
 /** Stored weights are always in the user's unit; these convert for display/entry in the unit the machine is marked in. */
 const showIn=(stored,eu)=>!stored?'':eu===DB.settings.unit?+(+stored).toFixed(1):+(eu==='kg'?stored*KG:stored/KG).toFixed(1);
 
@@ -3406,13 +3414,13 @@ function regroup(w){ const g={}; w.sets.forEach(x=>(g[x.order]??=[]).push(x)); O
 /** FR-13: swap an exercise in the live workout for an alternative the gym has. */
 function swapSheet(w, order){
   const g=w.gym?DB.gyms[w.gym]:null; const sets=w.sets.filter(s=>s.order===order); const ex=DB.exercises[sets[0].ex]; const near=usedIn(w), alts=swapList(ex.id,g,near), TOP=8, ids=new Set(alts.map(a=>a.x.id));
-  const missOf=x=>g?reqFor(x).filter(t=>!near.includes(t)&&!['confirmed','seen'].includes(eqStatus(g,t))):[], rest=Object.values(DB.exercises).filter(x=>x.id!==ex.id&&!x.archived&&!ids.has(x.id)).sort((a,b)=>a.name.localeCompare(b.name)).map(x=>({x,miss:missOf(x)}));
+  const missOf=x=>g?reqFor(x,g).filter(t=>!near.includes(t)&&!['confirmed','seen'].includes(eqStatus(g,t))):[], rest=Object.values(DB.exercises).filter(x=>x.id!==ex.id&&!x.archived&&!ids.has(x.id)).sort((a,b)=>a.name.localeCompare(b.name)).map(x=>({x,miss:missOf(x)}));
   const words=new Map([...alts,...rest].map(({x})=>[x.id,norm([x.name,x.group,needsText(x),...musclesOf(x).main].join(' '))]));
   const row=({x:a,miss},i)=>`<div class="cell tap" data-alt="${a.id}" ${i<TOP?'':'hidden'}>${exTile(a,40)}<div class="body"><div class="t">${esc(a.name)} ${jeffTag(a)}</div><div class="s">${esc(needsText(a))}</div>${miss.length?`<div class="s" style="color:var(--orange)">${miss.some(t=>eqStatus(g,t)==='broken')?'Flagged broken here':'Not confirmed here yet'}</div>`:''}</div><span class="chev">›</span></div>`;
-  openSheet('Swap Exercise', `<div class="search"><span class="mag">⌕</span><input type="search" id="swQ" placeholder="Search any lift or equipment" aria-label="Search any lift or equipment" autocomplete="off"></div><div class="grp" id="swNeeds"><h2>${esc(ex.name)} needs</h2><div class="inset">${reqFor(ex).map(t=>`<div class="cell"><div class="body"><div class="t">${esc(t)}</div><div class="s">${g?eqLabel(g,t):''}</div></div><span class="pill" style="color:${g&&['confirmed','seen'].includes(eqStatus(g,t))?'var(--green)':'var(--orange)'}">${g?eqStatus(g,t):''}</span></div>`).join('')||'<div class="empty">No equipment needed</div>'}
+  openSheet('Swap Exercise', `<div class="search"><span class="mag">⌕</span><input type="search" id="swQ" placeholder="Search any lift or equipment" aria-label="Search any lift or equipment" autocomplete="off"></div><div class="grp" id="swNeeds"><h2>${esc(ex.name)} needs</h2><div class="inset">${reqFor(ex,g||undefined).map(t=>`<div class="cell"><div class="body"><div class="t">${esc(t)}</div><div class="s">${g?eqLabel(g,t):''}</div></div><span class="pill" style="color:${g&&['confirmed','seen'].includes(eqStatus(g,t))?'var(--green)':'var(--orange)'}">${g?eqStatus(g,t):''}</span></div>`).join('')||'<div class="empty">No equipment needed</div>'}
       ${g?`<div class="cell tap btn-cell" id="swHave">It's here — confirm at ${esc(g.name)}</div>`:''}</div></div>
     <div id="swList" style="display:flex;flex-direction:column;gap:22px"></div>`, h=>{
-    h.querySelector('#swHave')?.addEventListener('click',()=>{ reqFor(ex).forEach(t=>upsertEq(g,t,'explicit')); save(); closeSheet(); toast('Confirmed'); render(); });
+    h.querySelector('#swHave')?.addEventListener('click',()=>{ reqFor(ex,g).forEach(t=>upsertEq(g,t,'explicit')); save(); closeSheet(); toast('Confirmed'); render(); });
     const pick=id=>{ const alt=DB.exercises[id]; if(!(w.picked??=[]).includes(alt.id)) w.picked.push(alt.id); const lw=lastWeight(alt.id); const pv=prevSets(alt.id,w.id), ak=kindOf(alt); const was=w.plan?.[order]&&{...w.plan[order]}; if(was) Object.assign(w.plan[order],{weight:null,notes:ak==='reps'&&!pv.length&&was.rpe&&!cBody(alt)?newSay(was.rpe):''}); if(was){ const first=was.for||ex.id; if(first===alt.id) delete w.plan[order].for; else w.plan[order].for=first; } /* so Coach knows which lift this one stands in for */ sets.forEach((s,i)=>{ if(s.done) return; const p=pv[i]||pv[pv.length-1]; s.ex=alt.id; s.weight=p?.weight??lw??0; delete s.grip; if(gripOpts(alt)){ const q=lastGrip(alt.id); if(q) s.grip=q; } if(ak!=='reps') s.secs??=p?.secs??45; });
       if(sets.some(s=>s.done)){ const o2=Math.max(...w.sets.map(s=>s.order))+1; Object.values(regroup(w)); sets.filter(s=>!s.done).forEach(s=>s.order=o2); w.plan??={}; w.plan[o2]={...(w.plan[order]||{rest:DB.settings.rest,sets:sets.length}),weight:null}; if(was) w.plan[order]=was; regroup(w); } save(); closeSheet(); toast(`Swapped to ${alt.name}${was&&DB.coach&&DB.scheduled.some(x=>x.id===w.scheduled&&x.items&&x.plan===DB.coach.plan)?'. Coach will go over it when you finish.':''}`); render(); };
     // Typing looks through every lift by name, muscle or equipment. The ones that can stand in for this lift stay on top.
@@ -3425,14 +3433,20 @@ function swapSheet(w, order){
     Q.oninput=draw; draw();
   });
 }
+/** Save where deadlifts happen at a gym. Picking a rack or platform also says the gym has one. */
+function setSpot(g,to){ g.deadliftAt=to; if(to!=='floor') upsertEq(g,to,'explicit'); }
 /** FR-7 + cold-start prompt: after a workout, upsert logged observations and offer one-tap explicit confirmation. */
 function afterWorkoutGym(w, next){
   const g=w.gym?DB.gyms[w.gym]:null; if(!g){ next(); return; }
-  const used=[...new Set(w.sets.filter(s=>s.done).flatMap(s=>reqFor(DB.exercises[s.ex]||{name:'',equip:'other'})))];
+  const lifts=[...new Set(w.sets.filter(s=>s.done).map(s=>s.ex))].map(id=>DB.exercises[id]||{name:'',equip:'other'}), used=[...new Set(lifts.flatMap(e=>reqFor(e,g)))];
+  // A deadlift only guesses its spot, so remember how that spot stood before today in case another one is picked.
+  const pulls=lifts.some(isPull), spot=deadliftAt(g), others=new Set(lifts.filter(e=>!isPull(e)).flatMap(e=>reqFor(e,g))), was=gymEq(g,spot)&&{...gymEq(g,spot)}, ask=pulls&&(!g.deadliftAt||spot!=='floor'&&eqStatus(g,spot)!=='confirmed');
   used.forEach(t=>upsertEq(g,t,'logged')); save();
-  const toConfirm=used.filter(t=>eqStatus(g,t)!=='confirmed'); if(!toConfirm.length){ next(); return; }
-  openSheet('Confirm Equipment', `<div class="grp"><h2>Used today at ${esc(g.name)}</h2><div class="inset">${toConfirm.map(t=>`<label class="cell"><input type="checkbox" class="cb" data-t="${esc(t)}" checked><div class="body"><div class="t">${esc(t)}</div></div></label>`).join('')}</div><div class="foot">One tap keeps ${esc(g.name)}'s inventory accurate for you.</div></div>`, h=>{
-    h.querySelector('#shDone').onclick=()=>{ h.querySelectorAll('.cb:checked').forEach(c=>upsertEq(g,c.dataset.t,'explicit')); save(); closeSheet(); toast('Equipment confirmed'); next(); };
+  const toConfirm=used.filter(t=>eqStatus(g,t)!=='confirmed'&&!(ask&&t===spot&&!others.has(t))); if(!toConfirm.length&&!ask){ next(); return; }
+  openSheet('Confirm Equipment', `${toConfirm.length?`<div class="grp"><h2>Used today at ${esc(g.name)}</h2><div class="inset">${toConfirm.map(t=>`<label class="cell"><input type="checkbox" class="cb" data-t="${esc(t)}" checked><div class="body"><div class="t">${esc(t)}</div></div></label>`).join('')}</div><div class="foot">Untick anything ${esc(g.name)} doesn’t have, and it comes off this gym’s list. The sets you logged stay.</div></div>`:''}${ask?`<div class="grp"><h2>Where did you deadlift?</h2><div class="inset">${spotField(g,'dlAt')}</div><div class="foot">Saved for ${esc(g.name)} only. You can change it on the gym’s page.</div></div>`:''}`, h=>{
+    h.querySelector('#shDone').onclick=()=>{ h.querySelectorAll('.cb').forEach(c=>{ const t=c.dataset.t; if(c.checked) upsertEq(g,t,'explicit'); else if(!gymEq(g,t)?.broken) delete g.equipment[t]; });
+      if(ask){ const to=h.querySelector('#dlAt').value; if(to!==spot&&spot!=='floor'&&!others.has(spot)){ if(was) g.equipment[spot]=was; else delete g.equipment[spot]; } setSpot(g,to); }
+      save(); closeSheet(); toast('Equipment saved'); next(); };
     h.querySelector('#shCancel').onclick=()=>{ closeSheet(); next(); };
   }, {done:'Confirm', cancel:'Skip'});
 }
@@ -3445,7 +3459,7 @@ function addGymSheet(cb){
       const dup=Object.values(DB.gyms).find(g=>norm(g.name)===norm(name)); if(dup){ closeSheet(); toast('Already added'); cb?.(dup); return; }
       const g={id:uid(),name,chain:h.querySelector('#gChain').value.trim()||null,address:h.querySelector('#gAddr').value.trim()||'',createdAt:Date.now(),equipment:{},front:frontOf(T)};
       const base=h.querySelector('[name=gBase]:checked').value; const BASE={ 'Planet Fitness':['Dumbbells','Smith machine','Leg press','Leg extension','Leg curl','Chest press machine','Pec deck / fly machine','Shoulder press machine','Lat pulldown machine','Seated row machine','Cable station / crossover','Treadmill','Elliptical','Stationary bike','Adjustable bench','Flat bench'],
-        'LA Fitness':['Barbell + plates','Dumbbells','Flat bench','Adjustable bench','Squat rack / power rack','Smith machine','Leg press','Hack squat','Leg extension','Leg curl','Calf raise machine','Chest press machine','Pec deck / fly machine','Lat pulldown (cable)','Seated cable row','Cable station / crossover','Pull-up bar','Dip station','Treadmill','Stationary bike','Elliptical','Stair climber'],
+        'LA Fitness':['Barbell + plates','Dumbbells','Flat bench','Adjustable bench','Squat rack','Smith machine','Leg press','Hack squat','Leg extension','Leg curl','Calf raise machine','Chest press machine','Pec deck / fly machine','Lat pulldown (cable)','Seated cable row','Cable station / crossover','Pull-up bar','Dip station','Treadmill','Stationary bike','Elliptical','Stair climber'],
         'Equinox':EQUIP_TYPES.map(t=>t[0]).filter(t=>!['Assault bike'].includes(t)), 'Hotel gym':['Dumbbells','Adjustable bench','Cable station / crossover','Treadmill','Stationary bike','Elliptical'] }[base]||[];
       BASE.forEach(t=>{ g.equipment[t]={firstSeen:Date.now(),lastSeen:Date.now(),count:0,source:'baseline',broken:false}; });
       DB.gyms[g.id]=g; DB.settings.currentGym=g.id; save(); closeSheet(); toast(`Added ${name}`); render(); cb?.(g); };
@@ -3519,12 +3533,14 @@ function gymSheet(id){
     <div class="grp"><div class="inset"><div class="cell"><div class="body"><div class="t">${esc(g.name)}</div><div class="s">${esc(g.address||g.chain||'No address')}</div></div></div><div class="cell tap btn-cell" id="gFront">Change the storefront</div><a class="cell tap btn-cell" id="gMaps" href="${esc(mapsLink(g))}" target="_blank" rel="noopener">See the real one in Google Maps</a>${cur?'':`<div class="cell tap btn-cell" id="gSetCur">Set as My Gym</div>`}</div></div>
     ${checks.length?`<div class="grp"><h2>Program check</h2><div class="inset">${checks.map(({r,miss})=>`<div class="cell"><span class="dot" style="background:${r.color}"></span><div class="body"><div class="t">${esc(r.name)}</div><div class="s" style="white-space:normal">${miss.map(m=>`${esc(DB.exercises[m.e.ex]?.name)} needs ${esc(m.miss.join(', '))}`).join(' · ')}</div></div></div>`).join('')}</div><div class="foot">Unconfirmed equipment. Start the routine here and tap Swap to pick an alternative, or confirm the equipment below.</div></div>`:''}
     <div class="grp"><h2>Equipment · ${known}</h2>${EQ_CATS.filter(c=>byCat[c]).map(c=>`<h2 style="margin-top:8px">${c}</h2><div class="inset">${byCat[c].map(t=>`<div class="cell"><div class="body"><div class="t">${esc(t)}${gymEq(g,t)?.brand?` <span class="muted small">· ${esc(gymEq(g,t).brand)}</span>`:''}${gymEq(g,t)?.unit?` <span class="eqchip" style="--c:var(--tint);font-size:11px;padding:1px 7px">${gymEq(g,t).unit}</span>`:''}</div><div class="s">${eqLabel(g,t)}</div></div>${statusPill(t)}<button class="icon-btn" data-scan-t="${esc(t)}" title="Scan">📷</button>${eqStatus(g,t)==='confirmed'?'':`<button class="icon-btn" data-ok="${esc(t)}" title="Confirm" style="color:var(--green)">✓</button>`}<button class="icon-btn" data-bad="${esc(t)}" title="Flag broken" style="${eqStatus(g,t)==='broken'?'color:var(--red)':''}">!</button><button class="icon-btn" data-rm="${esc(t)}" title="Remove">✕</button></div>`).join('')}</div>`).join('')||'<div class="inset"><div class="empty">Nothing recorded yet. Log a workout here or add equipment.</div></div>'}
+      <h2 style="margin-top:8px">Where you deadlift</h2><div class="inset">${spotField(g,'gDl')}</div>
       <div class="inset" style="margin-top:6px"><div class="cell tap btn-cell" id="gAddEq">＋ Add / Confirm Equipment</div><div class="cell tap btn-cell" id="gScan">📷 Scan a Machine or Plates</div></div></div>
     <div class="grp"><div class="inset"><div class="cell tap btn-cell red" id="gDel">Remove Gym</div></div></div>`, h=>{
     runLifters(h); h.querySelector('#gFront').onclick=()=>frontSheet(id); h.querySelector('#gSetCur')?.addEventListener('click',()=>{ DB.settings.currentGym=id; save(); render(); gymSheet(id); });
     h.querySelectorAll('[data-ok]').forEach(b=>b.onclick=()=>{ upsertEq(g,b.dataset.ok,'explicit'); save(); gymSheet(id); });
     h.querySelectorAll('[data-bad]').forEach(b=>b.onclick=()=>{ const r=gymEq(g,b.dataset.bad); r.broken=!r.broken; r.lastSeen=Date.now(); save(); gymSheet(id); });
     h.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{ delete g.equipment[b.dataset.rm]; save(); gymSheet(id); });
+    h.querySelector('#gDl').onchange=ev=>{ setSpot(g,ev.target.value); save(); gymSheet(id); };
     h.querySelector('#gAddEq').onclick=()=>equipPickerSheet(g,()=>gymSheet(id));
     h.querySelector('#gScan').onclick=()=>scanSheet({gymId:id,onDone:()=>gymSheet(id)});
     h.querySelectorAll('[data-scan-t]').forEach(b=>b.onclick=()=>scanSheet({gymId:id,equipType:b.dataset.scanT,onDone:()=>gymSheet(id)}));
@@ -4557,7 +4573,7 @@ function renderActive(v,ta){
   const main=document.getElementById('main'), top=main.scrollTop; const groups=regroup(w), keys=Object.keys(groups).map(Number).sort((a,b)=>a-b);
   ta.innerHTML=`<button class="tb bold" id="aFinish">Finish</button>`; ta.style.minWidth='60px';
   const nb=document.querySelector('.navbar .inner'); const lead=document.createElement('button'); lead.className='tb red lead'; lead.textContent='Discard'; lead.style.minWidth='60px'; nb.prepend(lead);
-  const gym=w.gym?DB.gyms[w.gym]:null, usedHere=usedIn(w); const missing=k=>{ const ex=DB.exercises[groups[k][0].ex]; return gym&&ex&&!w.picked?.includes(ex.id)?reqFor(ex).filter(t=>!usedHere.includes(t)&&!['confirmed','seen'].includes(eqStatus(gym,t))):[]; };
+  const gym=w.gym?DB.gyms[w.gym]:null, usedHere=usedIn(w); const missing=k=>{ const ex=DB.exercises[groups[k][0].ex]; return gym&&ex&&!w.picked?.includes(ex.id)?reqFor(ex,gym).filter(t=>!usedHere.includes(t)&&!['confirmed','seen'].includes(eqStatus(gym,t))):[]; };
   const done=w.sets.filter(s=>s.done).length, tot=w.sets.length, coach=coachFor(w);
   const card=k=>{ const g=groups[k], exId=g[0].ex, ex=DB.exercises[exId], kd=kindOf(ex), p=planOf(w,k,exId), prior=bestE1RMBefore(exId,w.startedAt), prev=prevSets(exId,w.id,w.startedAt), miss=missing(k);
     const known=eqUnitFor(gym,exId), eu=STATE.exUnit?.[exId]||known||DB.settings.unit, conv=eu!==DB.settings.unit; const all=g.every(s=>s.done), mixed=!!gripOpts(ex)&&!sameGrip(g); let wi=0;
@@ -5250,8 +5266,8 @@ function easyNow(k){ const c=DB.coach, all=coachAll().filter(x=>!isAux(x.items))
 const C_FAM=[['bench','ohp','fly','ext'],['row','pulldown','curl'],['squat','hinge','legs','quad']];
 /** Was this workout somewhere other than the gym most recent ones were at? Gives the name of the other gym. */
 function awayAt(w){ if(!DB.gyms[w.gym]) return ''; const G=DB.workouts.filter(x=>x.endedAt&&x.gym&&x.startedAt<w.startedAt&&w.startedAt-x.startedAt<60*864e5).sort((a,b)=>b.startedAt-a.startedAt).slice(0,10).map(x=>x.gym), n=G.filter(g=>g===w.gym).length, top=Math.max(0,...G.map(g=>g===w.gym?0:G.filter(x=>x===g).length)); return top>=3&&top>G.length/2&&n<top?DB.gyms[w.gym].name:''; }
-/** A planned item with the lift you did instead. It starts from what you did with it that day, at that point in the workout: the same strength at the plan's reps, or the same weight and reps when the sets were long. Fewer reps than that day come with a step more weight, if the effort left room for it. k = weeks later. */
-function keepItem(i,p,e,w,F,k=1){ const kd=kindOf(e), l=w.sets.filter(x=>x.ex===e.id&&x.done&&x.type!=='W'), L=F.lifts[e.id], easy=i.role!=='fun'&&(i.rpe||8)<=6.5, goal=/sec|min/.test(p.reps||'')?10:parseInt(p.reps)||0, same=/sec/.test(i.reps||'')===/sec/.test(p.reps||'')&&/sec/.test(p.reps||'')===(kd==='time'), more=i.role==='fun'&&same?Math.max(0,(parseInt(i.reps)||0)-(parseInt(p.reps)||0))/(kd==='time'?5:1):Math.max(0,k-1), st=stepOf(e), top=Math.max(0,...l.map(x=>x.weight||0)), i1=ONE_JOINT.test(norm(e.name))&&!/sec/.test(i.reps||'')?{...i,reps:String(Math.max(parseInt(i.reps)||0,l.length?Math.max(8,Math.min(12,...l.map(x=>x.reps||0))):10))}:i;
+/** A planned item with the lift you did instead. It starts from what you did with it that day, at that point in the workout: the same strength at the plan's reps, or the same weight and reps when the sets were long. Fewer reps than that day come with a step more weight, if the effort left room for it. k = weeks later, lw = it's the light week, which a timed lift doesn't say itself. */
+function keepItem(i,p,e,w,F,k=1,lw=false){ if(lw&&i.rpe==null) i={...i,rpe:6.5}; const kd=kindOf(e), l=w.sets.filter(x=>x.ex===e.id&&x.done&&x.type!=='W'), L=F.lifts[e.id], easy=i.role!=='fun'&&(i.rpe||8)<=6.5, goal=/sec|min/.test(p.reps||'')?10:parseInt(p.reps)||0, same=/sec/.test(i.reps||'')===/sec/.test(p.reps||'')&&/sec/.test(p.reps||'')===(kd==='time'), more=i.role==='fun'&&same?Math.max(0,(parseInt(i.reps)||0)-(parseInt(p.reps)||0))/(kd==='time'?5:1):Math.max(0,k-1), st=stepOf(e), top=Math.max(0,...l.map(x=>x.weight||0)), i1=ONE_JOINT.test(norm(e.name))&&!/sec/.test(i.reps||'')?{...i,reps:String(Math.max(parseInt(i.reps)||0,l.length?Math.max(8,Math.min(12,...l.map(x=>x.reps||0))):10))}:i;
   const now=avg(l.map((x,j)=>maxOf(x.weight||0,x.reps||0,repsLeft(x,{reps:p.reps,rpe:p.rpe},w.effort,j===l.length-1))).sort((a,b)=>b-a).slice(0,2)), n=swapItem(i1,e,L?.e>0&&now>0?{...F,lifts:{...F.lifts,[e.id]:{...L,e:Math.min(L.e,now)}}}:F), did=l.length?Math.min(...l.filter(x=>(x.weight||0)>=top-.1).map(x=>(kd==='time'?x.secs:x.reps)||0)):0;
   if(did>0){ if(kd==='time') Object.assign(n,{reps:`${Math.max(10,Math.round(did*(easy?.75:1)/5)*5+(easy?0:5*more))} sec`,weight:top||null});
     else if(cBody(e)) Object.assign(n,{reps:String(Math.max(3,Math.min(25,easy?Math.round(did*.8):did+more))),weight:top});
@@ -5276,9 +5292,9 @@ function swapCalls(R,w,F){ const c=DB.coach, q=c.quiz, sc=R.sc, all=[], stay=[],
     if(!open.length) return no(`It counts for today. ${b} is already in this workout, so ${a} ${back}.`);
     if(far.length) return no(`It counts for today. ${!fun?`It works your ${andList(far)}, which another day covers`:heavy?'This is a day your big muscles rest':`You lift ${andList(far)} the day before or after`}, so ${a} ${back}.`);
     if(big&&!fun&&!akin(p.ex,by)) return no(`It counts for today, but it doesn’t do the same job, so ${a} ${back}.`);
-    const twice=before.some(x=>x.sw.some(z=>z.p.ex===p.ex)), known=(F.lifts[p.ex]?.dates||[]).filter(t=>t<w.startedAt&&w.startedAt-t<60*864e5).length>1, ache=[...(q.sore||[]),...(w.why==='hurt'&&w.hurt?[w.hurt]:[])].find(k=>aches(k,e)&&!aches(k,DB.exercises[p.ex])), k=x=>x?Math.max(1,x.week-sc.week):1, nx=open[0], i0=keepItem(nx.items.find(i=>i.ex===p.ex),p,e,w,F,k(nx)), rx=sayRx(i0)+(i0.weight==null&&kindOf(e)==='reps'?', at a weight you pick':'');
+    const twice=before.some(x=>x.sw.some(z=>z.p.ex===p.ex)), known=(F.lifts[p.ex]?.dates||[]).filter(t=>t<w.startedAt&&w.startedAt-t<60*864e5).length>1, ache=[...(q.sore||[]),...(w.why==='hurt'&&w.hurt?[w.hurt]:[])].find(k=>aches(k,e)&&!aches(k,DB.exercises[p.ex])), k=x=>x?Math.max(1,x.week-sc.week):1, lw=x=>!fun&&x?.week===(c.easy||4), nx=open[0], i0=keepItem(nx.items.find(i=>i.ex===p.ex),p,e,w,F,k(nx),lw(nx)), rx=sayRx(i0)+(i0.weight==null&&kindOf(e)==='reps'?', at a weight you pick':'');
     const why=ache?`It loads your ${C_SORE[ache][0].toLowerCase()}, so I’d go back to ${a}.`:twice?'':away?`You were at ${away}, so I’d go back to ${a} next time.`:known?`${q.goal==='strength'&&BIGR.includes(p.role)?`${a} is one of your main lifts`:`You’ve been doing ${a}`}, so I’d go back to it next time.`:'';
-    all.push({k:'swap:'+p.ex,sw:1,ex:p.ex,by,no:!!why,nm:`${b} instead of ${a}`,why:why||`${twice?'That’s twice now, so':'You swapped it, so'} I’d keep it for the rest of the block.`,to:why?`Check it to keep ${b}: ${rx} next ${nmS(sc)}`:`Next ${nmS(sc)}: ${rx}`,note:`${b} replaces ${a} for this block, next at ${rx}`,fn:()=>putLift(sc.routine,p.ex,by,(i,x)=>keepItem(i,p,e,w,F,k(x)))}); });
+    all.push({k:'swap:'+p.ex,sw:1,ex:p.ex,by,no:!!why,nm:`${b} instead of ${a}`,why:why||`${twice?'That’s twice now, so':'You swapped it, so'} I’d keep it for the rest of the block.`,to:why?`Check it to keep ${b}: ${rx} next ${nmS(sc)}`:`Next ${nmS(sc)}: ${rx}`,note:`${b} replaces ${a} for this block, next at ${rx}`,fn:()=>putLift(sc.routine,p.ex,by,(i,x)=>keepItem(i,p,e,w,F,k(x),lw(x)))}); });
   // Most of a workout swapped is one decision, not five.
   const pack=(P,no)=>{ if(P.length<4) return P; const l=andList(P.map(x=>nm(x.by))); return [{k:no?'swapsNo':'swaps',sw:1,n:P.length,all:P.map(x=>x.ex),no,nm:`Your version of ${nmS(sc)}`,why:!no?`You swapped ${P.length} lifts, so I’d keep them for the rest of the block.`:`${away?`You were at ${away}`:'You’ve been doing the planned lifts'}, so I’d go back to ${away?'the planned lifts':'them'} next time.`,to:`${no?'Check it to keep ':''}${l}`,note:`${nmS(sc)} now has ${l} for this block, because you swapped them in`,fn:()=>P.forEach(x=>x.fn())}]; };
   return {ch:[...pack(all.filter(x=>!x.no),false),...pack(all.filter(x=>x.no),true)],stay,n:R.sw.length}; }
@@ -5580,7 +5596,7 @@ function coachFix(x,k,v){ const nm=DB.routines[x.routine]?.name||'Workout', day=
       light.push(i.ex); const n={...i,notes:''}; if(n.reps==='AMRAP') n.reps='5'; if(n.sets>2) n.sets--; if(n.weight) n.weight=loadable(n.weight*.85,e); if(n.rpe) n.rpe=Math.min(n.rpe,7); return n; });
     if(!swaps.length&&!light.length) return {none:`Nothing in ${nm} loads your ${label.toLowerCase()} much, so it stays as planned.`}; out={title:`${nm}, easier on your ${label.toLowerCase()}`,why:'This changes one workout. If it’s sharp, or it lasts, stop and get it checked.',note:`${nm} was changed to go easier on your ${label.toLowerCase()}`,eased:true}; }
   else { const g=DB.gyms[v], list=Object.keys(g.equipment||{}).length; if(list<5) return {none:`LiftPlan doesn’t know what ${g.name} has yet. Log or confirm some equipment there first, or swap lifts as you go.`,gym:v,note:`${nm} is set for ${g.name}`};
-    const has=new Set(old.map(i=>i.ex)), ok=e=>reqFor(e).every(t=>['confirmed','seen'].includes(eqStatus(g,t))), stuck=[]; it=it.map(i=>{ const e=DB.exercises[i.ex]; if(!e||ok(e)) return i; const sl=cSlotOf(e), root=liftName(e.id), near=y=>(DB.coach.quiz.out?.[y.id]?20:0)+(liftName(y.id)===root?0:sl&&cSlotOf(y)===sl?2:9)-(F.lifts[y.id]?.n180>1?1:0)+(sl&&C_SLOT[sl].def.includes(y.name)?C_SLOT[sl].def.indexOf(y.name)/10:.9), a=Object.values(DB.exercises).filter(y=>y.id!==e.id&&!y.archived&&!has.has(y.id)&&(sl?cSlotOf(y)===sl:alternatives(e.id,g).includes(y))&&ok(y)&&can(y)).sort((p,q)=>near(p)-near(q))[0]||alternatives(e.id,g).find(y=>!has.has(y.id)&&ok(y)&&can(y)); if(!a){ stuck.push(i.ex); return i; } has.add(a.id); swaps.push([i.ex,a.id]); return swapItem(i,a,F); });
+    const has=new Set(old.map(i=>i.ex)), ok=e=>reqFor(e,g).every(t=>['confirmed','seen'].includes(eqStatus(g,t))), stuck=[]; it=it.map(i=>{ const e=DB.exercises[i.ex]; if(!e||ok(e)) return i; const sl=cSlotOf(e), root=liftName(e.id), near=y=>(DB.coach.quiz.out?.[y.id]?20:0)+(liftName(y.id)===root?0:sl&&cSlotOf(y)===sl?2:9)-(F.lifts[y.id]?.n180>1?1:0)+(sl&&C_SLOT[sl].def.includes(y.name)?C_SLOT[sl].def.indexOf(y.name)/10:.9), a=Object.values(DB.exercises).filter(y=>y.id!==e.id&&!y.archived&&!has.has(y.id)&&(sl?cSlotOf(y)===sl:alternatives(e.id,g).includes(y))&&ok(y)&&can(y)).sort((p,q)=>near(p)-near(q))[0]||alternatives(e.id,g).find(y=>!has.has(y.id)&&ok(y)&&can(y)); if(!a){ stuck.push(i.ex); return i; } has.add(a.id); swaps.push([i.ex,a.id]); return swapItem(i,a,F); });
     out={title:`${nm} at ${g.name}`,why:stuck.length?`${andList(stuck.map(liftName))} may not be possible there, and no close swap is on its list.`:swaps.length?'Based on the equipment listed for that gym.':'Everything in this workout is on that gym’s equipment list.',note:`${nm} is set for ${g.name}${swaps.length?`, with ${swaps.length} lift${swaps.length===1?'':'s'} swapped`:''}`,gym:v}; }
   const moved=new Set([...gone,...light,...swaps.map(a=>a[0])]), keep=old.filter(i=>!moved.has(i.ex)).map(i=>liftName(i.ex)), full=id=>exName(id);
   out.keep=out.keepAll||(keep.length?`${andList(keep)}, as planned.`:''); out.chg??=[...swaps.map(([a,b])=>`${liftName(a)===liftName(b)?full(a):liftName(a)} becomes ${full(b)}.`),light.length?(k==='sore'?`${andList(light.map(liftName))}: lighter, with fewer sets.`:`Fewer sets of ${andList(light.map(liftName))}.`):'',gone.length?`Skip ${andList(gone.map(liftName))} this time.`:''].filter(Boolean).join(' '); return {...out,items:it,mins:cMins(it),day}; }
