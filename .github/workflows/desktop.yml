@@ -5,7 +5,7 @@ on:
     branches: [claude/desktop-app]
     paths: ['desktop/**', '.github/workflows/desktop.yml']
 permissions:
-  contents: write
+  contents: read
 concurrency:
   group: desktop
   cancel-in-progress: true
@@ -35,12 +35,10 @@ jobs:
       - run: npm install --no-save --no-package-lock --prefix test playwright-core
       - run: test\run.ps1
         shell: pwsh
-      # A draft release: only people who can push to this repo see it.
-      - name: Put the installer and screenshots on a draft release
+      - uses: actions/upload-artifact@v4
         if: always()
-        shell: pwsh
-        env: { GH_TOKEN: '${{ github.token }}' }
-        run: |
-          if (Test-Path shots) { Compress-Archive shots\* shots.zip -Force }
-          $files = @(Get-ChildItem target\release\bundle\nsis\*-setup.exe, shots.zip -ErrorAction SilentlyContinue | ForEach-Object FullName)
-          gh release create "desktop-test-${{ github.run_number }}" $files --draft --title "Desktop test ${{ github.run_number }}" --notes "Tests: ${{ job.status }}"
+        with:
+          name: LiftPlan-windows
+          path: |
+            desktop/target/release/bundle/nsis/*-setup.exe
+            desktop/shots
