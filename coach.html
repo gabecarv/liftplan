@@ -175,7 +175,7 @@ footer{background:var(--sky);color:var(--pk);padding:32px 0 48px}footer a{color:
       <div><dt>Your nights</dt><dd>Sleep, heart rate, breathing, temperature and blood oxygen can ease a day, but never make it harder.</dd></div>
       <div><dt>Your gym</dt><dd>Equipment you marked broken is skipped. If you said free weights or machines, the ones on your gym’s equipment list go first.</dd></div>
     </dl>
-    <p>It ignores warm-ups, sets of more than 30 reps, food, and your heart rate while you lift. If your goal is muscle, it comments on your body weight, but that never changes the plan.</p>
+    <p>It ignores warm-ups, sets of more than 30 reps, food, and your heart rate while you lift. It can write you a note about your weight, heart rate, sleep, cardio or training load, but the notes never change the plan.</p>
   </div>
 </div></section>
 
@@ -364,6 +364,8 @@ footer{background:var(--sky);color:var(--pk);padding:32px 0 48px}footer a{color:
   <div class="body">
     <h3 style="margin-top:0">On the morning of a workout</h3>
     <p>Coach offers one set less and about 5% less weight when two of these agree: a load more than 30% above your usual, under 6 hours of sleep, or two overnight readings off. A high heart rate on its own never does it.</p>
+    <h3>The headline on the Coach page</h3>
+    <p>It sums up the week so far: what’s done, which lifts came in over or under plan, and your biggest step up from last week. Pick the notes you want under it, such as weight or heart rate. They’re only there to read.</p>
     <h3>At the end of each week</h3>
     <p>The check-in suggests one change at most, the first of these that fits.</p>
     <dl class="rows">
@@ -431,6 +433,7 @@ footer{background:var(--sky);color:var(--pk);padding:32px 0 48px}footer a{color:
   <div><h2>What’s changed</h2><p class="lead">When a rule changes, this page changes in the same update. It also compares itself with the app each time you open it, and says at the top if a part is out of date.</p></div>
   <div class="body">
     <ul class="log" id="log">
+      <li data-build="2026-12-29.11">Coach opens with a headline and a few sentences on how your week is going. You can add notes on weight, heart rate, sleep, cardio and training load.<small>Build 2026-12-29.11</small></li>
       <li data-build="2026-12-29.10">Coach asks if you want more lifting or more cardio, and what kind. It can plan walks, rides, runs, swimming and more, and you can search for dancing, snowboarding and other sports or add your own. Incline walks get a little steeper each week.<small>Build 2026-12-29.10</small></li>
       <li data-build="2026-12-29.8">Coach asks if you like free weights or machines, and picks that kind first.<small>Build 2026-12-29.8</small></li>
       <li data-build="2026-12-29.3">Planned workouts show a weight for every lift, with a starting guess for new ones.<small>Build 2026-12-29.3</small></li>
@@ -490,11 +493,11 @@ footer{background:var(--sky);color:var(--pk);padding:32px 0 48px}footer a{color:
 <!-- Which code each part describes, and what that code looked like when the part was last checked. tools/coach_doc.mjs writes and checks this. -->
 <script type="application/json" id="coachMap">
 {
-"build":"2026-12-29.10",
+"build":"2026-12-29.11",
 "date":"2026-12-29",
-"news":"248qwxi8ghm",
+"news":"1nk87jb9lc5",
 "also":["pairDb","stepOf","loadable","NM","usual","nightState","EFFORTS"],
-"skip":["C_FEELS","C_NAME","C_RANK","FUN_KIT","L_BANDS","PLATES","RPES","SLED","aimSay","bestReps","big2","cBody","cMg","cType","cap1","cardFind","cardKinds","cardWord","cardioAll","cardioBlock","cardioDays","cardioSheet","closeStrip","coachCard","coachFor","coachGap","coachHTML","coachLeft","coachNote","coachSay","completeWorkout","distText","dlHTML","drawAdvice","drawRest","drawRestBar","drawStrip","earnedSay","emptyOf","endText","endsAt","escRx","estOf","exMenu","factsKept","finishWorkout","footed","funWhy","goCoach","goalCard","goalLine","goalPace","guidePlan","healthPick","healthSheet","isFun","itemKind","itemsOf","keepWas","kitFits","lap","liftGap","liftName","loadChart","loadNote","loadText","logMark","mainsOf","markFor","minText","nightStrip","noLift","oldOrder","openRead","pickExercise","planLeft","planSheet","planTitle","planWhy","plateCls","plateLift","plateSheet","plateStrip","platesFor","platesForLift","readHTML","readNote","readPane","readSheet","recoveryBlock","renderCoach","renderHistory","repairPlan","repeatWorkout","restBy","rideWhy","routineFrom","sameGoal","sameSay","schedGym","setItem","setRest","setSecs","setSheet","sortHealth","spanText","speedText","swapLines","trainCommit","walkNow","wireRecovery"],
+"skip":["C_FEELS","C_NAME","C_RANK","FUN_KIT","L_BANDS","PLATES","RPES","SLED","aimSay","bestReps","big2","cBody","cMg","cType","cap1","cardFind","cardKinds","cardWord","cardioAll","cardioBlock","cardioDays","cardioSheet","closeStrip","coachCard","coachFor","coachGap","coachHTML","coachLeft","coachNote","coachSay","completeWorkout","distText","dlHTML","drawAdvice","drawRest","drawRestBar","drawStrip","earnedSay","emptyOf","endText","endsAt","escRx","estOf","exMenu","factsKept","finishWorkout","footed","funWhy","goCoach","goalCard","goalLine","goalPace","guidePlan","healthPick","healthSheet","isFun","itemKind","itemsOf","keepWas","kitFits","lap","liftGap","liftName","loadChart","loadNote","loadText","logMark","mainsOf","markFor","minText","nightStrip","noLift","oldOrder","openRead","pickExercise","planLeft","planSheet","planTitle","planWhy","plateCls","plateLift","plateSheet","plateStrip","platesFor","platesForLift","readHTML","readNote","readPane","readSheet","recoveryBlock","renderCoach","renderHistory","repairPlan","repeatWorkout","restBy","rideWhy","routineFrom","sameGoal","sameSay","schedGym","setItem","setRest","setSecs","setSheet","sortHealth","spanText","speedText","swapLines","trainCommit","walkNow","weekTop","wireRecovery","wireTalk"],
 "parts":{
  "reads":["readLog","trainFacts","C_MG","trainFindings","loadList","isLiftW","isRide","toughRide","strainSigns","NM","usual","nightState","bwTrend","cardLog"],
  "strength":["maxOf","cLoad","cRound","cStep","stepOf","loadable","readLog"],
@@ -504,7 +507,7 @@ footer{background:var(--sky);color:var(--pk);padding:32px 0 48px}footer a{color:
  "after":["BIGR","C_WHY","C_OFF","C_FAM","bump","liftRead","workRead","readsBefore","lastRead","liftCall","coachRead","packSmall","akin"],
  "sets":["restAdvice","lighterBy","heavierBy"],
  "week":["wearSigns","lighter","lightSay","easyAt","easyNow","workRead","coachRead","loadTrend"],
- "ease":["strainSigns","easeFor","easeCard","wireEase","loadTrend","NM","usual","nightState","checkIn","cMuscles","dropDay"],
+ "ease":["strainSigns","easeFor","easeCard","wireEase","loadTrend","NM","usual","nightState","checkIn","cMuscles","dropDay","weekRead","weekStep","weekTalk","C_TELL","weekVs","tellSay"],
  "life":["slidePlan","layPlan","coachReact","coachMissed","lastLift","funW","isRide","toughRide","coachRide","nearRide","easyRide","tickRides","ownCalls","swapsIn","swapRead","swapCalls","keepItem","longSets","putLift","swapsOnly","lateSwaps","awayAt","backIn","coachTop","wireTop","swapItem","coachFix","coachToday","COMEUP","countsFor","walkShift"],
  "next":["earned","readyFacts","blockReview","C_FELT","C_GAIN"]},
 "code":{
@@ -535,6 +538,7 @@ footer{background:var(--sky);color:var(--pk);padding:32px 0 48px}footer a{color:
  "C_SORE":"2eb51jzfjt7",
  "C_SPLITS":"2chluhjrf9s",
  "C_STEPS":"d2pbhaee92",
+ "C_TELL":"kb3u6u19kk",
  "C_WHY":"1o7bkntjdvb",
  "EFFORTS":"11w3c79xuki",
  "EFF_RPE":"t9dnn80d84",
@@ -553,7 +557,7 @@ footer{background:var(--sky);color:var(--pk);padding:32px 0 48px}footer a{color:
  "bigOf":"5q7vne11uh",
  "blockReview":"295bgo7qbyk",
  "bump":"7qtj87s2p1",
- "bwTrend":"vd0x3d1ft9",
+ "bwTrend":"6193e2ahsc",
  "cLoad":"1rz8lhft6ey",
  "cMuscles":"19lz220fi6j",
  "cRawMins":"2dtgq0pktol",
@@ -565,7 +569,7 @@ footer{background:var(--sky);color:var(--pk);padding:32px 0 48px}footer a{color:
  "cardLog":"ldtdv7etc",
  "cardOf":"1mw62ln9q1c",
  "cardPick":"1ngyus5xntl",
- "checkIn":"lxv8clt87k",
+ "checkIn":"tpatlkjtlg",
  "coachFix":"t1dys6ke5e",
  "coachMissed":"1jg9t6vcjb1",
  "coachReact":"cyjjmyqen7",
@@ -644,6 +648,7 @@ footer{background:var(--sky);color:var(--pk);padding:32px 0 48px}footer a{color:
  "swapsIn":"76f3aqzc6o",
  "swapsOnly":"18gvhe2odme",
  "targetsFor":"1z3izgfo4fl",
+ "tellSay":"mqnjlqqz91",
  "tickRides":"1yxt6o5a8qd",
  "toldFacts":"1dluiyz2nw6",
  "tooSoon":"fs5wo241ir",
@@ -659,6 +664,10 @@ footer{background:var(--sky);color:var(--pk);padding:32px 0 48px}footer a{color:
  "walkShift":"1h7cqij006v",
  "wearSigns":"1x1xhr1d1if",
  "weekGaps":"2593eein1vf",
+ "weekRead":"wd0qcouyko",
+ "weekStep":"xhfbdncgw4",
+ "weekTalk":"174fxwwdip6",
+ "weekVs":"282btg5m7hw",
  "wireEase":"ck8d7w4lym",
  "wireTop":"qo1bibdrhv",
  "withLoads":"21inz3hb5y9",
