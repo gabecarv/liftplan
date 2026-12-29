@@ -6,6 +6,9 @@ on:
     paths: ['desktop/**', '.github/workflows/desktop.yml']
 permissions:
   contents: write
+concurrency:
+  group: desktop
+  cancel-in-progress: true
 jobs:
   windows:
     runs-on: windows-latest
