@@ -1,6 +1,6 @@
 // Drives the installed Windows app through its debugging port. Usage: node drive.mjs first|offline <shots folder>
 import { chromium } from 'playwright-core';
-import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
+import { execSync } from 'node:child_process'; import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
 const [mode, shots] = process.argv.slice(2), APP = 'https://gabecarv.github.io/liftplan/';
 const wait = ms => new Promise(r => setTimeout(r, ms)); let bad = 0;
 const check = (name, ok, more = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name} ${more}`); if (!ok) bad++; };
@@ -24,11 +24,14 @@ if (mode === 'first') {
   }
   await page.evaluate(() => { DB.settings.rest = 77; save(); });
   check('offline copy is ready', await until(() => page.evaluate(async () => !!(await caches.match('./index.html')) && !!navigator.serviceWorker.controller), 40000));
+  // Playwright redirects downloads to its own folder; put Windows' normal behaviour back.
+  await (await b.newBrowserCDPSession()).send('Browser.setDownloadBehavior', { behavior: 'default' });
   await page.evaluate(() => saveFile('LiftPlan test.csv', 'text/csv', 'a,b'));
   check('exports land in Downloads', !!await until(() => fs.existsSync(path.join(os.homedir(), 'Downloads', 'LiftPlan test.csv')), 10000));
   const n = ctx.pages().length;
   await page.evaluate(() => { const a = document.createElement('a'); a.href = 'https://example.com/'; a.target = '_blank'; document.body.append(a); a.click(); a.remove(); }); await wait(2500);
   check('outside links leave the app alone', page.url().startsWith(APP) && ctx.pages().length === n);
+  check('outside links open in the browser', !!await until(() => /msedge\.exe|chrome\.exe|firefox\.exe/i.test(execSync('tasklist').toString()), 10000));
   await page.evaluate(() => { location.href = 'coach.html'; });
   check('How Coach works opens inside', !!await until(() => page.url().endsWith('/coach.html') && page.evaluate(() => document.body.innerText.length > 500), 15000));
   await page.goBack(); await until(() => page.evaluate(() => typeof BUILD === 'string'));

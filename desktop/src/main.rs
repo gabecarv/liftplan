@@ -1,7 +1,7 @@
 // LiftPlan for Windows: the live web app in its own window. The app itself stays in ../index.html.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
-use tauri::{webview::NewWindowResponse, Manager, Url, WebviewUrl, WebviewWindowBuilder};
+use tauri::{webview::{NewWindowResponse, ScrollBarStyle}, Manager, Url, WebviewUrl, WebviewWindowBuilder};
 use tauri_plugin_opener::OpenerExt;
 use tauri_plugin_window_state::StateFlags;
 
@@ -39,19 +39,27 @@ fn main() {
                 let _ = w.set_focus();
             }
         }))
-        .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_opener::Builder::new().open_js_links_on_click(false).build())
         .plugin(
             tauri_plugin_window_state::Builder::default()
                 .with_state_flags(StateFlags::SIZE | StateFlags::POSITION | StateFlags::MAXIMIZED)
                 .build(),
         )
         .setup(|app| {
+            // Start smaller on a small screen, so nothing sits behind the taskbar.
+            let (mut wide, mut tall) = (1280.0_f64, 820.0_f64);
+            if let Some(m) = app.primary_monitor()? {
+                let room = m.work_area().size.to_logical::<f64>(m.scale_factor());
+                wide = wide.min(room.width - 24.0);
+                tall = tall.min(room.height - 56.0); // the title bar comes on top
+            }
             let (nav, new) = (app.handle().clone(), app.handle().clone());
             WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
                 .title("LiftPlan")
-                .inner_size(1280.0, 820.0)
-                .min_inner_size(400.0, 600.0)
+                .inner_size(wide, tall)
+                .min_inner_size(400.0, 560.0)
                 .center()
+                .scroll_bar_style(ScrollBarStyle::FluentOverlay)
                 .zoom_hotkeys_enabled(true)
                 .on_navigation(move |url| {
                     let inside = stays_inside(url);
