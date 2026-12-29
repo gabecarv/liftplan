@@ -15,3 +15,14 @@
 The tool watches the Coach sections of `index.html`. If you change what Coach does from somewhere else, such as the exercise list or muscle tags, check the page yourself.
 
 When someone opens the page it compares itself with the live app, and lists the parts that may be out of date at the top. Seeing that list means step 5 was missed.
+
+## Every release: check the privacy policy
+
+`privacy.html` tells people what LiftPlan saves and sends. GitHub won't release the app while the two disagree, so check before pushing to `main`:
+
+1. Run `node tools/privacy_doc.mjs`. If it says up to date, there's nothing to do. The release puts the new build and date on the page by itself.
+2. If it lists something, read those parts of `privacy.html` against the new code and correct them. Plain words, and only what the code really does.
+3. If people's data is handled differently, add a dated line at the top of "What's changed".
+4. Run `node tools/privacy_doc.mjs stamp`. File each new thing as `part:name`, or `skip:name` if it isn't about the person, such as a color setting. If nothing about people's data changed, add `--wording`.
+
+Never skip something just to get a release out. A new place that receives data, a new kind of data or a new online service always belongs in the policy. An outside script can load more scripts of its own, which the tool can't see, so check those by hand.

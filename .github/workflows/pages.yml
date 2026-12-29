@@ -18,6 +18,9 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      # The privacy policy has to match what the app saves and sends. If it doesn't, the release stops here and the live app stays as it was.
+      - name: Check the privacy policy matches the app
+        run: node tools/privacy_doc.mjs release
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - name: Fetch curated vintage photos (public domain, Wikimedia Commons)

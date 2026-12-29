@@ -1,0 +1,111 @@
+<!doctype html>
+<!-- LiftPlan's privacy policy. It has to stay true: when the app starts saving or sending something different, this page changes in the same commit.
+     node tools/privacy_doc.mjs says which parts to look at, and CLAUDE.md has the steps. GitHub won't release the app while they disagree. -->
+<html lang="en"><head><meta charset="utf-8"><title>LiftPlan privacy policy</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark">
+<meta name="description" content="What LiftPlan saves, what it sends, who receives it, and how to delete it.">
+<link rel="icon" href="icon.svg"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap">
+<style>
+/* The app's own colors, as in coach.html. */
+:root{color-scheme:light dark;--bg:light-dark(#eaf0fd,#11153a);--line:light-dark(#c9d3ee,#333b78);--ink:light-dark(#1d2350,#f1f3ff);--sec:light-dark(#4d5687,#b5bbe2);--tint:light-dark(#2b4fd6,#93a8ff);--pk:#1d2350;--leaf:#8fd0a4;--sun:#ffbf2e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Bricolage Grotesque",-apple-system,BlinkMacSystemFont,system-ui,sans-serif;overflow-wrap:break-word}
+h1,h2,h3,p,ul,dl,dd{margin:0;padding:0}ul{list-style:none}
+h1,h2{font-weight:800;line-height:1.08;letter-spacing:-.015em;text-wrap:balance}
+h1{font-size:clamp(34px,10vw,56px);margin-top:12px}h2{font-size:clamp(25px,6.6vw,32px)}
+p{text-wrap:pretty}a{color:var(--tint);text-underline-offset:3px}:focus-visible{outline:3px solid var(--tint);outline-offset:3px;border-radius:4px}
+.wrap{max-width:720px;margin:0 auto;padding:0 20px}
+.hero{background:var(--leaf);color:var(--pk);padding:8px 0 32px}.hero :focus-visible{outline-color:var(--pk)}
+.back{display:inline-flex;align-items:center;min-height:44px;color:var(--pk);font-weight:600}
+.lead{font-size:20px;line-height:1.42;margin-top:14px}.dates{font-size:15px;margin-top:16px}
+main{padding-bottom:72px}section{padding-top:48px}section>*+*{margin-top:14px}
+.list li{position:relative;padding-left:18px}.list li+li{margin-top:10px}.list li::before{content:"";position:absolute;left:0;top:.62em;width:7px;height:7px;border-radius:2px;background:var(--sec)}
+dl>div{padding:18px 0;border-top:1px solid var(--line)}dl>div:last-child{border-bottom:1px solid var(--line)}
+dt{font-size:19px;font-weight:750;line-height:1.3}dd{margin-top:6px}dd+dd{color:var(--sec);font-size:16px}
+#log small{display:block;color:var(--sec);font-size:15px}
+[data-fill]{background:var(--sun);color:var(--pk);padding:1px 6px;border-radius:4px;font-weight:600}
+</style></head><body>
+<header class="hero"><div class="wrap">
+  <a class="back" href="index.html?go=settings">Back to LiftPlan</a>
+  <h1>LiftPlan privacy policy</h1>
+  <p class="lead">Your workouts and health readings are saved on your own device. LiftPlan has no accounts, no ads and no tracking. A few features send something out to work, and this page lists each one.</p>
+  <p class="dates"><span id="changed">Last changed December 29, 2026.</span> <span id="checked">Checked against LiftPlan build 2026-12-29.11.</span></p>
+</div></header>
+<main><div class="wrap">
+
+<section id="device"><h2>What’s saved on your device</h2>
+  <p>LiftPlan keeps these in your browser’s storage on the phone or computer you use. Nobody else can see them, including the person who makes LiftPlan, unless you use one of the features under “What leaves your device”.</p>
+  <ul class="list">
+    <li>Workouts, sets, weights, reps, effort, cardio and notes</li>
+    <li>Your plan, your schedule and your answers to Coach’s questions, such as your goal, experience, training days and how you’re recovering</li>
+    <li>Your age, if you enter it</li>
+    <li>Gyms you add, with their address, location and equipment</li>
+    <li>Your last gym search, including where you were, until the next search replaces it</li>
+    <li>Settings, such as units, colors and rest times</li>
+  </ul>
+  <p>Coach works out your plan on your device, using fixed rules. Your training isn’t sent to an AI service.</p>
+</section>
+
+<section id="health"><h2>Health readings</h2>
+  <p>LiftPlan only has the health readings you bring in yourself, by pasting them from the LiftPlan Daily shortcut, choosing a file, picking screenshots or typing. They’re used to show your progress, match heart rate to your sets and help Coach adjust your plan.</p>
+  <ul class="list">
+    <li>Heart rate, resting and walking heart rate, and heart rate variability</li>
+    <li>Sleep, and overnight heart rate, breathing rate, blood oxygen and temperature</li>
+    <li>Weight, body fat, and other body measurements such as muscle by body part</li>
+    <li>Steps, distance, flights climbed, calories, and rides, runs, walks and swims</li>
+    <li>Any other daily measurement in the Apple Health text or export you choose</li>
+  </ul>
+  <p>These files and screenshots are read on your device and aren’t uploaded. Health readings are never used for advertising and never sold. The only way they leave your device is if you send them: heart rate can be part of a workout link you share, and backups include everything.</p>
+  <p>The weigh-in page for computers reads a Body Pod scale over Bluetooth. Your sex, height, age and weigh-ins stay in that browser. The code you scan holds the weigh-in itself, so it reaches your phone without a server.</p>
+</section>
+
+<section id="sends"><h2>What leaves your device</h2>
+  <p>As with any website, each service below can see your internet (IP) address and basic details about your browser when your device contacts it.</p>
+  <dl>
+    <div><dt>Opening LiftPlan</dt><dd>The app is delivered by GitHub Pages, and its lettering by Google Fonts. No workout data is included.</dd><dd>GitHub logs visitors’ IP addresses for security. See the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub</a> and <a href="https://policies.google.com/privacy">Google</a> privacy policies.</dd></div>
+    <div><dt>Finding gyms near you</dt><dd>When you search, and your device lets LiftPlan use your location, your location and search words go to OpenStreetMap’s search or to the Overpass map servers, which send back the gyms nearby.</dd><dd>This happens only when you search. You can refuse location, or turn it off later in your device’s settings, and still add gyms by hand. See the <a href="https://osmfoundation.org/wiki/Privacy_Policy">OpenStreetMap Foundation’s</a> privacy policy. Some Overpass servers are run by others.</dd></div>
+    <div><dt>Notifications and Apple Watch alerts</dt><dd>Off until you turn them on. LiftPlan’s service on Cloudflare then holds a random ID, the address your browser gives for sending you alerts, and the time and words of upcoming alerts, such as your next lift, weight and reps.</dd><dd>Each alert is encrypted, then delivered by Apple, Google, Mozilla or Microsoft, depending on your browser. Its words are deleted from LiftPlan’s service soon after its time passes.</dd></div>
+    <div><dt>Self-updating calendar</dt><dd>Off until you turn it on. Your schedule is then kept on LiftPlan’s Cloudflare service: workout and plan names, dates, times, lifts, sets, reps, weights and any notes on planned lifts. It covers what’s ahead and what you finished in the last 90 days.</dd><dd>Anyone who has your calendar link can read it, so keep the link private.</dd></div>
+    <div><dt>Reading equipment photos and Hume screenshots</dt><dd>The first time, LiftPlan downloads a text reader from cdnjs (run by Cloudflare) and jsDelivr. Your pictures are read on your device and never uploaded.</dd></div>
+    <div><dt>Sharing a workout</dt><dd>The workout is packed inside the link itself, along with up to seven earlier sessions of each lift. It holds dates, weights, reps, effort and, if you leave it on, heart rate and your estimated highest heart rate. Your gym, notes and the time of day are left out.</dd><dd>LiftPlan keeps no copy. Anyone with the link can open it, and a link can’t be taken back once it’s sent.</dd></div>
+    <div><dt>Links to other sites</dt><dd>LiftPlan links to videos, articles, Google Maps and a site that signs the Apple Health shortcut. They get nothing from LiftPlan unless you tap. A Google Maps link includes the gym’s name and address, or its location.</dd><dd>Once you’re there, that site’s own privacy policy applies.</dd></div>
+  </dl>
+</section>
+
+<section id="access"><h2>Who can see it</h2>
+  <p>LiftPlan’s maker runs the Cloudflare service, so they could technically see what it holds for alerts and calendars. They use it only to run those two features. The alerts service also keeps Cloudflare’s technical logs, which can include IP addresses, for up to 7 days to fix problems.</p>
+  <p>LiftPlan doesn’t sell your information, share it for advertising, or use analytics or cookies. The companies on this page get only what’s needed to do the job described, and handle it under their own policies.</p>
+  <p>Everything LiftPlan sends travels over an encrypted connection.</p>
+</section>
+
+<section id="delete"><h2>How long it’s kept, and how to delete it</h2>
+  <ul class="list">
+    <li><b>On your device:</b> kept until you delete it. In LiftPlan, go to Settings, then Reset All Data. To clear everything, including small leftovers such as whether you’ve seen the install guide, clear LiftPlan’s website data in your browser’s settings.</li>
+    <li><b>Calendar:</b> kept until you turn it off. Open the self-updating calendar in LiftPlan and tap “Turn off and delete the online copy”. Calendar apps that already subscribed may keep their own copy until you unsubscribe.</li>
+    <li><b>Notifications:</b> your alert address is kept until you turn off Phone notifications in the Set Timer, which deletes it and any waiting alerts.</li>
+    <li><b>Weigh-in page:</b> delete each weigh-in on that page, or clear its website data in that browser.</li>
+    <li><b>Backups, exports and shared links:</b> these are yours, and stay wherever you saved or sent them.</li>
+  </ul>
+  <p>Turn off the calendar and notifications before you reset or remove LiftPlan, since that’s what deletes their online copies. If you can’t get back into LiftPlan, get in touch using the contact below. There are no accounts, so you may be asked for your calendar link to find the right copy.</p>
+</section>
+
+<section id="children"><h2>Children</h2>
+  <p>LiftPlan isn’t made for children under 13, and doesn’t knowingly collect information from them.</p>
+</section>
+
+<section id="contact"><h2>Contact</h2>
+  <p>LiftPlan is made by <span data-fill="name">[name to publish]</span>. For questions about privacy, or to ask for something to be deleted, write to <span data-fill="contact">[contact address to publish]</span>.</p>
+</section>
+
+<section id="changes"><h2>What’s changed</h2>
+  <p>This policy is checked against the app’s code before every release, and updated when what LiftPlan saves or sends changes.</p>
+  <ul class="list" id="log">
+    <li>First version of this policy.<small>December 29, 2026</small></li>
+  </ul>
+</section>
+
+</div></main>
+</body></html>
