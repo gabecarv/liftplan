@@ -19,3 +19,11 @@ People see their own numbers in it. `coachPage()` in `index.html` runs the real 
 The tool watches the Coach sections of `index.html`. If you change what Coach does from somewhere else, such as the exercise list or muscle tags, check the page yourself.
 
 When someone opens the page it compares itself with the live app, and lists the parts that may be out of date at the top. Seeing that list means step 5 was missed.
+
+## When you add or change a feature, change its help
+
+Every page has a question mark with guides for that page only. They live in `HELP` (which page, title, subtitle) and `tourSteps()` (the steps) in `index.html`. In the same commit as the feature:
+
+1. Add a guide to the page where people use the feature, or correct the one that's there. Give a new guide `d:` with the day it goes live. It shows a New tag for two weeks, to people who were already using the app.
+2. Keep it to 2 to 6 steps on the real screens, one or two short sentences each. If a button it points at moved or was renamed, fix the step.
+3. Walk every guide with `tour.js 393x852 light own` and `tour.js 1280x800 dark coach`, and `tourlive.js`. They're in the project files, in `liftplan-preview/help-tour`, and need `coach-tests` beside them.
