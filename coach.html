@@ -70,7 +70,7 @@ dt{font-weight:750;line-height:1.3}dd{font-size:16px;line-height:1.42;color:var(
 .list li{position:relative;padding-left:18px;max-width:37em}.list li+li{margin-top:10px}.list li::before{content:"";position:absolute;left:0;top:.62em;width:7px;height:7px;border-radius:2px;background:var(--steel)}
 
 /* The formula, with its numbers to change */
-.eq{font-size:clamp(23px,6.3vw,32px);font-weight:800;line-height:1.2;letter-spacing:-.01em;max-width:none}.eq span{white-space:nowrap}
+.eq{font-size:clamp(20px,6.3vw,32px);font-weight:800;line-height:1.2;letter-spacing:-.01em;max-width:none}.eq span{white-space:nowrap}
 .try{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:480px}
 .try label{display:block;font-size:15px;font-weight:600;line-height:1.2}
 .try input{width:100%;height:56px;margin-top:6px;border:0;border-radius:12px;background:#fff;color:var(--pk);font:800 28px/1 "Bricolage Grotesque",sans-serif;text-align:center;appearance:textfield;-moz-appearance:textfield}.try input::-webkit-inner-spin-button,.try input::-webkit-outer-spin-button{appearance:none;-webkit-appearance:none}
@@ -182,7 +182,7 @@ footer{background:var(--sky);color:var(--pk);padding:32px 0 48px}footer a{color:
 <section class="band" id="strength" style="background:var(--sun)"><div class="wrap part">
   <div><h2>How strong it thinks you are</h2><p class="lead">One formula turns a set into the most you could probably lift once. Every weight Coach picks comes from that number.</p></div>
   <div class="body">
-    <p class="eq"><span>max = weight ×</span> <span>(1 + (reps + reps left)</span> <span>÷ 30)</span></p>
+    <p class="eq"><span>max = weight ×</span> <span>(1 + (reps + reps left) ÷ 30)</span></p>
     <p>Put in a set you’ve done. “Reps left” is how many more you could have managed.</p>
     <div class="try" id="try">
       <div><label for="tw">Weight, lb</label><input id="tw" type="number" inputmode="decimal" min="5" max="1500" step="5" value="240"><span><button type="button" data-d="-5" aria-label="5 pounds less">−</button><button type="button" data-d="5" aria-label="5 pounds more">+</button></span></div>
