@@ -2533,7 +2533,7 @@ const lim=(v,a,b)=>Math.max(a,Math.min(b,v)), hex3=h=>[1,3,5].map(i=>parseInt(h.
 const STD={...B0,PEC:PEC0,std:true,hs:1,shz:15,hiz:7.2,nk:1,jaw:[0,0],soft:0,style:'short',bust:0,top:null,col:{skin:C.skin,skinD:C.skinD,line:C.line,shade:C.shade,hair:C.hair,hairL:'#24170f',band:C.band,bandL:'#a92d20',top:null,topD:null}};
 const worn={}; let Y=STD;
 /** The body for an avatar: {h: cm, w: kg, f: body fat % or null, shape, skin, hair, style, band, top, topc}. */
-function bodyOf(a){ if(!a) return STD; const key=JSON.stringify(a); if(worn[key]) return worn[key]; const F=FRAME[a.shape]||FRAME.broad, bmi=a.w/(a.h/100)**2;
+function bodyOf(a){ if(!a) return STD; const F=FRAME[a.shape]||FRAME.broad; if(!(a.w>0)) a={...a,...usual(a)}; const key=JSON.stringify(a); if(worn[key]) return worn[key]; const bmi=a.w/(a.h/100)**2;
   // the same weight looks slimmer on a taller lifter. A small change is drawn a little larger than life so it can be seen; a big one is drawn as it is.
   const k=(178/a.h)**.6, f=fatOf(a)/100, d=bmi*f*k-F.ref[1], s=d>0?1.75*d/(1+d/21):d*1.15, mu=lim((bmi*(1-f)*k/F.ref[0])**.85,.7,1.34);
   const row=(n,by)=>B0[n].map((r,i)=>{ const [g,fw,fd]=GROW[n][i], q=by(r[0]), W=r[1]*q[0]*(1+(mu-1)*g)+s*fw*q[2], D=r[2]*q[1]*(1+(mu-1)*g)+s*fd*q[2]; return n==='BOD'?[r[0],W,D,r[3]+(s>0?.82:.25)*s*fd*q[2]+.5*(D-r[2]-s*fd*q[2])]:[r[0],W,D,r[3]+(n==='THI'?.35*Math.max(0,s)*fd*q[2]:0)]; });
@@ -2545,6 +2545,8 @@ function bodyOf(a){ if(!a) return STD; const key=JSON.stringify(a); if(worn[key]
   const S=a.skin||C0.skin, H=a.hair||C0.hair, bd=a.band===undefined?C0.band:a.band, tc=a.topc||'#f4f1ea';
   return worn[key]={...B,std:false,hs:lim((178/a.h)**.75,.9,1.15),shz:F.shz+(mu-1)*2.2,hiz:F.hiz,nk:F.nk*(1+(mu-1)*.7)+s*.016,jaw:[6.2*(F.jaw-1)+lim(s,-3,18)*.07,4*(F.jaw-1)*1.3+lim(s,-3,18)*.09],soft:s,style:a.style||'short',bust,top,
     col:{skin:S,skinD:S===C0.skin?C0.skinD:dim(S,[.926,.861,.8]),line:S===C0.skin?C0.line:dim(S,[.68,.567,.486]),shade:S===C0.skin?C0.shade:dim(S,[.878,.794,.729]),hair:H,hairL:H===C0.hair?STD.col.hairL:dim(H,[.59,.55,.47]),band:bd,bandL:bd===C0.band?STD.col.bandL:bd&&dim(bd,[.75,.75,.75]),top:tc,topD:dim(tc,[.86,.87,.9])}}; }
+/** What a lifter of this height and frame weighs when nothing is added or taken away, and how much of it is fat. */
+const usual=a=>{ const [l,f]=(FRAME[a.shape]||FRAME.broad).ref; return {w:(l+f)/(178/a.h)**.6*(a.h/100)**2,f:f/(l+f)*100}; };
 const C0={...C};
 /** Body fat in %: the scale's own reading, or a guess for a lifter of that height, weight and frame. */
 const fatOf=a=>{ if(a.f!=null) return lim(a.f,4,60); const F=FRAME[a.shape]||FRAME.broad, b=a.w/(a.h/100)**2, r=F.ref[0]+F.ref[1], p=F.ref[1]/r*100; return lim(p+(b-r)*(b>r?1.55:.6),F.ref[1]>5?14:8,52); };
@@ -2973,8 +2975,8 @@ function trace(x,w,B){ const line=(l,c,k)=>{ x.strokeStyle=c; x.lineWidth=k; x.b
 function sorted(L,m,s,mus){ const pick=L=>m.only?L.filter(q=>/^(hd|fa)/.test(q.id)&&!(m.one&&/-1$/.test(q.id))||/^grip/.test(q.nm)||/^(hold|db)/.test(q.o?.[0])):L, A=pick(L); if(Y.std) return order(A);
   const y=Y; let S; Y=STD; try{ S=pick(build(m,s,mus).L); } finally{ Y=y; } const own=A.filter(q=>q.id!=='tail'); if(own.length!==S.length) return order(A); const R=S.map((q,i)=>({...q,me:own[i]})); for(const q of A) if(q.id==='tail') R.push({...q,me:q}); R.ov=S.ov; return order(R).map(q=>q.me); }
 function draw(x,W,full,m,s,mus,pal){
-  const H=full-(pal.foot||0), [x0,y0,x1,y1]=fit(m), padT=H*.045, z=pal.zoom||Math.min((W*.94)/(x1-x0),(H-padT*1.6)/(y1-y0),m.only?99:H/100); const B=build(m,s,mus); x.save(); x.setTransform(1,0,0,1,0,0); x.clearRect(0,0,W,full); if(pal.zoom) x.translate(W/2,pal.floor-B.pr([90,B.fl,0])[1]*z); else x.translate(W/2-(x0+x1)/2*z,H-padT*.8-y1*z); x.scale(z,z);
-  const P=(X,Z)=>B.pr([X,B.fl,Z]); if(!pal.plain){ const mw=(x1-x0)*.56+26; x.lineJoin='round'; B.poly(x,[P(90-mw,-52),P(90+mw,-52),P(90+mw,52),P(90-mw,52)],pal.mat,pal.mat,8); if(m.floor){ const off=(m.walk?B.dist:(s/m.per)*m.cy.gait.s/m.cy.gait.duty)%28; for(let i=-6;i<7;i++){ const X=90+i*28-off; if(Math.abs(X+5-90)<mw-6) for(const zz of[-40,40]) B.seg(x,[X,B.fl,zz],[X+10,B.fl,zz],1.6,pal.line); } }
+  const H=full-(pal.foot||0), cam=pal.cam, [x0,y0,x1,y1]=cam||pal.zoom?[0,0,1,1]:fit(m), padT=H*.045, z=cam?cam[2]:pal.zoom||Math.min((W*.94)/(x1-x0),(H-padT*1.6)/(y1-y0),m.only?99:H/100); const B=build(m,s,mus); x.save(); x.setTransform(1,0,0,1,0,0); x.clearRect(0,0,W,full); if(cam){ const c=B.pr(B.G.chest); x.translate(W/2-(c[0]+cam[0])*z,full/2-(c[1]+cam[1])*z); } else if(pal.zoom) x.translate(W/2,pal.floor-B.pr([90,B.fl,0])[1]*z); else x.translate(W/2-(x0+x1)/2*z,H-padT*.8-y1*z); x.scale(z,z);
+  const P=(X,Z)=>B.pr([X,B.fl,Z]); if(!pal.plain){ const mw=(x1-x0)*.56+26; x.lineJoin='round'; if(pal.mat) B.poly(x,[P(90-mw,-52),P(90+mw,-52),P(90+mw,52),P(90-mw,52)],pal.mat,pal.mat,8); if(m.floor&&pal.mat){ const off=(m.walk?B.dist:(s/m.per)*m.cy.gait.s/m.cy.gait.duty)%28; for(let i=-6;i<7;i++){ const X=90+i*28-off; if(Math.abs(X+5-90)<mw-6) for(const zz of[-40,40]) B.seg(x,[X,B.fl,zz],[X+10,B.fl,zz],1.6,pal.line); } }
   x.globalAlpha=.16; B.ell(x,[B.shade[0],B.fl,0],[[B.shade[1],0,0],[0,0,20]],'#22302b'); x.globalAlpha=1; }
   const O=sorted(B.L,m,s,mus); O.forEach((q,i)=>{ B.seq(O,i); q.f(x); }); const way=pal.plain||pal.path===false?null:pathOf(m); if(way) trace(x,way,B); if(m.key&&!pal.plain&&pal.path!==false) keyTrail(x,m,s,B); x.restore(); return B.lab;
 }
@@ -3034,7 +3036,12 @@ function match(e){ const n=norm(e.name), eq=e.equip||'other', k=n+'|'+eq+'|'+e.g
   if(!r){ const s=SAME.find(q=>q[0].test(n)), sq=/\(([a-z]+)/.exec(n)?.[1], tq=s&&/\((\w+)/.exec(norm(s[1]))?.[1], real=/^(barbell|dumbbell|cable|machine|smith|kettlebell|band)$/; if(s&&!(real.test(sq||'')&&real.test(tq||'')&&sq!==tq)&&!(/^(band|smith)$/.test(sq||''))) r={name:s[1]}; if(s&&!r&&/^standing calf raise \(smith/.test(n)) r={name:s[1]}; }
   if(!r){ const q=/\bband\b/.test(n)?'other':eq, w=NEAR.find(a=>a[0].test(n)), p=patternFor(e), t=w?.[1]||BYPAT[p]; r=t?{name:t[q]||t['*'],near:true}:{name:null,near:true}; }
   if(r.name&&/\b(single|one) (arm|leg)\b/.test(n)&&!/single|one.arm/i.test(r.name)&&!/Kickback|Concentration/.test(r.name)) r.near=true; return hits[k]=r; }
-return {shorts:c=>{ [C.short,C.shortD,C.shortL]=c; },look:a=>putOn(bodyOf(a)),wear(a,f){ const y=Y; putOn(bodyOf(a)); try{ return f(); } finally{ putOn(y); } },fatOf,build,order,pace,pathOf,MAP,M,CUE,draw,match,find:e=>M[match(e).name]||null,exact:e=>!match(e).near,
+/** The time of a moment in a rep: 0 = the start, 1 = the far end, 2 = back at the start. */
+const when=(m,u)=>{ if(m.cy||m.per) return m.per*u/2; if(m.hold) return u*Math.PI/1.6; if(m.seq){ const end=m.seq[m.seq.length-1], a=m.loop?0:.35; return m.walk||m.closed||m.top||m.loop?a*!m.walk+end*u/2:u<=1?a+end*u:a+end+.45+(u-1)*end*.8; } const [a,b]=pace(m); return u<=1?.35+a*u:.7+a+b*(u-1); };
+const wear=(a,f)=>{ const y=Y; putOn(bodyOf(a)); try{ return f(); } finally{ putOn(y); } };
+/** A still picture of a lift, as a square canvas. at: 0 = the start, 1 = the far end, 2 = back at the start. view = [x, y, width]: where the middle of the picture is, measured from the middle of the chest (x to the right, y down), and how much it shows, in body units (a thigh is 28), so every body is framed alike. look: an avatar, null = the standard lifter, left out = the one being worn now. */
+function still(name,{size=1024,at=1,view=[0,10,200],bg,look,shadow=true}={}){ const m=M[name]; if(!m) return null; const c=document.createElement('canvas'); c.width=c.height=size; const x=c.getContext('2d'), go=()=>draw(x,size,size,m,when(m,at),{},{plain:!shadow,path:false,cam:[view[0],view[1],size/view[2]]}); look===undefined?go():wear(look,go); if(bg){ x.setTransform(1,0,0,1,0,0); x.globalCompositeOperation='destination-over'; x.fillStyle=bg; x.fillRect(0,0,size,size); } return c; }
+return {shorts:c=>{ [C.short,C.shortD,C.shortL]=c; },look:a=>putOn(bodyOf(a)),wear,still,fatOf,usual,build,order,pace,pathOf,MAP,M,CUE,draw,match,find:e=>M[match(e).name]||null,exact:e=>!match(e).near,
   muscles(e,g){ const o={}, q=musclesOf(e,g); q.also.forEach(n=>{ if(HL[n]) o[HL[n]]=1; }); q.main.forEach(n=>{ if(HL[n]) o[HL[n]]=2; else (GR[n]||[]).forEach(g=>o[g]=2); }); if(!Object.keys(o).length){ o.quad=1; o.chest=1; o.abs=1; } return o; }};
 })();
 /** Animated demo block; startMotion() runs it once it is on the page. */
