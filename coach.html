@@ -171,7 +171,7 @@ footer{background:var(--sky);color:var(--pk);padding:32px 0 48px}footer a{color:
       <div><dt>How the workout felt</dt><dd>Your rating, and what got in the way, decide whether a short day counts.</dd></div>
       <div><dt>Six months of lifting</dt><dd>What you do most becomes your main lifts. Pressing is compared with pulling.</dd></div>
       <div><dt>Eight weeks of lifting</dt><dd>How often you train, and which muscles get under 4 sets a week.</dd></div>
-      <div><dt>Cardio</dt><dd>A long or hard ride, run, hike, stair or incline session can push leg day back a day. Rides and incline walks from the last eight weeks also shape what cardio it suggests, and how steep your walks start.</dd></div>
+      <div><dt>Cardio</dt><dd>A long or hard ride, run, hike, stair or incline session can push leg day back a day. Cardio from the last eight weeks also shapes what cardio it suggests, and how steep your walks start.</dd></div>
       <div><dt>Your nights</dt><dd>Sleep, heart rate, breathing, temperature and blood oxygen can ease a day, but never make it harder.</dd></div>
       <div><dt>Your gym</dt><dd>Equipment you marked broken is skipped. If you said free weights or machines, the ones on your gym’s equipment list go first.</dd></div>
     </dl>
@@ -228,7 +228,7 @@ footer{background:var(--sky);color:var(--pk);padding:32px 0 48px}footer a{color:
       <div><dt>Goal</dt><dd>Sets, reps, rest, and what stays heavy when you’re run down. If it’s one lift, that lift gets a heavy day and a volume day.</dd></div>
       <div><dt>Target</dt><dd>The forecast on your goal card. It starts with the usual pace for your years of lifting. After four weeks it leans more and more on your own.</dd></div>
       <div><dt>Lifting or cardio</dt><dd>How many days of each it suggests. An even mix is 3 lifting and 3 cardio. Mostly cardio is 2 and 4, which is enough lifting to hold on to strength. Newer lifters and anyone worn out get one cardio day less. You can change both numbers.</dd></div>
-      <div><dt>Kind of cardio</dt><dd>Incline walks, rides or some of each. If you let Coach pick, it goes by which machine your gym has, then a sore knee (bike) or back (walks), then what you already do. With nothing to go on, it picks incline walks.</dd></div>
+      <div><dt>Kind of cardio</dt><dd>Incline walks, rides, running, outdoor walks, rowing, stairs, the elliptical or swimming. If you pick more than one, they take turns. If you let Coach pick, it goes by a sore knee (bike first) or back (incline walks first), then what you’ve done at least four times in eight weeks, then what your gym has. With nothing to go on, it picks incline walks at a gym and outdoor walks at home.</dd></div>
       <div><dt>Equipment</dt><dd>Which lifts it can pick.</dd></div>
       <div><dt>Free weights or machines</dt><dd>The kind you like goes first, for big lifts and small ones. The lift your goal is about, sore spots, broken equipment and lifts you swapped in still win. Coach only asks if you have a full gym.</dd></div>
       <div><dt>Years of lifting</dt><dd>How much each block adds: about 3% in your first year, 1.5% up to five years, then 0.8%. Beginners get more reps and no test. A long log outranks your answer.</dd></div>
@@ -255,12 +255,14 @@ footer{background:var(--sky);color:var(--pk);padding:32px 0 48px}footer a{color:
       <li>Cardio days never land on a leg day. The day before legs, it’s 30 easy minutes at most.</li>
       <li>Functional days go on days you don’t lift.</li>
     </ul>
-    <h3>Incline walks</h3>
+    <h3>Cardio</h3>
     <ul class="list">
-      <li>They start at the incline and speed of your last few walks. If you haven’t logged any, it’s usually 6% at 3 mph. New lifters, sore knees or backs and anyone worn out start at 4%, and from age 60 it’s 3%. With a lot of recent cardio it’s 8%.</li>
-      <li>Easy walks get 1% steeper each week for three weeks, up to 10%. If you already walk steeper than that, they stay where you are. A walk the day before legs doesn’t climb.</li>
-      <li>If you ask for one harder walk, it’s two-minute hills about 5% steeper than your easy walks, never above 15%.</li>
-      <li>Week 4 walks are easy, at the starting incline, and about a quarter shorter.</li>
+      <li>Easy cardio should let you talk in full sentences. One harder day means four-minute efforts with easy minutes between, or hills if it’s an incline walk.</li>
+      <li>Only incline walks get harder by themselves. Everything else keeps the same time for three weeks.</li>
+      <li>Incline walks start at the incline and speed of your last few. If you haven’t logged any, it’s usually 6% at 3 mph. New lifters, sore knees or backs and anyone worn out start at 4%, and from age 60 it’s 3%. With a lot of recent cardio it’s 8%.</li>
+      <li>Easy incline walks get 1% steeper each week for three weeks, up to 10%. If you already walk steeper than that, they stay where you are. A walk the day before legs doesn’t climb.</li>
+      <li>A harder incline walk is two-minute hills about 5% steeper than your easy walks, never above 15%.</li>
+      <li>Week 4 cardio is easy and about a quarter shorter, and incline walks go back to where they started.</li>
       <li>If your lifting leaves room for fewer cardio days than Coach would like, it suggests an easy 10 minute walk after lifting. It’s nearly flat on leg days, and it’s the first thing to go when you’re short on time.</li>
     </ul>
     <h3>The lifts</h3>
@@ -380,8 +382,8 @@ footer{background:var(--sky);color:var(--pk);padding:32px 0 48px}footer a{color:
       <div><dt>You do your own workout</dt><dd>If it covers at least half of a planned one’s big lifts, it counts as that one. Lifts outside the plan can raise a weight, never lower it.</dd></div>
       <div><dt>You skip a big lift</dt><dd>Your next workout with that movement gets one more set.</dd></div>
       <div><dt>You swap a lift</dt><dd>It counts, and Coach asks whether to keep the new one. The lift your goal is about always stays.</dd></div>
-      <div><dt>An easy walk went differently</dt><dd>If you called it Hard or All out, the easy walks still to come drop 1%. If you changed the incline or speed, they follow what you did, going up by 2% at most. You see it when you finish, and can keep them as planned.</dd></div>
-      <div><dt>You do cardio on another day</dt><dd>It counts as the closest planned one within six days. In a plan with walks, a walk or a ride can stand in for either if it’s at least 60% as long.</dd></div>
+      <div><dt>An easy incline walk went differently</dt><dd>If you called it Hard or All out, the easy walks still to come drop 1%. If you changed the incline or speed, they follow what you did, going up by 2% at most. You see it when you finish, and can keep them as planned.</dd></div>
+      <div><dt>You do cardio on another day</dt><dd>It counts as the closest planned one within six days. Once you’ve said what cardio you like, another kind can stand in if it’s at least 60% as long. Everyday walks from your watch don’t.</dd></div>
       <div><dt>Your cardio is hard, or over 30 minutes</dt><dd>If legs are next, that workout moves back a day or another one goes first.</dd></div>
       <div><dt>You’re away 10 days or more</dt><dd>Coach offers two workouts that are 10% lighter with a set less. From 14 days it’s a whole week of them, and from 21 days that week is 15% lighter. From 35, it offers to start the block again.</dd></div>
       <div><dt>Something comes up</dt><dd>Short on time, sore, worn out, at another gym, or training on a rest day. You see the change before you take it.</dd></div>
@@ -428,7 +430,7 @@ footer{background:var(--sky);color:var(--pk);padding:32px 0 48px}footer a{color:
   <div><h2>What’s changed</h2><p class="lead">When a rule changes, this page changes in the same update. It also compares itself with the app each time you open it, and says at the top if a part is out of date.</p></div>
   <div class="body">
     <ul class="log" id="log">
-      <li data-build="2026-12-29.10">Coach asks if you want more lifting or more cardio. It can plan incline walks that get a little steeper each week.<small>Build 2026-12-29.10</small></li>
+      <li data-build="2026-12-29.10">Coach asks if you want more lifting or more cardio, and what kind. It can plan eight kinds, with incline walks that get a little steeper each week.<small>Build 2026-12-29.10</small></li>
       <li data-build="2026-12-29.8">Coach asks if you like free weights or machines, and picks that kind first.<small>Build 2026-12-29.8</small></li>
       <li data-build="2026-12-29.3">Planned workouts show a weight for every lift, with a starting guess for new ones.<small>Build 2026-12-29.3</small></li>
       <li data-build="2026-12-28.14">A lift you swapped in can stay for the rest of the block.<small>Build 2026-12-28.14</small></li>
@@ -489,9 +491,9 @@ footer{background:var(--sky);color:var(--pk);padding:32px 0 48px}footer a{color:
 {
 "build":"2026-12-29.10",
 "date":"2026-12-29",
-"news":"1qjyn7kfqzp",
+"news":"26rkckwkmi3",
 "also":["pairDb","stepOf","loadable","NM","usual","nightState","EFFORTS"],
-"skip":["C_FEELS","C_NAME","C_RANK","FUN_KIT","L_BANDS","PLATES","RPES","SLED","aimSay","bestReps","big2","cBody","cMg","cType","cap1","cardKind","cardN","cardioAll","cardioBlock","cardioDays","cardioSheet","closeStrip","coachCard","coachFor","coachGap","coachHTML","coachLeft","coachNote","coachSay","completeWorkout","distText","dlHTML","drawAdvice","drawRest","drawRestBar","drawStrip","earnedSay","emptyOf","endText","endsAt","escRx","estOf","exMenu","factsKept","finishWorkout","footed","funWhy","goCoach","goalCard","goalLine","goalPace","guidePlan","healthPick","healthSheet","isFun","itemsOf","keepWas","kitFits","lap","liftGap","liftName","loadChart","loadNote","loadText","logMark","mainsOf","markFor","minText","nightStrip","noLift","oldOrder","openRead","pickExercise","planLeft","planSheet","planTitle","planWhy","plateCls","plateLift","plateSheet","plateStrip","platesFor","platesForLift","readHTML","readNote","readPane","readSheet","recoveryBlock","renderCoach","renderHistory","repairPlan","repeatWorkout","restBy","rideWhy","routineFrom","sameGoal","sameSay","schedGym","setItem","setRest","setSecs","setSheet","sortHealth","spanText","speedText","swapLines","trainCommit","walkNow","wireRecovery"],
+"skip":["C_FEELS","C_NAME","C_RANK","FUN_KIT","L_BANDS","PLATES","RPES","SLED","aimSay","bestReps","big2","cBody","cMg","cType","cap1","cardKinds","cardWord","cardioAll","cardioBlock","cardioDays","cardioSheet","closeStrip","coachCard","coachFor","coachGap","coachHTML","coachLeft","coachNote","coachSay","completeWorkout","distText","dlHTML","drawAdvice","drawRest","drawRestBar","drawStrip","earnedSay","emptyOf","endText","endsAt","escRx","estOf","exMenu","factsKept","finishWorkout","footed","funWhy","goCoach","goalCard","goalLine","goalPace","guidePlan","healthPick","healthSheet","isFun","itemKind","itemsOf","keepWas","kitFits","lap","liftGap","liftName","loadChart","loadNote","loadText","logMark","mainsOf","markFor","minText","nightStrip","noLift","oldOrder","openRead","pickExercise","planLeft","planSheet","planTitle","planWhy","plateCls","plateLift","plateSheet","plateStrip","platesFor","platesForLift","readHTML","readNote","readPane","readSheet","recoveryBlock","renderCoach","renderHistory","repairPlan","repeatWorkout","restBy","rideWhy","routineFrom","sameGoal","sameSay","schedGym","setItem","setRest","setSecs","setSheet","sortHealth","spanText","speedText","swapLines","trainCommit","walkNow","wireRecovery"],
 "parts":{
  "reads":["readLog","trainFacts","C_MG","trainFindings","loadList","isLiftW","isRide","toughRide","strainSigns","NM","usual","nightState","bwTrend","cardLog"],
  "strength":["maxOf","cLoad","cRound","cStep","stepOf","loadable","readLog"],
@@ -510,7 +512,7 @@ footer{background:var(--sky);color:var(--pk);padding:32px 0 48px}footer a{color:
  "COMEUP":"dlyvgrxpb1",
  "C_BASE":"271kdp4vx5p",
  "C_BIG6":"2b8ocn8a6f1",
- "C_CARD":"12s8tza8s70",
+ "C_CARD":"e3neyc2tgm",
  "C_DAYS":"23ey4qidbfv",
  "C_EXP":"250dudvdxi8",
  "C_FAM":"66ot0wivmx",
@@ -557,18 +559,18 @@ footer{background:var(--sky);color:var(--pk);padding:32px 0 48px}footer a{color:
  "cRound":"20a13c4xuff",
  "cSlotOf":"2dvux00fjp",
  "cStep":"otgshp4qwp",
- "cardDays":"1lt45179nk9",
- "cardLog":"8gqa5sn7pz",
- "cardPick":"1myg7adr1ck",
+ "cardDays":"1bhmpgcllrx",
+ "cardLog":"ldtdv7etc",
+ "cardPick":"onftn6ejh9",
  "checkIn":"lxv8clt87k",
  "coachFix":"t1dys6ke5e",
  "coachMissed":"1jg9t6vcjb1",
  "coachReact":"cyjjmyqen7",
  "coachRead":"q58l1kbmhl",
- "coachRide":"2cil5874tls",
- "coachToday":"42nox41bu1",
+ "coachRide":"diefwjlk0j",
+ "coachToday":"kr1wsqglz3",
  "coachTop":"6prt6y5pl",
- "countsFor":"22d1jr9q2qx",
+ "countsFor":"vssts5pt82",
  "daysPick":"mzhs6qzjzl",
  "dropDay":"s9g9b43z1s",
  "earned":"ls28ifvyd5",
@@ -576,7 +578,7 @@ footer{background:var(--sky);color:var(--pk);padding:32px 0 48px}footer a{color:
  "easeFor":"13xxkyvnkqx",
  "easyAt":"1zdiof9vwij",
  "easyNow":"8w9lozo9wo",
- "easyRide":"16pcudc519h",
+ "easyRide":"1zcvl6nzfwd",
  "fitsKit":"chakk08338",
  "freshWork":"2f9r45vj36t",
  "funDay":"stk3gj3ep2",
@@ -584,7 +586,7 @@ footer{background:var(--sky);color:var(--pk);padding:32px 0 48px}footer a{color:
  "funW":"1woeumz3i6",
  "goalCheck":"1rpzobiveaf",
  "goalNow":"7tif8ot6zu",
- "goalSheet":"3aoe78zuy7",
+ "goalSheet":"1npzxhqib9w",
  "heavierBy":"1079qm64utn",
  "insteadOf":"i1bugucdoo",
  "isLegs":"l3t1h0n28k",
@@ -594,7 +596,7 @@ footer{background:var(--sky);color:var(--pk);padding:32px 0 48px}footer a{color:
  "lastLift":"1yal9geht6f",
  "lastRead":"1nfwdnfh63x",
  "lateSwaps":"1rgqcbcg627",
- "layPlan":"1cc992asllg",
+ "layPlan":"1gmkmbw5jkc",
  "liftCall":"1370zp7bjx2",
  "liftRead":"7595j1x54i",
  "lightSay":"1qby468rikh",
@@ -623,13 +625,13 @@ footer{background:var(--sky);color:var(--pk);padding:32px 0 48px}footer a{color:
  "repeats":"1rjncgcip90",
  "repsLeft":"9tdwv7ffmh",
  "restAdvice":"1t22sw4zrf3",
- "rideFit":"16bswo4pbnx",
- "rideItem":"2a449yj9bma",
+ "rideFit":"1r42i4chd23",
+ "rideItem":"1s56ynux6j",
  "roundLen":"25gfqieme90",
  "settle":"mgq41ytxrp",
  "slidePlan":"i8sf09k5gc",
  "splitOf":"1w4gvjjy92c",
- "splitPick":"1j7hnklyxq4",
+ "splitPick":"scv9tf73xh",
  "splitsFor":"16pzg0m3v5v",
  "stepOf":"d3cifv16nk",
  "strainSigns":"ap8vjvjmzp",
@@ -643,14 +645,14 @@ footer{background:var(--sky);color:var(--pk);padding:32px 0 48px}footer a{color:
  "toldFacts":"1dluiyz2nw6",
  "tooSoon":"fs5wo241ir",
  "toolOf":"xjlwz5wd1h",
- "toughRide":"aghh1c4rgp",
+ "toughRide":"2ahoaf5q5da",
  "trainDates":"1yqjrldokhp",
  "trainFacts":"3gcwd7y7qd",
  "trainFindings":"2ezbumvrdmu",
  "trainPlan":"14v82y3bopb",
  "usual":"ivrd4y3x3t",
  "walkItem":"dtpr6uy5r8",
- "walkLevel":"27dl3yr80x6",
+ "walkLevel":"etb2m93mse",
  "walkShift":"1h7cqij006v",
  "wearSigns":"1x1xhr1d1if",
  "weekGaps":"2593eein1vf",
