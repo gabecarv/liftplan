@@ -457,6 +457,7 @@ footer{background:var(--sky);color:var(--pk);padding:32px 0 48px}footer a{color:
   <div class="body">
     <dl class="rows">
       <div><dt>You train late</dt><dd>On flexible days, everything slides and the rest days stay. On set days, the missed workout takes your next training day and the rest follow.</dd></div>
+      <div><dt>You move a workout</dt><dd>It stays on the day you picked, and trades places if another workout was there. Coach moves others only if yours would leave a muscle no day off, take your rest day or land in the way of another. It says what moved and why. You can put the others back, or make the same change in later weeks.</dd></div>
       <div><dt>You do your own workout</dt><dd>If it covers at least half of a planned one’s big lifts, it counts as that one. Lifts outside the plan can raise a weight, never lower it.</dd></div>
       <div><dt>You skip a big lift</dt><dd>Your next workout with that movement gets one more set.</dd></div>
       <div><dt>You swap a lift</dt><dd>It counts, and Coach asks whether to keep the new one. The lift your goal is about always stays.</dd></div>
@@ -509,6 +510,7 @@ footer{background:var(--sky);color:var(--pk);padding:32px 0 48px}footer a{color:
   <div><h2>What’s changed</h2><p class="lead">When a rule changes, this page changes in the same update. It also compares itself with the app each time you open it, and says at the top if a part is out of date.</p></div>
   <div class="body">
     <ul class="log" id="log">
+      <li data-build="2026-12-29.22">Move a workout to another day and Coach fits the others around it. You can rename workouts too.<small>Build 2026-12-29.22</small></li>
       <li data-build="2026-12-29.11">Coach opens with a headline and a few sentences on how your week is going. You can add notes on weight, heart rate, sleep, cardio and training load.<small>Build 2026-12-29.11</small></li>
       <li data-build="2026-12-29.10">Coach asks if you want more lifting or more cardio, and what kind. It can plan walks, rides, runs, swimming and more, and you can search for dancing, snowboarding and other sports or add your own. Incline walks get a little steeper each week.<small>Build 2026-12-29.10</small></li>
       <li data-build="2026-12-29.8">Coach asks if you like free weights or machines, and picks that kind first.<small>Build 2026-12-29.8</small></li>
@@ -580,11 +582,11 @@ footer{background:var(--sky);color:var(--pk);padding:32px 0 48px}footer a{color:
 <!-- Which code each part describes, and what that code looked like when the part was last checked. tools/coach_doc.mjs writes and checks this. -->
 <script type="application/json" id="coachMap">
 {
-"build":"2026-12-29.14",
+"build":"2026-12-29.22",
 "date":"2026-12-29",
-"news":"1nk87jb9lc5",
+"news":"1vkuahpv6zq",
 "also":["pairDb","stepOf","loadable","NM","usual","nightState","EFFORTS"],
-"skip":["C_FEELS","C_NAME","C_RANK","FUN_KIT","L_BANDS","PLATES","RPES","SLED","aimSay","bestReps","big2","cBody","cMg","cType","cap1","cardFind","cardKinds","cardWord","cardioAll","cardioBlock","cardioDays","cardioSheet","closeStrip","coachCard","coachFor","coachGap","coachHTML","coachLeft","coachNote","coachPage","coachSay","completeWorkout","distText","dlHTML","drawAdvice","drawRest","drawRestBar","drawStrip","earnedSay","emptyOf","endText","endsAt","escRx","estOf","exMenu","factsKept","finishWorkout","footed","funWhy","goCoach","goalCard","goalLine","goalPace","guidePlan","healthPick","healthSheet","isFun","itemKind","itemsOf","keepWas","kitFits","lap","liftGap","liftName","liftTape","loadChart","loadNote","loadText","logMark","mainsOf","markFor","minText","nightStrip","noLift","oldOrder","openRead","pickExercise","planLeft","planSheet","planTitle","planWhy","plateCls","plateLift","plateSheet","plateStrip","platesFor","platesForLift","readHTML","readNote","readPane","readSheet","recoveryBlock","renderCoach","renderHistory","repairPlan","repeatWorkout","restBy","rideWhy","routineFrom","sameGoal","schedGym","setItem","setRest","setSecs","setSheet","sortHealth","spanText","speedText","swapLines","trainCommit","walkNow","weekTop","wirePage","wireRecovery","wireTalk"],
+"skip":["C_FEELS","C_NAME","C_RANK","FUN_KIT","L_BANDS","PLATES","RPES","SLED","aimSay","bestReps","big2","cBody","cMg","cType","cap1","cardFind","cardKinds","cardWord","cardioAll","cardioBlock","cardioDays","cardioSheet","closeStrip","coName","coachCard","coachFor","coachGap","coachHTML","coachLeft","coachNote","coachPage","coachSay","distText","dlHTML","drawAdvice","earnedSay","emptyOf","escRx","estOf","exMenu","factsKept","fixLeft","fixWhy","footed","funWhy","goCoach","goalCard","goalLine","goalPace","guidePlan","healthPick","healthSheet","isFun","itemKind","itemsOf","keepWas","kitFits","lap","liftGap","liftName","liftTape","loadChart","loadNote","loadText","logMark","mainsOf","markFor","minText","nightStrip","noLift","oldOrder","openRead","pickExercise","planLeft","planSheet","planTitle","planWhy","plateCls","plateLift","plateSheet","plateStrip","platesFor","platesForLift","readHTML","readNote","readPane","readSheet","recoveryBlock","renderCoach","repairPlan","repeatWorkout","rideWhy","routineFrom","sameGoal","schedGym","seName","setItem","setRest","setSheet","sortHealth","spanText","speedText","swapLines","trainCommit","twoOf","walkNow","weekTop","wirePage","wireRecovery","wireTalk"],
 "parts":{
  "reads":["readLog","trainFacts","C_MG","trainFindings","loadList","isLiftW","isRide","toughRide","strainSigns","NM","usual","nightState","bwTrend","cardLog"],
  "strength":["maxOf","cLoad","cRound","cStep","stepOf","loadable","readLog"],
@@ -599,11 +601,11 @@ footer{background:var(--sky);color:var(--pk);padding:32px 0 48px}footer a{color:
  "moves":["C_WHY","C_OFF","C_FAM","bump","liftCall","coachRead","packSmall"],
  "week":["wearSigns","lighter","lightSay","easyAt","easyNow","workRead","coachRead","loadTrend"],
  "ease":["strainSigns","easeFor","easeCard","wireEase","loadTrend","NM","usual","nightState","checkIn","cMuscles","dropDay","weekRead","weekStep","weekTalk","C_TELL","weekVs","tellSay"],
- "life":["slidePlan","layPlan","coachReact","coachMissed","lastLift","funW","isRide","toughRide","coachRide","nearRide","easyRide","tickRides","ownCalls","swapsIn","swapRead","swapCalls","keepItem","longSets","putLift","swapsOnly","lateSwaps","awayAt","backIn","coachTop","wireTop","swapItem","coachFix","coachToday","COMEUP","countsFor","walkShift"],
+ "life":["slidePlan","layPlan","coachReact","coachMissed","lastLift","funW","isRide","toughRide","coachRide","nearRide","easyRide","tickRides","ownCalls","swapsIn","swapRead","swapCalls","keepItem","longSets","putLift","swapsOnly","lateSwaps","awayAt","backIn","coachTop","wireTop","swapItem","coachFix","coachToday","COMEUP","countsFor","walkShift","slideTo","planFix","dayClash","dayRun","rideNotes"],
  "next":["earned","readyFacts","blockReview","C_FELT","C_GAIN"]},
 "code":{
  "BIG":"4wshmqh8w2",
- "BIGR":"shaqo91f22",
+ "BIGR":"1vcir3xfn3d",
  "COMEUP":"dlyvgrxpb1",
  "C_BASE":"271kdp4vx5p",
  "C_BIG6":"2b8ocn8a6f1",
@@ -661,22 +663,24 @@ footer{background:var(--sky);color:var(--pk);padding:32px 0 48px}footer a{color:
  "cardOf":"1mw62ln9q1c",
  "cardPick":"1ngyus5xntl",
  "checkIn":"tpatlkjtlg",
- "coachFix":"t1dys6ke5e",
+ "coachFix":"1t28n7hsgir",
  "coachMissed":"1jg9t6vcjb1",
- "coachReact":"cyjjmyqen7",
+ "coachReact":"swph7qmotq",
  "coachRead":"q58l1kbmhl",
- "coachRide":"y5bjs5r869",
- "coachToday":"1ihl1nmpbzn",
+ "coachRide":"1fabxsfbe5j",
+ "coachToday":"29xv2g5bkwo",
  "coachTop":"6prt6y5pl",
  "countsFor":"16nk1lvod2r",
+ "dayClash":"162fym8xigy",
+ "dayRun":"pvxyabbzm0",
  "daysPick":"mzhs6qzjzl",
  "dropDay":"s9g9b43z1s",
  "earned":"ls28ifvyd5",
- "easeCard":"wyjr68jv9t",
+ "easeCard":"18vsseouqrv",
  "easeFor":"13xxkyvnkqx",
  "easyAt":"1zdiof9vwij",
  "easyNow":"8w9lozo9wo",
- "easyRide":"1zcvl6nzfwd",
+ "easyRide":"22yxt3s951d",
  "fitsKit":"chakk08338",
  "freshWork":"2f9r45vj36t",
  "funDay":"stk3gj3ep2",
@@ -694,7 +698,7 @@ footer{background:var(--sky);color:var(--pk);padding:32px 0 48px}footer a{color:
  "lastLift":"1yal9geht6f",
  "lastRead":"1nfwdnfh63x",
  "lateSwaps":"1rgqcbcg627",
- "layPlan":"1gmkmbw5jkc",
+ "layPlan":"238f6iqvsez",
  "liftCall":"1370zp7bjx2",
  "liftRead":"7595j1x54i",
  "lightSay":"25cs7mehxxy",
@@ -716,6 +720,7 @@ footer{background:var(--sky);color:var(--pk);padding:32px 0 48px}footer a{color:
  "packSmall":"o1daaoqvjd",
  "pairDb":"12pdt3fsn1q",
  "perRound":"1chwykenvb5",
+ "planFix":"1yrfrebpei9",
  "putLift":"1hyhpcay8mf",
  "readLog":"1bemlfqmjhu",
  "readsBefore":"6ii6krmv1p",
@@ -725,10 +730,12 @@ footer{background:var(--sky);color:var(--pk);padding:32px 0 48px}footer a{color:
  "restAdvice":"1t22sw4zrf3",
  "rideFit":"2f701c03jnc",
  "rideItem":"d2bksca1ar",
+ "rideNotes":"1yabvtalea8",
  "roundLen":"25gfqieme90",
  "sameSay":"2306gu4sybk",
  "settle":"mgq41ytxrp",
- "slidePlan":"i8sf09k5gc",
+ "slidePlan":"vv4f9shros",
+ "slideTo":"1oo5chtwv9l",
  "splitOf":"1w4gvjjy92c",
  "splitPick":"dslhf04gnl",
  "splitsFor":"16pzg0m3v5v",
@@ -760,7 +767,7 @@ footer{background:var(--sky);color:var(--pk);padding:32px 0 48px}footer a{color:
  "weekStep":"xhfbdncgw4",
  "weekTalk":"174fxwwdip6",
  "weekVs":"282btg5m7hw",
- "wireEase":"ck8d7w4lym",
+ "wireEase":"il0pkcwiy6",
  "wireTop":"qo1bibdrhv",
  "withLoads":"21inz3hb5y9",
  "workRead":"o0plnrqbpg"}
