@@ -1089,6 +1089,16 @@ a.cell.btn-cell{text-decoration:none}
 [data-btn=thick][data-btn][data-btn][data-v=edge] .weekrow .c.missed:nth-child(n){box-shadow:inset 0 0 0 2px var(--fill2)}
 [data-btn=thick][data-btn][data-btn][data-v=edge] .weekrow .c.plan:nth-child(n),[data-btn=thick][data-btn][data-btn][data-v=edge] .weekrow .c.today:nth-child(n){transform:none}
 [data-btn=thick][data-btn][data-btn][data-v=edge] .excard:active,[data-btn=thick][data-btn][data-btn][data-v=edge] .coachc:active,[data-btn=thick][data-btn][data-btn][data-v=edge] .coline:active{transform:scale(.985)}
+/* Regular iPhones. The Duo is 466 wide closed and 466 tall on its side, so these limits leave it alone. */
+@media (max-width:459px){.panel .prow h2{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;text-align:center;text-wrap:balance;line-height:1.2}
+.panel .cell .body > .s{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.35}.panel .cell .body > .s.wrap{display:block}}
+/* a small iPhone, or Display Zoom set to Larger Text */
+@media (max-width:359px){.weekrow{gap:2px}[data-btn=thick][data-btn][data-btn] .weekrow .c.c,[data-btn=thick][data-btn][data-btn] .week .n.n{width:34px}.navbar .inner{gap:8px}.navbar h1{font-size:24px}[data-btn][data-btn] .navbar:not(.compact) .actions .tb{padding:0 11px;font-size:14.5px}
+[data-btn=thick][data-btn][data-btn] .ptabs .seg button{font-size:11.5px;letter-spacing:-.02em;padding:7px 0}
+[data-btn=thick][data-btn][data-btn] .setgrid{grid-template-columns:18px minmax(0,1.36fr) minmax(0,1.12fr) minmax(0,.86fr) minmax(0,.6fr) 48px;column-gap:5px}[data-btn=thick][data-btn][data-btn] .setgrid .chk{width:48px}.setgrid .prev{font-size:12.5px;letter-spacing:-.03em}.setgrid .h{font-size:12px}.wkday .dt{font-size:10px;letter-spacing:-.03em}.knf > div{grid-template-columns:minmax(0,1.3fr) auto minmax(0,1fr) auto}.knf b{grid-column:1 / -1}.panel .prow h2{font-size:14.5px}.wshero .nums{gap:6px}.wshero .nums b{font-size:19px}.wshero .nums span{font-size:12.5px}}
+/* on its side: the picture gives way so Start fits, and the big-button workout screen fills the whole phone */
+body.benched{background:#10143a!important}
+@media (orientation:landscape) and (max-height:450px){.today .slide .img{height:118px}.cohero .pic canvas.lifter,.cohero .pic svg,.hello .img canvas.lifter{height:150px;width:100%;aspect-ratio:auto}}
 </style>
 
 <div id="app">
@@ -4165,9 +4175,11 @@ const GEAR='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="
 // ---------- Screen shape ----------
 /* iPhone Duo: Safari can't tell a page that the phone is folding, so the layout follows size, shape and safe areas. The crease is always the middle of the open screen. */
 const SHAPE={};
+/** On its side, a regular iPhone reports the same safe area left and right, so only the way it's turned says where the Dynamic Island is. The menu goes on the other side. */
+const islandRight=()=>window.orientation!==undefined?window.orientation===-90:screen.orientation?.angle===270;
 function measure(){ let p=document.getElementById('inset'); if(!p){ p=document.createElement('div'); p.id='inset'; p.style.cssText='position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)'; document.body.appendChild(p); if(window.ResizeObserver) new ResizeObserver(()=>reshape()).observe(p,{box:'border-box'}); }
   const c=getComputedStyle(p), [T,Rt,B,L]=['Top','Right','Bottom','Left'].map(k=>parseFloat(c['padding'+k])||0), W=innerWidth, H=innerHeight, app=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
-  const short=W>H&&H<480, two=W>=720&&W>H&&!short, tall=W>=600&&H>=W&&H>=780, rl=L>Rt+10, col=Math.max(L,Rt)>=64, rail=two||short||col;
+  const short=W>H&&H<480, two=W>=720&&W>H&&!short, tall=W>=600&&H>=W&&H>=780, rl=L>Rt+10||short&&L>=40&&Math.abs(L-Rt)<=10&&islandRight(), col=Math.max(L,Rt)>=64, rail=two||short||col;
   Object.assign(SHAPE,{short,two,tall,rail,rl,key:[short,two,tall,rail,rl].map(Number).join('')}); const w=Math.max(col?Math.max(L,Rt):0,72), b=document.body.classList, st=document.documentElement.style;
   b.toggle('short',short); b.toggle('slim',rail&&col&&!short&&!two&&!tall); b.toggle('two',two); b.toggle('tall',tall); b.toggle('rail',rail); b.toggle('rail-left',rail&&rl);
   st.setProperty('--rail',w+'px'); st.setProperty('--railtop',(col&&!short&&!two&&!tall?Math.max(T+8,256):col||(app&&two)?Math.max(T+8,short?108:128):T+12)+'px'); st.setProperty('--lw',Math.round(W/2-(rail&&rl?w:L))+'px'); }
