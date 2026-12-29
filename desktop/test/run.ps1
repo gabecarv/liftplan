@@ -15,7 +15,9 @@ function Shot($name) {
 function Stop-App { Get-Process LiftPlan -ErrorAction SilentlyContinue | ForEach-Object { $_.CloseMainWindow() | Out-Null }; Start-Sleep 5
   if (Get-Process LiftPlan -ErrorAction SilentlyContinue) { throw 'The window did not close' } }
 
-Start-Process $exe
+Start-Process $exe; Start-Sleep 15; Shot 'launch'
+Get-CimInstance Win32_Process | Where-Object Name -in 'LiftPlan.exe', 'msedgewebview2.exe' | ForEach-Object { "$($_.Name) $($_.CommandLine)".Substring(0, [Math]::Min(700, "$($_.Name) $($_.CommandLine)".Length)) }
+Get-NetTCPConnection -LocalPort 9222 -ErrorAction SilentlyContinue | Format-Table | Out-String
 node test\drive.mjs first $shots; if ($LASTEXITCODE) { Shot 'failed'; throw 'First run failed' }
 Shot 'desktop'
 Start-Process $exe; Start-Sleep 4
