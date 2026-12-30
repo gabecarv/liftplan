@@ -4058,6 +4058,13 @@ function openSheet(title, html, after, opts={}){
 }
 function closeSheet(){ if(SHARED) return sharedHome(); const then=STATE._then; STATE._then=null; document.getElementById('sheetHost').innerHTML=''; STATE._nbDraw=null; STATE._sheet=null; STATE.fromWeek=false; then?.(); }
 document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeSheet(); });
+/** A double tap counts once. Shaky hands and old habits tap twice, and the second tap lands on whatever is there by then: a button in the pop-up that just opened, the next workout after Skip, or Undo on the set it had just checked off.
+    So for a moment after a tap, another one on the same spot is dropped when something else is now under the finger, or when it's a switch, a main button or one at the top of a pop-up. Quick taps on a small button, like + on a weight, all count. */
+let tapGap=400;
+{ let last=null; const ctl=e=>e?.closest?.('button,.tap,[role=button],a,label,input,select,textarea,summary')||null, key=b=>b?[b.tagName,b.id,JSON.stringify(b.dataset),(b.getAttribute('aria-label')||b.textContent).trim().replace(/\d+/g,'#').slice(0,60)].join():'';
+  addEventListener('click',e=>{ if(!e.isTrusted||!e.detail) return; const b=ctl(e.target), t=performance.now(), x=e.clientX, y=e.clientY;
+    if(last&&t-last.t>30&&(last.busy||t-last.at<tapGap)&&Math.hypot(x-last.x,y-last.y)<24&&(last.once||key(ctl(document.elementFromPoint(last.x,last.y)))!==last.key)){ e.stopImmediatePropagation(); e.preventDefault(); return; }
+    const me=last={x,y,t,at:t,busy:true,key:key(b),once:!!b?.matches('[aria-pressed],[type=checkbox],[role=switch],.big,.phead button')}; setTimeout(()=>{ me.busy=false; me.at=performance.now(); },0); },true); }
 function importSheet(){
   const defStart = (()=>{ const t=parseDay(todayKey()); const off=(8-t.getDay())%7; return addDays(todayKey(), off||0); })();
   openSheet('Import Plan', `
