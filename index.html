@@ -4082,6 +4082,8 @@ let tapGap=400;
   addEventListener('click',e=>{ if(!e.isTrusted||!e.detail) return; const b=ctl(e.target), t=performance.now(), x=e.clientX, y=e.clientY;
     if(last&&t-last.t>30&&(last.busy||t-last.at<tapGap)&&Math.hypot(x-last.x,y-last.y)<24&&(last.once||key(ctl(document.elementFromPoint(last.x,last.y)))!==last.key)){ e.stopImmediatePropagation(); e.preventDefault(); return; }
     const me=last={x,y,t,at:t,busy:true,key:key(b),once:!!b?.matches('[aria-pressed],[type=checkbox],[role=switch],.big,.phead button')}; setTimeout(()=>{ me.busy=false; me.at=performance.now(); },0); },true); }
+/** Rows you can tap are plain boxes. This tells VoiceOver each one is a button, so it reads the row as one thing instead of piece by piece. */
+{ let due=0; new MutationObserver(()=>{ due||=setTimeout(()=>{ due=0; document.querySelectorAll('.tap:not([role],button,a,label,summary)').forEach(e=>{ if(!e.querySelector('button,a,input,select,textarea,[role=button],[role=switch]')) e.setAttribute('role','button'); }); },80); }).observe(document.body,{childList:true,subtree:true}); }
 function importSheet(){
   const defStart = (()=>{ const t=parseDay(todayKey()); const off=(8-t.getDay())%7; return addDays(todayKey(), off||0); })();
   openSheet('Import Plan', `
@@ -5178,7 +5180,7 @@ function nearbySheet(){
       body.innerHTML=`<div class="grp"><div class="inset">
         ${ns==='ok'&&nb.length?nb.map((n,i)=>{ const known=Object.values(DB.gyms).find(x=>x.osm===n.osm||norm(x.name)===norm(n.name)); return `<div class="cell tap" data-nb="${i}"><div class="ico-g">📍</div><div class="body"><div class="t">${esc(n.name)}</div><div class="s">${fmtKm(n.km)} · ${esc(n.chain||n.address||'Gym')}${known?' · yours':''}</div></div><span class="chev">›</span></div>`; }).join('')
         : ns==='locating'?'<div class="empty">Getting your location…</div>' : ns==='searching'?'<div class="empty">Searching the map within 2.5 miles…</div>'
-        : ns==='denied'?'<div class="empty">Location was declined. Allow it in iPhone Settings → Privacy → Location Services → Safari.</div>'
+        : ns==='denied'?'<div class="empty">Location was declined. To turn it on, open iPhone Settings, Privacy & Security, Location Services, Safari Websites, and pick While Using the App.</div>'
         : ns==='nofix'?'<div class="empty">Couldn’t get a location fix. Try again near a window, or search by name.</div>' : ns==='empty'?'<div class="empty">No gyms mapped nearby. Search by name or add yours.</div>' : ns==='error'?'<div class="empty">The map service didn’t answer. Try again or search by name.</div>'
         : '<div class="empty">Find gyms around you from OpenStreetMap.</div>'}
         ${ns!=='locating'&&ns!=='searching'?`<div class="cell tap btn-cell" id="nbFind">${ns==='ok'?'Refresh':'Use my location'}</div>`:''}</div></div>
