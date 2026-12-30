@@ -1244,14 +1244,25 @@ let STATE = { tab:'today', weekAnchor: todayKey(), selDay: todayKey(), active:nu
               q:'', grp:'all', equip:'all', selecting:false, selected:new Set(), targetRoutine:null,
               nearby:[], nearbyState:'idle', nearbyQuery:'', here:null };
 
-function save(){ if(TOUR||SHARED) return; pushSoon(); calSoon(); badgeSoon(); try{ localStorage.setItem(KEY, JSON.stringify(DB)); STATE.saveFailed=false; }
-  catch(e){ if(!STATE.saveFailed){ STATE.saveFailed=true; toast('Storage is full or blocked. Export a backup from Settings.'); } } }
-function load(){ let raw=null; try{ raw=localStorage.getItem(KEY); if(raw){ DB=migrate(JSON.parse(raw)); return true; } }
-  catch(e){ try{ if(raw) localStorage.setItem(KEY+'.damaged',raw); }catch(_){} } return false; }
+/** What was saved, when this version can't read it. Nothing is written over it until the person picks a way on, see lostSheet. */
+let LOST=null;
+/** How little room the saved text has to take. Safari gives an app about 5 MB, and counts two bytes a letter once one letter is outside plain Latin, which a curly apostrophe is.
+    0 is the plain text. 1 spells those letters out, which makes twice the room. 2 also packs heart rate samples into short strings. A step is only used when the one before it doesn't fit, and load() reads all three. */
+let ROOM=0; const saved=k=>{ const t=JSON.stringify(k<2?DB:{...DB,workouts:DB.workouts.map(w=>w.hr?.length>3?{...w,hr:packHR(w.hr)}:w)}); return k?atob(btoa(t.replace(/[^\x00-\xff]/g,c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0')))):t; };
+const cantSave=()=>{ if(Date.now()-(STATE.saveFailed||0)>3e5){ STATE.saveFailed=Date.now(); toast('LiftPlan can’t save on this phone right now, so what you add will be gone when it closes. Save a backup in Settings.'); } };
+function save(){ if(TOUR||SHARED) return; if(LOST) return cantSave(); pushSoon(); calSoon(); badgeSoon();
+  for(let k=ROOM;k<3;k++) try{ localStorage.setItem(KEY,saved(k)); ROOM=k; STATE.saveFailed=0; return; }catch(e){} ROOM=2;
+  try{ const d=KEY+'.damaged'; if(localStorage.getItem(d)!=null){ localStorage.removeItem(d); return save(); } }catch(e){} // an old copy nobody could read goes before anything new does
+  cantSave(); }
+function load(){ let raw=null; try{ raw=localStorage.getItem(KEY); if(raw){ DB=migrate(JSON.parse(raw)); return true; } } catch(e){ LOST=raw; STATE.saveFailed=Date.now(); } return false; }
+const HR64='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/', hrPacked=new WeakMap();
+/** Heart rate samples ([seconds, bpm] each) as one string: the change from the sample before, about two letters a sample instead of ten. */
+function packHR(l){ let o=hrPacked.get(l); if(o) return o; if(!l.every(x=>x.length===2&&x.every(Number.isInteger))) return l; let t=0, b=0; o=''; const put=n=>{ n=n<0?-2*n-1:2*n; do{ const r=n>>5; o+=HR64[n&31|(r?32:0)]; n=r; }while(n); }; l.forEach(([s,v])=>{ put(s-t); put(v-b); t=s; b=v; }); hrPacked.set(l,o); return o; }
+function unpackHR(o){ const l=[]; let t=0, b=0, i=0; const get=()=>{ let n=0, k=0, c; do{ c=HR64.indexOf(o[i++]); n|=(c&31)<<k; k+=5; }while(c&32&&i<o.length); return n&1?-(n+1)/2:n/2; }; while(i<o.length){ t+=get(); b+=get(); l.push([t,b]); } return l; }
 /** Fill in anything an older save or a hand-edited backup lacks. */
 function migrate(d){ d.exercises??={}; d.routines??={}; d.scheduled??=[]; d.workouts??=[]; d.quick??=[]; d.maxTests??=[]; d.cardio??=[]; d.nights??={}; d.body??={}; d.gyms??={}; d.settings??={}; d.settings.help??=[]; d.meta??={};
   d.drills??=[]; const dr=d.drill; if(dr&&!dr.exs) dr.exs=[dr.ex]; if(dr&&!dr.log){ dr.log={}; for(let t=dr.start+dr.every*60000;t<=Date.now()&&t<=dr.until;t+=dr.every*60000){ const q=d.quick.find(q=>dr.exs.includes(q.ex)&&q.at>=t-dr.every*15000&&q.at<t+dr.every*45000); if(q) dr.log[t]={s:'done',ex:q.ex,id:q.id}; } } const st=d.settings; st.unit=st.unit==='kg'?'kg':'lbs'; st.currentGym??=null; st.rest??=90; st.testWeeks??=3; st.sound??=true; st.awake??=true; st.alarm??=30; st.bar??={lbs:45,kg:20}; if('avatar' in st&&!(st.avatar=avClean(st.avatar))) delete st.avatar;
-  Object.values(d.routines).forEach(r=>{ r.exercises??=[]; }); d.workouts.forEach(w=>{ w.sets??=[]; if(!w.startedAt) w.startedAt=Math.min(...w.sets.map(x=>x.at||Infinity),w.endedAt||Infinity); if(!isFinite(w.startedAt)) w.startedAt=0;
+  Object.values(d.routines).forEach(r=>{ r.exercises??=[]; }); d.workouts.forEach(w=>{ w.sets??=[]; if(typeof w.hr==='string') w.hr=unpackHR(w.hr); if(!w.startedAt) w.startedAt=Math.min(...w.sets.map(x=>x.at||Infinity),w.endedAt||Infinity); if(!isFinite(w.startedAt)) w.startedAt=0;
     // Older or imported sets may have no time. Date them to their workout, flagged so nothing treats it as a real tap.
     w.sets.forEach(x=>{ if(x.done&&!x.at){ x.at=w.startedAt; x.est=true; } }); });
   // Coach plans made before pairs of dumbbells had their own step can ask for a total no pair adds up to, like 75 lb.
@@ -5790,7 +5801,7 @@ const calSig=x=>{ let h=5381; for(const c of x.replace(/DTSTAMP:.*\r\n/g,'')) h=
 var calT, calQ=Promise.resolve();
 function calSoon(){ clearTimeout(calT); calT=setTimeout(calSync,1200); }
 /** Send the schedule when it differs from what the service has. */
-function calSync(){ return calQ=calQ.then(async()=>{ if(TOUR||!CF.on) return; const x=calText(), sig=calSig(x); if(sig===CF.sig) return; const {feed}=await calCall('/save',{id:CF.id,ics:x}); CF.feed=feed; CF.sig=sig; CF.at=Date.now(); calKeep(); STATE.calBad=false; }).catch(()=>{ STATE.calBad=true; }); }
+function calSync(){ return calQ=calQ.then(async()=>{ if(TOUR||LOST||!CF.on) return; const x=calText(), sig=calSig(x); if(sig===CF.sig) return; const {feed}=await calCall('/save',{id:CF.id,ics:x}); CF.feed=feed; CF.sig=sig; CF.at=Date.now(); calKeep(); STATE.calBad=false; }).catch(()=>{ STATE.calBad=true; }); }
 function calSheet(){ const link=`${CAL_URL}/${CF.feed}.ics`, on=CF.on&&CF.feed;
   openSheet('Self-Updating Calendar', on?`<a class="big yt" id="cfGo" href="${link.replace(/^https/,'webcal')}">Add to Apple Calendar<small>You only do this once</small></a>
     <div class="grp"><div class="inset"><div class="cell"><div class="body"><div class="t">${STATE.calBad?'Not sent yet, will retry':'Up to date'}</div><div class="s wrap">${CF.at?`Last sent ${new Date(CF.at).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}. `:''}Your iPhone can take a few hours to show changes.</div></div></div></div></div>
@@ -7551,7 +7562,7 @@ function renderSettings(v,ta){
     <div class="grp"><h2>Picture credits</h2><div class="foot">Home pictures are original to LiftPlan. Exercise photos: Free Exercise DB (public domain).</div></div><div class="grp"><h2>Sound credits</h2><div class="foot">Boxing bell: Joseph Sardin, BigSoundBank. Wooden clapper: Versilian Community Sample Library. Both CC0.</div></div>`;
   v.querySelector('#stHelp').onclick=()=>helpSheet(); avWire(v,'stAv'); v.querySelector('#setGyms').onclick=gymsSheet; v.querySelector('#setCoach').onclick=goCoach; v.querySelector('[data-hkopen]').onclick=healthSheet;
   v.querySelector('#strongFile').onchange=ev=>{ const f=ev.target.files[0]; if(!f) return; const rd=new FileReader(); rd.onload=()=>{ try{ const r=importStrong(rd.result); toast(`${r.w||!r.d?`Imported ${nOf(r.w,'workout')}`:'Nothing new to import'}${r.d?`, skipped ${r.d} already here`:''}${r.moved?`, moved ${nOf(r.moved,'set')} to the right lift`:''}`); render(); }catch(e){ toast(e.message); } }; rd.readAsText(f); };
-  const restore=txt=>{ const d=JSON.parse(txt); if(!d.exercises||!d.routines) throw 0; closeSheet(); undoable(`Restored ${nOf((d.workouts||[]).length,'workout')}`,()=>{ DB=migrate(d); DB.meta.seeded=true; STATE.active=null; ensureLibrary(); }); resumeWorkout(); render(); };
+  const restore=txt=>{ const d=JSON.parse(txt); if(!d.exercises||!d.routines) throw 0; closeSheet(); leaveLost(); undoable(`Restored ${nOf((d.workouts||[]).length,'workout')}`,()=>{ DB=migrate(d); DB.meta.seeded=true; STATE.active=null; ensureLibrary(); }); resumeWorkout(); render(); };
   v.querySelector('#bkSave').onclick=async()=>{ if(await saveFile(`LiftPlan backup ${todayKey()}.json`,'application/json',JSON.stringify(DB))){ DB.meta.backupAt=Date.now(); save(); render(); } };
   v.querySelector('#bkFile').onchange=ev=>{ const f=ev.target.files[0]; if(f) f.text().then(restore).catch(()=>toast('That isn’t a LiftPlan backup')); };
   v.querySelector('#csvOut').onclick=()=>{ if(!DB.workouts.some(w=>w.endedAt)) return toast('No workouts to export yet'); saveFile(`LiftPlan workouts ${todayKey()}.csv`,'text/csv',exportCSV()); };
@@ -7566,7 +7577,7 @@ function renderSettings(v,ta){
   v.querySelector('#bkPaste').onclick=()=>openSheet('Restore Backup',`<div class="grp"><div class="inset"><textarea id="bkText" placeholder="Paste JSON backup"></textarea></div></div>`,h=>{ h.querySelector('#shDone').onclick=()=>{ try{ restore(h.querySelector('#bkText').value); }catch(e){ toast('Not a LiftPlan backup'); } }; },{done:'Restore'});
   v.querySelector('#tplCopy').onclick=()=>navigator.clipboard.writeText(SAMPLE_PLAN.split('\n').slice(0,3).join('\n')).then(()=>toast('Template copied')).catch(()=>toast('Clipboard blocked'));
   v.querySelector('#rmSample')?.addEventListener('click',()=>{ undoable('Sample data removed',dropSample); render(); });
-  v.querySelector('#reset').onclick=()=>openSheet('Reset All Data?',`<div class="grp"><div class="inset"><div class="cell tap btn-cell red" id="rsGo">Delete Everything</div></div><div class="foot">Your routines, schedule, plan and history on this phone will be deleted. This can’t be undone, so save a backup first if you might want them.</div></div>`,h=>{ h.querySelector('#rsGo').onclick=()=>{ try{localStorage.removeItem(KEY);localStorage.removeItem(NEARBY_KEY);}catch(e){} location.reload(); }; });
+  v.querySelector('#reset').onclick=()=>openSheet('Reset All Data?',`<div class="grp"><div class="inset"><div class="cell tap btn-cell red" id="rsGo">Delete Everything</div></div><div class="foot">Your routines, schedule, plan and history on this phone will be deleted. This can’t be undone, so save a backup first if you might want them.</div></div>`,h=>{ h.querySelector('#rsGo').onclick=()=>{ try{localStorage.removeItem(KEY);localStorage.removeItem(KEY+'.damaged');localStorage.removeItem(NEARBY_KEY);}catch(e){} location.reload(); }; });
   v.querySelectorAll('[data-look],[data-theme-pick]').forEach(b=>b.onclick=()=>{ const l=b.dataset.look, t=b.dataset.themePick; if(l) DB.settings.look=l; else if(t) DB.settings.theme=t; else delete DB.settings.theme; save(); render(); document.querySelector(l?`[data-look="${l}"]`:`[data-theme-pick="${t}"]`)?.focus({preventScroll:true}); });
   v.querySelectorAll('[data-unit]').forEach(b=>b.onclick=()=>{ const to=b.dataset.unit; if(to===DB.settings.unit) return; undoable(`Converted everything to ${uL(to)}`,()=>convertUnits(to)); STATE.exUnit={}; render(); });
 }
@@ -7596,6 +7607,11 @@ function dropSample(){ const P={}; parsePlan(SAMPLE_PLAN,'Sample').rows.forEach(
 function exportCSV(){ const q=v=>/[",\n]/.test(String(v??''))?`"${String(v).replace(/"/g,'""')}"`:String(v??''); const p2=n=>String(n).padStart(2,'0'); const L=['Date,Workout Name,Duration,Exercise Name,Set Order,Weight,Weight Unit,Reps,Distance,Seconds,RPE,Workout Notes,Gym,Workout End,Set Done At,Grip'];
   DB.workouts.filter(w=>w.endedAt).sort((a,b)=>a.startedAt-b.startedAt).forEach(w=>{ const d=new Date(w.startedAt), dt=`${isoDay(d)} ${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`, m=Math.round((w.endedAt-w.startedAt)/60000), dur=`${m>=60?Math.floor(m/60)+'h ':''}${m%60}m`; w.sets.forEach(s=>L.push([dt,w.name,dur,exName(s.ex),s.type==='W'?'W':s.idx+1,fw(s.weight),uL(),s.reps||0,fw(s.dist)||0,s.secs||0,s.rpe??'',w.notes,DB.gyms[w.gym]?.name||'',new Date(w.endedAt).toISOString(),timed(w,s)?new Date(s.at).toISOString():'',gripText(s.grip)].map(q).join(','))); }); return '\ufeff'+L.join('\n'); }
 /** First open: start clean, or look around with sample data. */
+/** The saved workouts couldn't be read, by a fault in this version or in the file. They stay where they are until the person picks something here, so an update can still open them. */
+function lostSheet(){ openSheet('Your Workouts Didn’t Open',`<div class="grp"><div class="foot">LiftPlan couldn’t read what’s saved on this phone. Nothing was deleted.</div></div><button class="big" id="loAgain">Try again</button><div class="grp"><div class="inset"><div class="cell tap" id="loFile"><div class="body"><div class="t">Save a copy of the file</div><div class="s">So it can be repaired later</div></div><span class="chev">›</span></div><div class="cell tap" id="loBack"><div class="body"><div class="t">Restore a backup</div><div class="s">If you saved one in Settings</div></div><span class="chev">›</span></div><div class="cell tap" id="loNew"><div class="body"><div class="t">Start over</div><div class="s">With nothing logged yet</div></div><span class="chev">›</span></div></div><div class="foot">Until you restore a backup or start over, nothing you do here is saved.</div></div>`,h=>{
+    h.querySelector('#loAgain').onclick=()=>location.reload(); h.querySelector('#loFile').onclick=()=>saveFile(`LiftPlan unread ${todayKey()}.json`,'application/json',LOST); h.querySelector('#loBack').onclick=()=>{ closeSheet(); STATE.tab='settings'; render(); toast('Tap Restore from a Backup File'); }; h.querySelector('#loNew').onclick=()=>{ leaveLost(); save(); welcomeSheet(); }; },{cancel:'Close'}); }
+/** From here on saving works again. What couldn't be read is kept beside it when there's room. */
+function leaveLost(){ if(!LOST) return; const t=LOST; LOST=null; try{ localStorage.removeItem(KEY); localStorage.setItem(KEY+'.damaged',t); }catch(e){} }
 function welcomeSheet(){
   openSheet('Welcome to LiftPlan', `<div class="hello"><div class="img">${heroLift()}</div><b>Plan it, lift it, see it add up.</b></div>
     <div class="grp"><h2>I lift in</h2><div class="seg"><button class="${DB.settings.unit==='lbs'?'on':''}" data-u="lbs">Pounds</button><button class="${DB.settings.unit==='kg'?'on':''}" data-u="kg">Kilograms</button></div></div>
@@ -7831,7 +7847,7 @@ function installSheet(then){ const w=instWhere(), ios=isIOS(), host=esc(location
     h.querySelector('#insCopy')?.addEventListener('click',async()=>{ const l=location.origin+location.pathname; try{ await navigator.clipboard.writeText(l); toast(`Link copied. Paste it in ${ios?'Safari':'Chrome'}.`); }catch(e){ toast(l); } });
   }, {cancel:then?'Not now':'Close',then}); }
 /** First visit on a phone, in a browser: show the taps, then the usual welcome. A stray tap or swipe that closes it doesn't count as an answer: it returns next visit until "Not now" is tapped. Never over real workouts. */
-function firstVisit(){ const next=()=>{ if(!DB.workouts.length&&!Object.keys(DB.routines).length) welcomeSheet(); }; let asked=null; try{ asked=localStorage.getItem(INST_KEY); }catch(e){}
+function firstVisit(){ if(LOST) return lostSheet(); const next=()=>{ if(!DB.workouts.length&&!Object.keys(DB.routines).length) welcomeSheet(); }; let asked=null; try{ asked=localStorage.getItem(INST_KEY); }catch(e){}
   if(!asked&&!isInstalled()&&(isIOS()||isAndroid())&&window===top&&!DB.workouts.length) return installSheet(next);
   if(!returning) welcomeSheet(); }
 
