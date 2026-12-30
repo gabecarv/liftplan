@@ -1,12 +1,15 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>Add LiftPlan to Calendar</title>
-<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f4f1ea,#171613);--card:light-dark(#fffdf8,#201f1b);--ink:light-dark(#1f211e,#ece7dc);--sec:light-dark(#5f635c,#a8a295);--tint:light-dark(#3f7f74,#8fc2b4);--tf:light-dark(#fff,#0f1a17)}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 -apple-system,system-ui,sans-serif;padding:28px 20px 40px;max-width:520px;margin-inline:auto}
-h1{font:500 31px/1.1 Fraunces,Georgia,serif;margin:0 0 8px}p{margin:0 0 18px;color:var(--sec)}
-button{font-family:inherit;font-size:17px;font-weight:600;width:100%;padding:17px;border-radius:18px;border:0;background:var(--tint);color:var(--tf);cursor:pointer;margin-bottom:10px}button.alt{background:var(--card);color:var(--tint)}button:disabled{opacity:.5}
-ul{list-style:none;margin:0 0 22px;padding:4px 16px;background:var(--card);border-radius:18px}li{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid color-mix(in srgb,var(--ink) 9%,transparent)}li:first-child{border:0}li span{color:var(--sec);white-space:nowrap}
+:root{--bg:#eaf0fd;--card:#fff;--label:#1d2350;--sec:#4d5687;--sep:rgba(29,35,80,.12);--tint:#2b4fd6;--fg:#fff;--edge:#16265f;--edge2:#6a7196;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#11153a;--card:#1b2150;--label:#f1f3ff;--sec:#b5bbe2;--sep:rgba(255,255,255,.12);--tint:#93a8ff;--fg:#0d1238;--edge:#dfe5ff;--edge2:#7d86c4;color-scheme:dark}}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0 auto;max-width:520px;background:var(--bg);color:var(--label);font:17px/1.45 "Bricolage Grotesque",system-ui,sans-serif;padding:28px 20px 40px}
+h1{font-size:30px;font-weight:800;line-height:1.1;letter-spacing:-.02em;margin:0 0 8px}p{margin:0 0 18px;color:var(--sec)}
+button{font:inherit;font-weight:700;width:100%;min-height:58px;padding:14px 16px;border-radius:14px;border:0;background:var(--tint);color:var(--fg);box-shadow:0 3px 0 var(--edge);cursor:pointer;margin-bottom:13px}button.alt{background:var(--card);color:var(--label);box-shadow:0 3px 0 var(--edge2)}button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--edge)}button:disabled{opacity:.5}:focus-visible{outline:3px solid var(--tint);outline-offset:2px}
+ul{list-style:none;margin:0 0 22px;padding:4px 16px;background:var(--card);border-radius:14px;box-shadow:0 1.5px 0 var(--sep)}li{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--sep)}li:first-child{border:0}li span{color:var(--sec);white-space:nowrap}
 #help{display:none;margin-top:14px}
 </style></head><body>
 <h1 id="t">Your workouts</h1><p id="s">Getting your schedule ready…</p><ul id="l" hidden></ul>
