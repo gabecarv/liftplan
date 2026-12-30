@@ -7881,6 +7881,11 @@ let slideDay=todayKey(); const newDay=()=>{ if(TOUR||SHARED||document.hidden||sl
 document.addEventListener('visibilitychange',newDay); setInterval(()=>{ if(!STATE.active&&!STATE._sheet&&!document.activeElement?.matches?.('input,select,textarea')) newDay(); },60000);
 </script>
 
-<script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").then(r=>{r.update();}).catch(()=>{});let refreshed=false;const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!had||refreshed)return;if(typeof STATE!=="undefined"&&STATE.active)return;refreshed=true;location.reload();});}</script>
+<script>if("serviceWorker" in navigator){ const sw=navigator.serviceWorker, had=!!sw.controller; let due=false; sw.register("sw.js").then(r=>{ r.update(); }).catch(()=>{});
+// A new version just took over. This page often has it already, because it asks the network first. If it doesn't, open again, but only when nobody loses their place: on Home with nothing open, or once the app is out of sight.
+const busyNow=()=>typeof STATE!=="undefined"&&!!(STATE.active||TOUR||SHARED||document.querySelector("#sheet,#full,#hold")||(!document.hidden&&(STATE.tab!=="today"||document.getElementById("main").scrollTop>40||/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName))));
+const reopen=()=>{ if(due&&!busyNow()){ due=false; location.reload(); } };
+sw.addEventListener("controllerchange",async()=>{ if(!had) return; try{ const k=(await caches.keys()).filter(k=>/^liftplan-v\d+$/.test(k)).sort((a,b)=>b.slice(10)-a.slice(10))[0]; if((await (await (await caches.open(k)).match("./index.html")).text()).includes(`const BUILD='${BUILD}'`)) return; }catch(e){} due=true; reopen(); });
+document.addEventListener("visibilitychange",()=>{ if(document.hidden) reopen(); }); }</script>
 </body>
 </html>
