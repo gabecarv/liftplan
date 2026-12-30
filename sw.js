@@ -1,7 +1,7 @@
 // App shell: network first with a short wait, so weak gym signal never leaves a blank screen.
 // Photos and fonts: cache first, kept across releases.
-const C='liftplan-v154',IMG='liftplan-img-v1',EXT='liftplan-ext-v1',CAL='liftplan-cal',BADGE='liftplan-badge';
-const FILES=['./','./index.html','./calendar.html','./weigh-in.html','./coach.html','./qrcode.js','./manifest.json','./icon.svg','./icon-180.png','./icon-192.png','./icon-512.png','./sounds/bell.mp3','./sounds/clapper.mp3'];
+const C='liftplan-v155',IMG='liftplan-img-v1',EXT='liftplan-ext-v1',CAL='liftplan-cal',BADGE='liftplan-badge';
+const FILES=['./','./index.html','./calendar.html','./weigh-in.html','./coach.html','./qrcode.js','./manifest.json','./muscles.webp','./icon.svg','./icon-180.png','./icon-192.png','./icon-512.png','./sounds/bell.mp3','./sounds/clapper.mp3'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))));self.skipWaiting();});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>![C,IMG,EXT,CAL,BADGE].includes(k)).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
 const keep=(name,req,res)=>{if(res&&(res.ok||res.type==='opaque')){const cp=res.clone();caches.open(name).then(c=>c.put(req,cp)).catch(()=>{});}return res;};
