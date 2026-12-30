@@ -356,7 +356,7 @@ footer{background:var(--sky);color:var(--pk);padding:32px 0 48px}footer a{color:
     <ul class="list">
       <li>If rounding leaves less than about a rep to spare, it goes one step lighter.</li>
       <li>If two weeks round to the same weight, the second asks for one more rep.</li>
-      <li>A lift you’ve never logged says “about,” with a guess from your main lifts. Your first workout replaces it.</li>
+      <li>A lift you’ve never logged says “about,” with a guess from your main lifts. Your first workout replaces it. For a barbell lift, the guess is never less than the bar.</li>
     </ul>
   </div>
 </div></section>
@@ -539,6 +539,7 @@ footer{background:var(--sky);color:var(--pk);padding:32px 0 48px}footer a{color:
   <div><h2>What’s changed</h2><p class="lead">When a rule changes, this page changes in the same update. It also compares itself with the app each time you open it, and says at the top if a part is out of date.</p></div>
   <div class="body">
     <ul class="log" id="log">
+      <li data-build="2026-12-30.9">Warm-ups, lighter suggestions and first guesses never go below the bar you really use. A curl bar now has its own weight, and any bar can be set in kg or lb.<small>Build 2026-12-30.9</small></li>
       <li data-build="2026-12-30.6">A new goal, muscle and strength. Heavy or lighter now goes by the muscle, time left over goes into sets, and you can train two days on, one off.<small>Build 2026-12-30.6</small></li>
       <li data-build="2026-12-30.4">Edit a planned workout before you start it. Only that one changes, and you can put it back.<small>Build 2026-12-30.4</small></li>
       <li data-build="2026-12-30.3">Add a lift to a planned workout, and Coach suggests ones that fit it.<small>Build 2026-12-30.3</small></li>
@@ -619,9 +620,9 @@ footer{background:var(--sky);color:var(--pk);padding:32px 0 48px}footer a{color:
 <!-- Which code each part describes, and what that code looked like when the part was last checked. tools/coach_doc.mjs writes and checks this. -->
 <script type="application/json" id="coachMap">
 {
-"build":"2026-12-30.7",
+"build":"2026-12-30.9",
 "date":"2026-12-30",
-"news":"1sfp88ijt9k",
+"news":"12h32o1qokj",
 "also":["pairDb","stepOf","loadable","NM","usual","nightState","EFFORTS"],
 "skip":["C_FEELS","C_NAME","C_RANK","FUN_KIT","L_BANDS","PLATES","RPES","SLED","addPart","aimSay","bestReps","big2","cBody","cMg","cType","cap1","cardFind","cardKinds","cardWord","cardioAll","cardioBlock","cardioDays","cardioSheet","closeStrip","coName","coachCard","coachFor","coachGap","coachHTML","coachLeft","coachNote","coachPage","coachSay","distText","dlHTML","drawAdvice","earnedSay","emptyOf","escRx","estOf","exMenu","factsKept","fixLeft","fixWhy","footed","freeName","funWhy","goCoach","goalCard","goalLine","goalPace","guidePlan","healthPick","healthSheet","isFun","itemKind","itemsOf","keepWas","kitFits","lap","liftGap","liftName","liftTape","loadChart","loadNote","loadText","logMark","mainsOf","markFor","minText","nightStrip","noLift","oldOrder","openRead","pickExercise","planLeft","planSheet","planTitle","planWhy","plateCls","plateLift","plateSheet","plateStrip","platesFor","platesForLift","readHTML","readNote","readPane","readSheet","recoveryBlock","renderCoach","repairPlan","repeatWorkout","rideWhy","routineFrom","sameGoal","schedGym","seName","setItem","setRest","setSheet","sortHealth","spanText","speedText","swapLines","trainCommit","twoOf","upCard","walkNow","weekTop","wirePage","wireRecovery","wireTalk","wireUp"],
 "parts":{
@@ -632,7 +633,7 @@ footer{background:var(--sky);color:var(--pk);padding:32px 0 48px}footer a{color:
  "plan":["trainPlan","C_SLOT","C_POOL","C_MINOR","C_DAYS","LEG_A","C_SPLITS","C_REC","C_BASE","C_BIG6","splitsFor","splitPick","splitOf","cSlotOf","insteadOf","FUN","funMax","funDay","isLegs","BIG","bigOf","loadOf","freshWork","tooSoon","repeats","weekGaps","bestStart","rideFit","perRound","backOK","roundLen","trainDates","C_LIKE","likeOf","toolOf","C_LATER"],
  "reps":["trainPlan","C_REPS","C_POOL","C_SLOT","cRawMins","usualSets"],
  "volume":["trainPlan","planUp","planUpDo"],
- "loads":["trainPlan","cLoad","cRound","cStep","pairDb","stepOf","loadable","C_FROM","mainBests","withLoads","newSay"],
+ "loads":["trainPlan","cLoad","cRound","cStep","pairDb","stepOf","loadable","C_FROM","mainBests","withLoads","newSay","barOf","barIn","barKind","curlName","BARS"],
  "cardio":["C_CARD","cardLog","cardPick","rideFit","rideItem","walkLevel","walkItem","afterWalk","afterMins","cardOf","cardEx","sameSay"],
  "sets":["restAdvice","lighterBy","heavierBy"],
  "after":["BIGR","liftRead","workRead","readsBefore","lastRead","akin"],
@@ -642,6 +643,7 @@ footer{background:var(--sky);color:var(--pk);padding:32px 0 48px}footer a{color:
  "life":["slidePlan","layPlan","coachReact","coachMissed","lastLift","funW","isRide","toughRide","coachRide","nearRide","easyRide","tickRides","ownCalls","swapsIn","swapRead","swapCalls","keepItem","longSets","putLift","swapsOnly","lateSwaps","awayAt","backIn","coachTop","wireTop","swapItem","coachFix","coachToday","COMEUP","countsFor","walkShift","slideTo","planFix","dayClash","dayRun","rideNotes","C_ADD","addLoad","addClash","addItemFor","addPicks"],
  "next":["earned","readyFacts","blockReview","C_FELT","C_GAIN"]},
 "code":{
+ "BARS":"y66r1skvhg",
  "BIG":"4wshmqh8w2",
  "BIGR":"1vcir3xfn3d",
  "COMEUP":"dlyvgrxpb1",
@@ -689,6 +691,9 @@ footer{background:var(--sky);color:var(--pk);padding:32px 0 48px}footer a{color:
  "awayCut":"19yqbrcv1ds",
  "backIn":"44ve5lp5b5",
  "backOK":"1jjrtu8macy",
+ "barIn":"1z9ah7wp6sd",
+ "barKind":"1sp2cjm1iu4",
+ "barOf":"k7etk5mwce",
  "bestStart":"1kzvqrjhepe",
  "bigOf":"5q7vne11uh",
  "blockReview":"295bgo7qbyk",
@@ -714,6 +719,7 @@ footer{background:var(--sky);color:var(--pk);padding:32px 0 48px}footer a{color:
  "coachToday":"29xv2g5bkwo",
  "coachTop":"6prt6y5pl",
  "countsFor":"16nk1lvod2r",
+ "curlName":"jkle8gbyhr",
  "dayClash":"162fym8xigy",
  "dayRun":"pvxyabbzm0",
  "daysPick":"1cw1yi1sx70",
@@ -746,7 +752,7 @@ footer{background:var(--sky);color:var(--pk);padding:32px 0 48px}footer a{color:
  "liftRead":"7595j1x54i",
  "lightSay":"1j0alb3vkwu",
  "lighter":"2ed50wg8cju",
- "lighterBy":"2byq0yjws9l",
+ "lighterBy":"r8xoqvusbx",
  "likeOf":"hoo34lrlnr",
  "loadList":"15iuxka0jwj",
  "loadOf":"c6ag07w7v2",
@@ -816,7 +822,7 @@ footer{background:var(--sky);color:var(--pk);padding:32px 0 48px}footer a{color:
  "weekVs":"282btg5m7hw",
  "wireEase":"il0pkcwiy6",
  "wireTop":"qo1bibdrhv",
- "withLoads":"21inz3hb5y9",
+ "withLoads":"z6eklil7co",
  "workRead":"o0plnrqbpg"}
 }
 </script>
@@ -843,7 +849,7 @@ $('whose').className=mine?'me':'fresh'; $('whose').textContent=mine?'The numbers
 // What a weight looks like: plates on one side, dumbbells, or blocks on a stack
 const PL={lb:[[45,'#5b93c9',56,16],[35,'#d9a35f',50,14],[25,'#6fb48c',44,12],[10,'#9aa3a0',36,11],[5,'#9d86c6',29,9],[2.5,'#d08383',24,8]],kg:[[25,'#d08383',56,16],[20,'#5b93c9',56,15],[15,'#d9a35f',50,13],[10,'#6fb48c',45,12],[5,'#9aa3a0',35,10],[2.5,'#9d86c6',29,9],[1.25,'#7fb6cc',24,8]]};
 const draw=(w,[kind,k=0])=>{ const pic=(c,say,inner,css='')=>`<span class="${c}" role="img" aria-label="${esc(say)}"${css}>${inner}</span>`;
-  if(kind==='bar'||kind==='sled'){ const o=[]; let s=(w-k)/2; for(const p of PL[U]) while(s>=p[0]-.01){ o.push(p); s-=p[0]; } return pic('bar',o.length?`${o.map(p=>p[0]).join(', ')} on each side`:kind==='bar'?'Just the bar':'No plates',o.map(p=>`<i style="background:${p[1]};height:${p[2]}px;width:${p[3]}px"></i>`).join('')); }
+  if(kind==='bar'||kind==='sled'){ const o=[]; let s=(w-k)/2; const sm=PL[U].at(-1)[0]; if(Math.abs(k/sm/2-Math.round(k/sm/2))>1e-6) s=Math.round(s/sm)*sm; /* a kg bar in lb: the nearest plates */ for(const p of PL[U]) while(s>=p[0]-.01){ o.push(p); s-=p[0]; } return pic('bar',o.length?`${o.map(p=>p[0]).join(', ')} on each side`:kind==='bar'?'Just the bar':'No plates',o.map(p=>`<i style="background:${p[1]};height:${p[2]}px;width:${p[3]}px"></i>`).join('')); }
   if(kind==='stack') return pic('stack',`${fw(w)} ${U} on the machine`,'<i></i>'.repeat(Math.max(1,Math.min(40,Math.round(w/(U==='kg'?5:10))))));
   const n=kind==='pair'?2:1; return pic('bells',n>1?`Two dumbbells, ${fw(w/2)} ${U} each`:`One ${k||'dumbbell'}`,'<i><s></s></i>'.repeat(n),` style="--h:${Math.round(18+30*Math.min(1,w/n/(U==='kg'?45:100)))}px"`); };
 
