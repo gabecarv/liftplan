@@ -264,7 +264,7 @@ footer{background:var(--sky);color:var(--pk);padding:32px 0 48px}footer a{color:
   <div><h2>What your answers change</h2><p class="lead">Each one steers something in the plan, except your target. That never makes the weights heavier.</p></div>
   <div class="body">
     <dl class="rows">
-      <div><dt data-a="goal">Goal</dt><dd>Sets, reps, rest, and what stays heavy when you’re run down. If it’s one lift, that lift gets a heavy day and a volume day.</dd></div>
+      <div><dt data-a="goal">Goal</dt><dd>Sets, reps, rest, and what stays heavy when you’re run down. Strength means heavy main lifts and fewer small ones. Muscle means more reps and the most sets. Both means a few heavy sets, then more reps. If it’s one lift, that lift gets a heavy day and a volume day.</dd></div>
       <div><dt data-a="target">Target</dt><dd>The forecast on your goal card. It starts with the usual pace for your years of lifting. After four weeks it leans more and more on your own.</dd></div>
       <div><dt data-a="lean">Lifting or cardio</dt><dd>How many days of each it suggests. An even mix is 3 lifting and 3 cardio. Mostly cardio is 2 and 4, which is enough lifting to hold on to strength. Newer lifters and anyone worn out get one cardio day less. You can change both numbers.</dd></div>
       <div><dt data-a="cardio">Kind of cardio</dt><dd>What your cardio days are. Pick as many as you like and they take turns, or let Coach pick. The Cardio part has the details.</dd></div>
@@ -273,10 +273,10 @@ footer{background:var(--sky);color:var(--pk);padding:32px 0 48px}footer a{color:
       <div><dt data-a="exp">Years of lifting</dt><dd>How much each block adds: about 3% in your first year, 1.5% up to five years, then 0.8%. Beginners get more reps and no test. A long log outranks your answer.</dd></div>
       <div><dt data-a="rec">Recovery</dt><dd>“Worn out” takes a set off the smaller lifts for two weeks, and Coach suggests 3 days.</dd></div>
       <div><dt data-a="sore">Sore spots</dt><dd>Gentler lifts, or sets of at least 6 with 3 reps left. No test.</dd></div>
-      <div><dt data-a="days">Days and time</dt><dd>How the week is split, and how many lifts fit.</dd></div>
+      <div><dt data-a="days">Days and time</dt><dd>How the week is split, how often each muscle comes up, and how many lifts and sets fit.</dd></div>
       <div><dt data-a="more">More of something</dt><dd>One more set of the smaller lifts that train it. They’re also cut last.</dd></div>
-      <div><dt data-a="style">Style</dt><dd>“Fewer, harder sets” means two of most smaller lifts, close to your limit. On a five-day plan, push, pull and legs days still get three where there’s time. “Steady” means fewer sets, none of them to the limit.</dd></div>
-      <div><dt data-a="bw">Body weight</dt><dd>If you want it to come down, Coach stops offering extra sets.</dd></div>
+      <div><dt data-a="style">Style</dt><dd>“Fewer, harder sets” means two of the smaller lifts, close to your limit. If muscle is in your goal, any lift can go up to three. “Steady” means fewer sets, none of them to the limit.</dd></div>
+      <div><dt data-a="bw">Body weight</dt><dd>Asked if muscle is in your goal. If you want it to come down, Coach stops offering extra sets.</dd></div>
     </dl>
   </div>
 </div></section>
@@ -291,6 +291,7 @@ footer{background:var(--sky);color:var(--pk);padding:32px 0 48px}footer a{color:
     <ul class="list">
       <li>Chest, back, shoulders and legs each get a day off before they’re trained again. The one exception is full body workouts on set days that touch, and the quiz warns you about those.</li>
       <li>At least one day a week is full rest.</li>
+      <li>With four flexible days you can pick two on, one off: upper, lower, rest, upper, lower, rest. A round takes 6 days, so your days shift each week.</li>
       <li>The split keeps its order. If you trained the same muscles yesterday, the start moves instead.</li>
       <li>Cardio never lands on a leg day, but it can share a day with an upper body workout. The day before legs, it’s 30 easy minutes at most.</li>
       <li>Functional days go on days you don’t lift.</li>
@@ -301,7 +302,7 @@ footer{background:var(--sky);color:var(--pk);padding:32px 0 48px}footer a{color:
       <li>Smaller lifts come from a ranked list and change each block.</li>
       <li>If you said free weights or machines, main lifts come from that kind: the one you’re on now, then one you’ve done, then a new one. A lift can come up twice in a week before Coach turns to the other kind.</li>
       <li>With free weights you’ll still see lat pulldowns, leg extensions and some leg curls. With machines, hip thrusts and a leg curl take the place of deadlifts, and that leg curl stays when time is short.</li>
-      <li>If you’ve pressed more than 1.5 times as much as you’ve pulled, every row and pulldown gets one more set.<span id="ratio"></span></li>
+      <li>If you’ve pressed more than 1.5 times as much as you’ve pulled, every row and pulldown gets one more set. If muscle is in your goal, that set can go to a muscle that needs it more.<span id="ratio"></span></li>
     </ul>
   </div>
 </div></section>
@@ -309,19 +310,38 @@ footer{background:var(--sky);color:var(--pk);padding:32px 0 48px}footer a{color:
 <section id="reps" data-step="3"><div class="wrap part">
   <div><h2>Sets, reps and time</h2><p class="lead">Your goal and the kind of lift set the sets and reps. Then each workout is trimmed to fit your time.</p></div>
   <div class="body">
-    <p>“Left” is how many more reps you should still have in you when you stop.<span id="plus" hidden> When two weeks round to the same weight, your plan asks for one more rep than this.</span></p>
+    <p>“Left” is how many more reps you should still have in you when you stop.<span id="plus" hidden> When two weeks round to the same weight, your plan asks for one more rep than this.</span> If muscle is in your goal, these are starting sets, and more get added when there’s time.</p>
     <div id="yours" hidden></div>
     <div id="all"><div class="box"><table><thead><tr><th>Week 1<small>Settle in</small></th><th>Week 2<small>Build</small></th><th>Week 3<small>Push</small></th><th>Week 4<small>Ease off</small></th></tr></thead><tbody id="schemes"></tbody></table></div></div>
     <ul class="list">
       <li>In a strength block, the last set of each main lift in week&nbsp;3 is as many good reps as you can, stopping with one left. That shows how strong you are now. Lifts that were new to you skip it. So do rows and pulldowns, which stay at 3 sets of 8.</li>
       <li>In weeks 2 and 3, the last set on small machine and cable lifts goes until you can’t do another good rep.</li>
       <li>Beginners skip both of those. If strength is the goal, their main lifts go 8, 8, 6 and 6 reps.</li>
-      <li>On five days a week, upper and lower are heavy, and push, pull and legs are lighter, at about 10 to 12 reps. That’s not for beginners, or for staying fit.</li>
-      <li>Those push, pull and legs days get at least 3 sets of each lift whenever your time allows, whichever style you picked. If you said you’re worn out, they don’t.</li>
-      <li>If your log shows you usually do more sets of a lift than the plan has, it gets one more in weeks 1 to 3, if there’s time. It’s never more than one extra a block. Coach skips this if you’re new, worn out, just back from time off, or picked “Steady,” and for a sore spot or your one-lift goal.</li>
     </ul>
     <h3>The time</h3>
     <p>Each set counts as its rest plus 45 seconds, and each main lift adds 4 minutes to warm up. If that’s too long, the smallest lifts go first, then sets. Main lifts are the last to go.</p>
+  </div>
+</div></section>
+
+<section id="volume" data-step="3"><div class="wrap part">
+  <div><h2>Heavy days and how many sets</h2><p class="lead">Your goal decides how much is heavy. Your week decides how often a muscle comes up, and your time decides how much fits.</p></div>
+  <div class="body">
+    <h3 style="margin-top:0">Heavy or lighter</h3>
+    <p>This goes by the muscle, not the name of the day, so it works for any split. Beginners start without it.</p>
+    <ul class="list">
+      <li><b>Muscle and strength:</b> a main lift is heavy the first time its muscle comes up in a round. When the muscle comes up again, its big lifts use more reps and less weight. If it only comes up once, the heavy lift goes first and the rest use more reps.</li>
+      <li><b>Get stronger:</b> main lifts are heavy every time, a little less so the second time. Each day has at most three small lifts, unless you asked for more of something.</li>
+      <li><b>Build muscle:</b> no heavy days. Light and heavy weights both grow muscle if the sets are hard.</li>
+      <li><b>One lift:</b> on five days a week, upper and lower are heavy, and push, pull and legs are lighter.</li>
+    </ul>
+    <h3>How many sets</h3>
+    <ul class="list">
+      <li>If muscle is in your goal, time left over goes into sets for the muscle that’s furthest behind. Coach aims for about 10 a week for each big muscle, or 14 if muscle is all you want, and less for arms. A lift that only helps counts half.</li>
+      <li>No lift gets more than one set above its usual start or what your log shows you do.</li>
+      <li>If a big muscle still gets fewer than 8 a week, the plan says so before you start it.</li>
+      <li>For the other goals, a lift you usually do more sets of gets one more, if there’s time.</li>
+      <li>Coach adds no sets if you’re worn out or just back from time off, or for a sore spot.</li>
+    </ul>
   </div>
 </div></section>
 
@@ -430,6 +450,7 @@ footer{background:var(--sky);color:var(--pk);padding:32px 0 48px}footer a{color:
     <dl class="rows">
       <div><dt data-g="lift">One lift</dt><dd>That lift keeps its weight, with 3 sets at most. The rest lose a set and about 5%.</dd></div>
       <div><dt data-g="strength">Get stronger</dt><dd>Main lifts keep their weight. Smaller ones lose a set and about 5%.</dd></div>
+      <div><dt data-g="both">Muscle and strength</dt><dd>Main lifts keep their weight. Smaller ones lose a set and about 5%.</dd></div>
       <div><dt data-g="muscle">Build muscle</dt><dd>Same weights, one set less of each lift.</dd></div>
       <div><dt data-g="fit">Stay fit</dt><dd>One set less of each lift, and about 5% less weight.</dd></div>
     </dl>
@@ -516,7 +537,7 @@ footer{background:var(--sky);color:var(--pk);padding:32px 0 48px}footer a{color:
   <div><h2>What’s changed</h2><p class="lead">When a rule changes, this page changes in the same update. It also compares itself with the app each time you open it, and says at the top if a part is out of date.</p></div>
   <div class="body">
     <ul class="log" id="log">
-      <li data-build="2026-12-30.5">Push, pull and legs days get at least 3 sets of each lift when there’s time, and lifts you usually do more sets of get one more.<small>Build 2026-12-30.5</small></li>
+      <li data-build="2026-12-30.6">A new goal, muscle and strength. Heavy or lighter now goes by the muscle, time left over goes into sets, and you can train two days on, one off.<small>Build 2026-12-30.6</small></li>
       <li data-build="2026-12-30.4">Edit a planned workout before you start it. Only that one changes, and you can put it back.<small>Build 2026-12-30.4</small></li>
       <li data-build="2026-12-30.3">Add a lift to a planned workout, and Coach suggests ones that fit it.<small>Build 2026-12-30.3</small></li>
       <li data-build="2026-12-29.25">Pick a different workout for a planned day, and Coach fits its own around it.<small>Build 2026-12-29.25</small></li>
@@ -569,17 +590,21 @@ footer{background:var(--sky);color:var(--pk);padding:32px 0 48px}footer a{color:
 }],
 "schemes":{
  "strength":{"rest":180,"w":[[3,5,2.5],[3,4,2],[3,3,1.5],[2,5,4]]},
+ "strengthLight":{"rest":180,"w":[[3,6,3],[3,5,2.5],[3,4,2],[2,6,4]]},
+ "both":{"rest":180,"w":[[4,6,2.5],[4,5,2],[4,4,1.5],[2,6,3.5]]},
+ "bothLight":{"rest":120,"w":[[3,10,2.5],[3,9,2],[3,8,1.5],[2,10,3.5]]},
+ "secondBoth":{"rest":120,"w":[[2,10,2.5],[2,9,1.5],[2,8,1],[2,10,3.5]]},
  "row":{"rest":120,"w":[[3,8,3],[3,8,2.5],[3,8,2],[2,8,4]]},
  "heavy":{"rest":180,"w":[[4,5,2.5],[4,4,2],[4,3,1.5],[1,"AMRAP",1]]},
  "vol":{"rest":150,"w":[[4,8,3],[4,8,2.5],[4,8,2],[3,8,4]]},
- "muscle":{"rest":150,"w":[[4,8,2.5],[4,8,2],[4,8,1.5],[2,8,3.5]]},
+ "muscle":{"rest":150,"w":[[4,8,2.5],[4,8,1.5],[4,8,1],[2,8,3.5]]},
  "fit":{"rest":120,"w":[[3,8,3],[3,8,2.5],[3,8,2],[2,8,4]]},
- "second":{"rest":120,"w":[[3,8,2.5],[3,8,2],[3,8,1.5],[2,8,3.5]]},
- "secondSize":{"rest":120,"w":[[4,10,2.5],[4,10,2],[4,10,1.5],[2,10,3.5]]},
- "small":{"rest":75,"w":[[3,10,3],[3,11,2.5],[3,12,1.5],[2,10,3.5]]},
- "smallFew":{"rest":90,"w":[[2,8,3],[2,9,2],[2,10,1],[2,8,3.5]]},
+ "second":{"rest":120,"w":[[3,8,2.5],[3,7,2],[3,6,1.5],[2,8,3.5]]},
+ "secondSize":{"rest":120,"w":[[2,10,2.5],[2,10,1.5],[2,10,1],[2,10,3.5]]},
+ "small":{"rest":75,"w":[[2,10,3],[2,11,2],[2,12,1],[2,10,3.5]]},
+ "smallFew":{"rest":75,"w":[[2,10,3],[2,11,2],[2,12,1],[2,10,3.5]]},
  "newer":{"rest":150,"w":[[3,8,3],[3,8,2.5],[3,6,2],[2,6,3.5]]},
- "mainFew":{"rest":150,"w":[[2,8,2.5],[2,8,1.5],[2,8,1],[2,8,3.5]]}},
+ "mainFew":{"rest":150,"w":[[3,8,2.5],[3,8,1.5],[3,8,1],[2,8,3.5]]}},
 "weeks":{
  "2":{"C":7,"d":[[0,"Full body A"],[3,"Full body B"]]},
  "3":{"C":7,"d":[[0,"Full body A"],[2,"Full body B"],[4,"Full body C"]]},
@@ -592,18 +617,19 @@ footer{background:var(--sky);color:var(--pk);padding:32px 0 48px}footer a{color:
 <!-- Which code each part describes, and what that code looked like when the part was last checked. tools/coach_doc.mjs writes and checks this. -->
 <script type="application/json" id="coachMap">
 {
-"build":"2026-12-30.5",
+"build":"2026-12-30.6",
 "date":"2026-12-30",
-"news":"16yq5wxcx0z",
+"news":"1sfp88ijt9k",
 "also":["pairDb","stepOf","loadable","NM","usual","nightState","EFFORTS"],
 "skip":["C_FEELS","C_NAME","C_RANK","FUN_KIT","L_BANDS","PLATES","RPES","SLED","addPart","aimSay","bestReps","big2","cBody","cMg","cType","cap1","cardFind","cardKinds","cardWord","cardioAll","cardioBlock","cardioDays","cardioSheet","closeStrip","coName","coachCard","coachFor","coachGap","coachHTML","coachLeft","coachNote","coachPage","coachSay","distText","dlHTML","drawAdvice","earnedSay","emptyOf","escRx","estOf","exMenu","factsKept","fixLeft","fixWhy","footed","freeName","funWhy","goCoach","goalCard","goalLine","goalPace","guidePlan","healthPick","healthSheet","isFun","itemKind","itemsOf","keepWas","kitFits","lap","liftGap","liftName","liftTape","loadChart","loadNote","loadText","logMark","mainsOf","markFor","minText","nightStrip","noLift","oldOrder","openRead","pickExercise","planLeft","planSheet","planTitle","planWhy","plateCls","plateLift","plateSheet","plateStrip","platesFor","platesForLift","readHTML","readNote","readPane","readSheet","recoveryBlock","renderCoach","repairPlan","repeatWorkout","rideWhy","routineFrom","sameGoal","schedGym","seName","setItem","setRest","setSheet","sortHealth","spanText","speedText","swapLines","trainCommit","twoOf","walkNow","weekTop","wirePage","wireRecovery","wireTalk"],
 "parts":{
- "reads":["readLog","trainFacts","C_MG","trainFindings","loadList","isLiftW","isRide","toughRide","strainSigns","NM","usual","nightState","bwTrend","cardLog"],
+ "reads":["readLog","trainFacts","C_MG","trainFindings","loadList","isLiftW","isRide","toughRide","strainSigns","NM","usual","nightState","bwTrend","cardLog","sized"],
  "strength":["maxOf","cLoad","cRound","cStep","stepOf","loadable","readLog"],
  "swing":["settle","readLog","repsLeft","EFF_RPE","EFFORTS","awayCut"],
  "answers":["C_GOALS","C_EXP","C_SORE","aches","C_GAIN","C_STEPS","C_MORE","goalSheet","goalCheck","targetsFor","daysPick","fitsKit","toldFacts","goalNow","monthsTo","trainPlan","C_LIKE","likeOf","C_LEAN","cardLog","cardDays"],
  "plan":["trainPlan","C_SLOT","C_POOL","C_MINOR","C_DAYS","LEG_A","C_SPLITS","C_REC","C_BASE","C_BIG6","splitsFor","splitPick","splitOf","cSlotOf","insteadOf","FUN","funMax","funDay","isLegs","BIG","bigOf","loadOf","freshWork","tooSoon","repeats","weekGaps","bestStart","rideFit","perRound","backOK","roundLen","trainDates","C_LIKE","likeOf","toolOf","C_LATER"],
  "reps":["trainPlan","C_REPS","C_POOL","C_SLOT","cRawMins","usualSets"],
+ "volume":["trainPlan"],
  "loads":["trainPlan","cLoad","cRound","cStep","pairDb","stepOf","loadable","C_FROM","mainBests","withLoads","newSay"],
  "cardio":["C_CARD","cardLog","cardPick","rideFit","rideItem","walkLevel","walkItem","afterWalk","afterMins","cardOf","cardEx","sameSay"],
  "sets":["restAdvice","lighterBy","heavierBy"],
@@ -627,7 +653,7 @@ footer{background:var(--sky);color:var(--pk);padding:32px 0 48px}footer a{color:
  "C_FELT":"jmeon65jvf",
  "C_FROM":"jjr4qsjq49",
  "C_GAIN":"15ybf9d5ftu",
- "C_GOALS":"23idpvm7hwd",
+ "C_GOALS":"5mmwd50bau",
  "C_LATER":"1nwfdl43wjd",
  "C_LEAN":"1m2tzoxl2us",
  "C_LIKE":"1wydxiwsepc",
@@ -660,7 +686,7 @@ footer{background:var(--sky);color:var(--pk);padding:32px 0 48px}footer a{color:
  "awayAt":"10ekbw82fx",
  "awayCut":"19yqbrcv1ds",
  "backIn":"44ve5lp5b5",
- "backOK":"4kmzjw8c3u",
+ "backOK":"1jjrtu8macy",
  "bestStart":"1kzvqrjhepe",
  "bigOf":"5q7vne11uh",
  "blockReview":"295bgo7qbyk",
@@ -676,9 +702,9 @@ footer{background:var(--sky);color:var(--pk);padding:32px 0 48px}footer a{color:
  "cardEx":"2aqqdr29dw5",
  "cardLog":"ldtdv7etc",
  "cardOf":"1mw62ln9q1c",
- "cardPick":"1ngyus5xntl",
- "checkIn":"tpatlkjtlg",
- "coachFix":"1t28n7hsgir",
+ "cardPick":"87o41anqn3",
+ "checkIn":"191pccj6a97",
+ "coachFix":"1mk68a57utw",
  "coachMissed":"1jg9t6vcjb1",
  "coachReact":"swph7qmotq",
  "coachRead":"q58l1kbmhl",
@@ -688,7 +714,7 @@ footer{background:var(--sky);color:var(--pk);padding:32px 0 48px}footer a{color:
  "countsFor":"16nk1lvod2r",
  "dayClash":"162fym8xigy",
  "dayRun":"pvxyabbzm0",
- "daysPick":"mzhs6qzjzl",
+ "daysPick":"1cw1yi1sx70",
  "dropDay":"s9g9b43z1s",
  "earned":"ls28ifvyd5",
  "easeCard":"18vsseouqrv",
@@ -703,7 +729,7 @@ footer{background:var(--sky);color:var(--pk);padding:32px 0 48px}footer a{color:
  "funW":"1woeumz3i6",
  "goalCheck":"1rpzobiveaf",
  "goalNow":"7tif8ot6zu",
- "goalSheet":"1regfrcaiq6",
+ "goalSheet":"1li3evshu4e",
  "heavierBy":"1079qm64utn",
  "insteadOf":"i1bugucdoo",
  "isLegs":"l3t1h0n28k",
@@ -716,8 +742,8 @@ footer{background:var(--sky);color:var(--pk);padding:32px 0 48px}footer a{color:
  "layPlan":"238f6iqvsez",
  "liftCall":"1370zp7bjx2",
  "liftRead":"7595j1x54i",
- "lightSay":"25cs7mehxxy",
- "lighter":"x13slmzld8",
+ "lightSay":"1j0alb3vkwu",
+ "lighter":"2ed50wg8cju",
  "lighterBy":"2byq0yjws9l",
  "likeOf":"hoo34lrlnr",
  "loadList":"15iuxka0jwj",
@@ -734,7 +760,7 @@ footer{background:var(--sky);color:var(--pk);padding:32px 0 48px}footer a{color:
  "ownCalls":"2eionfjzz79",
  "packSmall":"o1daaoqvjd",
  "pairDb":"12pdt3fsn1q",
- "perRound":"1chwykenvb5",
+ "perRound":"18apl6z9d89",
  "planFix":"1yrfrebpei9",
  "putLift":"1hyhpcay8mf",
  "readLog":"uxvf856ykq",
@@ -746,9 +772,10 @@ footer{background:var(--sky);color:var(--pk);padding:32px 0 48px}footer a{color:
  "rideFit":"2f701c03jnc",
  "rideItem":"d2bksca1ar",
  "rideNotes":"1yabvtalea8",
- "roundLen":"25gfqieme90",
+ "roundLen":"22r56kf340s",
  "sameSay":"2306gu4sybk",
  "settle":"mgq41ytxrp",
+ "sized":"1au2vhbo50r",
  "slidePlan":"vv4f9shros",
  "slideTo":"1oo5chtwv9l",
  "splitOf":"1w4gvjjy92c",
@@ -756,13 +783,13 @@ footer{background:var(--sky);color:var(--pk);padding:32px 0 48px}footer a{color:
  "splitsFor":"16pzg0m3v5v",
  "stepOf":"d3cifv16nk",
  "strainSigns":"ap8vjvjmzp",
- "swapCalls":"1dlisny7aq1",
+ "swapCalls":"mcw233sdh",
  "swapItem":"gk1bylfff4",
  "swapRead":"13582qva9g9",
  "swapsIn":"76f3aqzc6o",
  "swapsOnly":"18gvhe2odme",
  "targetsFor":"1z3izgfo4fl",
- "tellSay":"mqnjlqqz91",
+ "tellSay":"1d1p357yaui",
  "tickRides":"1yxt6o5a8qd",
  "toldFacts":"1dluiyz2nw6",
  "tooSoon":"fs5wo241ir",
@@ -771,7 +798,7 @@ footer{background:var(--sky);color:var(--pk);padding:32px 0 48px}footer a{color:
  "trainDates":"1yqjrldokhp",
  "trainFacts":"3gcwd7y7qd",
  "trainFindings":"2ezbumvrdmu",
- "trainPlan":"n1zwzsus67",
+ "trainPlan":"2emudt5qz6p",
  "usual":"ivrd4y3x3t",
  "usualSets":"95kc2wlv7q",
  "walkItem":"dtpr6uy5r8",
@@ -844,7 +871,7 @@ const ask=(m,r,l)=>{ let w=near(m/(1+(r+l)/30)); if(w>X.step&&30*(m/w-1)<r+.9) w
 const block=m=>{ const [role,S]=plan(), W=S.map(([s,r,l])=>r==='AMRAP'?[s,r,near(m*.85)]:[s,+r,ask(m,+r,l)]); if(role!=='heavy') for(const i of [1,2]){ const p=W[i-1], x=W[i]; if(x[2]<=p[2]&&x[1]<=p[1]&&p[1]<15){ x[2]=p[2]; x[1]=p[1]+(30*(m/p[2]-1)>=p[1]+2?1:0); } } return W; };
 const T3=$('calc'), F=['tw','tr','tl'].map($), val=f=>{ const v=parseFloat(f.value); return Number.isFinite(v)?Math.min(+f.max,Math.max(+f.min,v)):null; };
 const work=()=>{ const [w,r,l]=F.map(val); if([w,r,l].includes(null)) return; const m=maxOf(w,Math.min(12,r),r>12?0:l); $('tm').textContent=`${Math.round(m)} ${U}`; $('tp').innerHTML=block(m).map(([s,n,x])=>`<td><b>${fw(x)}</b><small>${n==='AMRAP'?'Test set':`${s}×${n}`}</small></td>`).join(''); };
-const start=()=>{ const l=mine&&X.last?X.last:[X.p[2],parseInt(X.p[1]),2.5]; F.forEach((f,i)=>{ f.value=f.dataset.was=l[i]; }); F[0].min=X.step; $('from').textContent=mine&&X.last?` It starts with your best ${X.nm} set from ${l[3]}.`:''; $('tc').textContent=`${mine&&X.sch?X.sch[0]==='heavy'?'On your heavy day':'In your plan':{muscle:'To build muscle',fit:'To stay fit'}[P.goal]||'To get stronger'}, a four-week block from that max would be`; work(); };
+const start=()=>{ const l=mine&&X.last?X.last:[X.p[2],parseInt(X.p[1]),2.5]; F.forEach((f,i)=>{ f.value=f.dataset.was=l[i]; }); F[0].min=X.step; $('from').textContent=mine&&X.last?` It starts with your best ${X.nm} set from ${l[3]}.`:''; $('tc').textContent=`${mine&&X.sch?X.sch[0]==='heavy'?'On your heavy day':'In your plan':{muscle:'To build muscle',both:'For muscle and strength',fit:'To stay fit'}[P.goal]||'To get stronger'}, a four-week block from that max would be`; work(); };
 T3.addEventListener('input',work); T3.addEventListener('change',e=>{ const v=val(e.target); e.target.value=v??e.target.dataset.was; work(); });
 T3.addEventListener('click',e=>{ const d=+e.target.dataset?.d, f=e.target.closest('div')?.querySelector('input'); if(!d||!f) return; const v=(val(f)??+f.dataset.was)+d*(f===F[0]?X.step:1); f.value=+Math.min(+f.max,Math.max(+f.min,v)).toFixed(2); work(); });
 every('[data-u]').forEach(e=>e.textContent=U); $('steps').textContent=U==='kg'?'2.5 kg, or 5 kg for a pair of dumbbells':'5 lb, or 10 lb for a pair of dumbbells';
@@ -869,7 +896,7 @@ use(0); let width=innerWidth; addEventListener('resize',()=>{ if(innerWidth!==wi
 const WEEK='Sunday Monday Tuesday Wednesday Thursday Friday Saturday'.split(' '), DAYS={2:'full body, twice',3:'full body, three times',4:'upper and lower, twice',5:'upper, lower, push, pull, legs',6:'push, pull, legs, twice'}, strip=(t,n,cell,top='',say='')=>`<li><p>${t}</p><div class="days" style="--n:${n}" ${say?`role="img" aria-label="${esc(say)}"`:'aria-hidden="true"'}>${[...top].map(d=>`<small>${d}</small>`).join('')}${Array.from({length:n},(_,d)=>(cell(d)||[['','']]).map(([name,kind],k)=>`<i class="${kind}" style="grid-area:${k+(top?2:1)}/${d+1}">${esc(name).replace(' ','<br>')}</i>`).join('')).join('')}</div></li>`;
 $('strips').innerHTML=Object.entries(DAYS).map(([n,t])=>{ const at=Object.fromEntries(N.weeks[n].d); return strip(`<b>${n} days:</b> ${t}`,7,d=>at[d]&&[[at[d].replace(/ (body )?[A-C]$/,''),/Full/.test(at[d])?'f':/Lower|Legs/.test(at[d])?'l':'u']]); }).join('');
 const left=n=>n%1?`${n-.5}–${n+.5} left`:`${n} left`, rest=s=>`Rest ${s<90?`${s} seconds`:`${+(s/60).toFixed(2)} min`}`, HEAD=$('all').querySelector('thead').outerHTML, box=rows=>`<div class="box"><table>${HEAD}<tbody>${rows}</tbody></table></div>`, four=(t,s,w)=>`<tr><th colspan="4" scope="colgroup">${t}${s?`<small>${s}</small>`:''}</th></tr><tr>${w.map(([a,...b])=>`<td><b>${a}</b>${b.map(x=>`<small>${x}</small>`).join('')}</td>`).join('')}</tr>`, group=(t,s,w)=>four(t,s,w.map(([n,r,l])=>r==='AMRAP'?['Test','1 left']:[`${n}×${r}`,left(l)]));
-const SCH=[['strength','Get stronger','main lifts'],['heavy','One lift','heavy day'],['vol','One lift','volume day'],['muscle','Build muscle','main lifts'],['fit','Stay fit','main lifts'],['second','Second lifts',`${N.schemes.secondSize.w[0].slice(0,2).join('×')} if the goal is muscle`],['small','Small lifts','the same weight each week']];
+const SCH=[['strength','Get stronger','main lifts'],['strengthLight','Get stronger','main lifts the second time'],['heavy','One lift','heavy day'],['vol','One lift','volume day'],['both','Muscle and strength','main lifts, first time'],['bothLight','Muscle and strength','main lifts, second time'],['muscle','Build muscle','main lifts'],['fit','Stay fit','main lifts'],['second','Second lifts','if you want to get stronger'],['secondBoth','Second lifts','for muscle and strength, 10 to 12 reps the second time'],['secondSize','Second lifts','if you want muscle'],['small','Small lifts','the same weight each week']];
 $('schemes').innerHTML=SCH.map(([k,a,b])=>group(`${a}, ${b}`,rest(N.schemes[k].rest),N.schemes[k].w)).join('');
 
 // What's theirs in the parts that don't depend on the lift: their answers, week, lifts, and sets and reps
