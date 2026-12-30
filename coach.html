@@ -206,6 +206,7 @@ footer{background:var(--sky);color:var(--pk);padding:32px 0 48px}footer a{color:
       <div><dt>How the workout felt</dt><dd>Your rating, and what got in the way, decide whether a short day counts.</dd></div>
       <div><dt>Six months of lifting</dt><dd>What you do most becomes your main lifts. Pressing is compared with pulling.</dd></div>
       <div><dt>Eight weeks of lifting</dt><dd>How often you train, and which muscles get under 4 sets a week.</dd></div>
+      <div><dt>Six months of sets</dt><dd>How many sets you usually do of each lift, from your last six days with it. Days when Coach only asked for two don’t count, and neither do days you cut short for a reason.</dd></div>
       <div><dt>Cardio</dt><dd>A long or hard ride, run, hike, stair or incline session can push leg day back a day. If you’ve told Coach what cardio you do, so can leg-heavy sports such as snowboarding or soccer, and any cardio you added yourself. Cardio from the last eight weeks also shapes what cardio it suggests, and how steep your walks start.</dd></div>
       <div><dt>Your nights</dt><dd>Sleep, heart rate, breathing, temperature and blood oxygen can ease a day, but never make it harder.</dd></div>
       <div><dt>Your gym</dt><dd>Equipment you marked broken is skipped. If you said free weights or machines, the ones on your gym’s equipment list go first.</dd></div>
@@ -274,7 +275,7 @@ footer{background:var(--sky);color:var(--pk);padding:32px 0 48px}footer a{color:
       <div><dt data-a="sore">Sore spots</dt><dd>Gentler lifts, or sets of at least 6 with 3 reps left. No test.</dd></div>
       <div><dt data-a="days">Days and time</dt><dd>How the week is split, and how many lifts fit.</dd></div>
       <div><dt data-a="more">More of something</dt><dd>One more set of the smaller lifts that train it. They’re also cut last.</dd></div>
-      <div><dt data-a="style">Style</dt><dd>“Fewer, harder sets” means two of each smaller lift, close to your limit. “Steady” means fewer sets, none of them to the limit.</dd></div>
+      <div><dt data-a="style">Style</dt><dd>“Fewer, harder sets” means two of most smaller lifts, close to your limit. On a five-day plan, push, pull and legs days still get three where there’s time. “Steady” means fewer sets, none of them to the limit.</dd></div>
       <div><dt data-a="bw">Body weight</dt><dd>If you want it to come down, Coach stops offering extra sets.</dd></div>
     </dl>
   </div>
@@ -316,6 +317,8 @@ footer{background:var(--sky);color:var(--pk);padding:32px 0 48px}footer a{color:
       <li>In weeks 2 and 3, the last set on small machine and cable lifts goes until you can’t do another good rep.</li>
       <li>Beginners skip both of those. If strength is the goal, their main lifts go 8, 8, 6 and 6 reps.</li>
       <li>On five days a week, upper and lower are heavy, and push, pull and legs are lighter, at about 10 to 12 reps. That’s not for beginners, or for staying fit.</li>
+      <li>Those push, pull and legs days get at least 3 sets of each lift whenever your time allows, whichever style you picked. If you said you’re worn out, they don’t.</li>
+      <li>If your log shows you usually do more sets of a lift than the plan has, it gets one more in weeks 1 to 3, if there’s time. It’s never more than one extra a block. Coach skips this if you’re new, worn out, just back from time off, or picked “Steady,” and for a sore spot or your one-lift goal.</li>
     </ul>
     <h3>The time</h3>
     <p>Each set counts as its rest plus 45 seconds, and each main lift adds 4 minutes to warm up. If that’s too long, the smallest lifts go first, then sets. Main lifts are the last to go.</p>
@@ -512,6 +515,7 @@ footer{background:var(--sky);color:var(--pk);padding:32px 0 48px}footer a{color:
   <div><h2>What’s changed</h2><p class="lead">When a rule changes, this page changes in the same update. It also compares itself with the app each time you open it, and says at the top if a part is out of date.</p></div>
   <div class="body">
     <ul class="log" id="log">
+      <li data-build="2026-12-30.5">Push, pull and legs days get at least 3 sets of each lift when there’s time, and lifts you usually do more sets of get one more.<small>Build 2026-12-30.5</small></li>
       <li data-build="2026-12-30.3">Add a lift to a planned workout, and Coach suggests ones that fit it.<small>Build 2026-12-30.3</small></li>
       <li data-build="2026-12-29.25">Pick a different workout for a planned day, and Coach fits its own around it.<small>Build 2026-12-29.25</small></li>
       <li data-build="2026-12-29.22">Move a workout to another day and Coach fits the others around it. You can rename workouts too.<small>Build 2026-12-29.22</small></li>
@@ -586,9 +590,9 @@ footer{background:var(--sky);color:var(--pk);padding:32px 0 48px}footer a{color:
 <!-- Which code each part describes, and what that code looked like when the part was last checked. tools/coach_doc.mjs writes and checks this. -->
 <script type="application/json" id="coachMap">
 {
-"build":"2026-12-30.3",
+"build":"2026-12-30.5",
 "date":"2026-12-30",
-"news":"1qialbf7ru1",
+"news":"16yq5wxcx0z",
 "also":["pairDb","stepOf","loadable","NM","usual","nightState","EFFORTS"],
 "skip":["C_FEELS","C_NAME","C_RANK","FUN_KIT","L_BANDS","PLATES","RPES","SLED","addPart","aimSay","bestReps","big2","cBody","cMg","cType","cap1","cardFind","cardKinds","cardWord","cardioAll","cardioBlock","cardioDays","cardioSheet","closeStrip","coName","coachCard","coachFor","coachGap","coachHTML","coachLeft","coachNote","coachPage","coachSay","distText","dlHTML","drawAdvice","earnedSay","emptyOf","escRx","estOf","exMenu","factsKept","fixLeft","fixWhy","footed","freeName","funWhy","goCoach","goalCard","goalLine","goalPace","guidePlan","healthPick","healthSheet","isFun","itemKind","itemsOf","keepWas","kitFits","lap","liftGap","liftName","liftTape","loadChart","loadNote","loadText","logMark","mainsOf","markFor","minText","nightStrip","noLift","oldOrder","openRead","pickExercise","planLeft","planSheet","planTitle","planWhy","plateCls","plateLift","plateSheet","plateStrip","platesFor","platesForLift","readHTML","readNote","readPane","readSheet","recoveryBlock","renderCoach","repairPlan","repeatWorkout","rideWhy","routineFrom","sameGoal","schedGym","seName","setItem","setRest","setSheet","sortHealth","spanText","speedText","swapLines","trainCommit","twoOf","walkNow","weekTop","wirePage","wireRecovery","wireTalk"],
 "parts":{
@@ -597,7 +601,7 @@ footer{background:var(--sky);color:var(--pk);padding:32px 0 48px}footer a{color:
  "swing":["settle","readLog","repsLeft","EFF_RPE","EFFORTS","awayCut"],
  "answers":["C_GOALS","C_EXP","C_SORE","aches","C_GAIN","C_STEPS","C_MORE","goalSheet","goalCheck","targetsFor","daysPick","fitsKit","toldFacts","goalNow","monthsTo","trainPlan","C_LIKE","likeOf","C_LEAN","cardLog","cardDays"],
  "plan":["trainPlan","C_SLOT","C_POOL","C_MINOR","C_DAYS","LEG_A","C_SPLITS","C_REC","C_BASE","C_BIG6","splitsFor","splitPick","splitOf","cSlotOf","insteadOf","FUN","funMax","funDay","isLegs","BIG","bigOf","loadOf","freshWork","tooSoon","repeats","weekGaps","bestStart","rideFit","perRound","backOK","roundLen","trainDates","C_LIKE","likeOf","toolOf","C_LATER"],
- "reps":["trainPlan","C_REPS","C_POOL","C_SLOT","cRawMins"],
+ "reps":["trainPlan","C_REPS","C_POOL","C_SLOT","cRawMins","usualSets"],
  "loads":["trainPlan","cLoad","cRound","cStep","pairDb","stepOf","loadable","C_FROM","mainBests","withLoads","newSay"],
  "cardio":["C_CARD","cardLog","cardPick","rideFit","rideItem","walkLevel","walkItem","afterWalk","afterMins","cardOf","cardEx","sameSay"],
  "sets":["restAdvice","lighterBy","heavierBy"],
@@ -697,7 +701,7 @@ footer{background:var(--sky);color:var(--pk);padding:32px 0 48px}footer a{color:
  "funW":"1woeumz3i6",
  "goalCheck":"1rpzobiveaf",
  "goalNow":"7tif8ot6zu",
- "goalSheet":"172ww27tuj1",
+ "goalSheet":"1regfrcaiq6",
  "heavierBy":"1079qm64utn",
  "insteadOf":"i1bugucdoo",
  "isLegs":"l3t1h0n28k",
@@ -731,7 +735,7 @@ footer{background:var(--sky);color:var(--pk);padding:32px 0 48px}footer a{color:
  "perRound":"1chwykenvb5",
  "planFix":"1yrfrebpei9",
  "putLift":"1hyhpcay8mf",
- "readLog":"1bemlfqmjhu",
+ "readLog":"uxvf856ykq",
  "readsBefore":"6ii6krmv1p",
  "readyFacts":"15x8xq1bcks",
  "repeats":"1rjncgcip90",
@@ -765,8 +769,9 @@ footer{background:var(--sky);color:var(--pk);padding:32px 0 48px}footer a{color:
  "trainDates":"1yqjrldokhp",
  "trainFacts":"3gcwd7y7qd",
  "trainFindings":"2ezbumvrdmu",
- "trainPlan":"14v82y3bopb",
+ "trainPlan":"n1zwzsus67",
  "usual":"ivrd4y3x3t",
+ "usualSets":"95kc2wlv7q",
  "walkItem":"dtpr6uy5r8",
  "walkLevel":"etb2m93mse",
  "walkShift":"1h7cqij006v",
