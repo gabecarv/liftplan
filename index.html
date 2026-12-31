@@ -555,7 +555,7 @@ pre.ics{font-family:var(--mono);font-size:11px;background:var(--card);border-rad
 .setgrid.cdg{gap:6px 10px}
 .cdt{margin:12px 0 4px}.cdt .big{margin-top:0}.cdn{display:flex;align-items:baseline;justify-content:center;gap:10px;flex-wrap:wrap;text-align:center}.cdn b{font-size:54px;font-weight:700;line-height:1.05;letter-spacing:-.03em;font-variant-numeric:tabular-nums}.cdn span{font-size:16px;color:var(--sec);font-variant-numeric:tabular-nums}.cdt.held .cdn b{color:var(--sec)}
 .cdb{height:8px;border-radius:4px;background:var(--fill);overflow:hidden;margin:8px 0 14px}.cdb i{display:block;height:100%;width:0;border-radius:4px;background:var(--tint);transition:width .5s linear}.cdt.over .cdb i{background:var(--green)}
-.cda{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:12px}[data-btn][data-btn] .cda .big{margin-top:0;min-height:46px;padding:0 4px;font-size:16px;font-weight:650}.cdz{display:grid;grid-template-columns:1fr 1fr;gap:12px}.cdz .big{padding-left:8px;padding-right:8px}
+.cda{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}[data-btn][data-btn] .cda .big{margin-top:0;min-height:46px;padding:0 2px;font-size:15.5px;font-weight:650;white-space:nowrap}@media (max-width:359px){[data-btn][data-btn] .cda .big{font-size:14px}}.cdz{display:grid;grid-template-columns:1fr 1fr;gap:12px}.cdz .big{padding-left:8px;padding-right:8px}
 .cdmo{height:min(176px,24vh)} .cdmo .lifter{display:block;width:100%;height:100%} @media (max-height:480px){.cdmo{display:none}}
 .cdhow{display:flex;flex-direction:column;gap:14px}.cdhow .numin{padding:4px 0 0}.cdlast{text-align:center;font-size:15px;color:var(--sec)}
 @media (prefers-reduced-motion: reduce){.cdb i{transition:none}}
@@ -5724,7 +5724,7 @@ const cdLabel=x=>x.secs?`Start ${fi(x.secs/60)} min`:'Start timer';
 const cdGoal=(p,g)=>{ const x=g[0], n=g.length===1&&(x.run?x.secs:x.ran?.goal); return !n?p:p.steps?.length===1?{...p,steps:[{...p.steps[0],secs:n}]}:p.steps?.length?p:{...p,sets:1,reps:`${fi(n/60)} min`}; };
 /** The timer is for one stretch of time. A walk with several inclines keeps its steps. */
 const cdOne=(w,x)=>!isTread(DB.exercises[x.ex])||w.sets.filter(y=>y.order===x.order).length===1;
-const cdTimer=x=>x.run?`<div class="cdt ${x.run.from?'':'held'}"><div class="cdn"><b class="cdclk" role="timer">${clock(cdSecs(x))}</b><span class="cdof"></span></div><div class="cdb"><i></i></div>${x.secs?`<div class="cda" role="group" aria-label="Change the time">${[-5,5,10].map(m=>`<button class="big gray" data-cda="${x.id}" data-m="${m}" aria-label="${m<0?'Take off':'Add'} ${Math.abs(m)} minutes">${m<0?'−':'+'}${Math.abs(m)} min</button>`).join('')}</div>`:''}<div class="cdz"><button class="big gray" data-cdp="${x.id}">${x.run.from?'Pause':'Resume'}</button><button class="big" data-cdd="${x.id}">Done</button></div></div>`:`<div class="cdt"><button class="big go" data-cdp="${x.id}">${cdLabel(x)}</button></div>`;
+const cdTimer=x=>x.run?`<div class="cdt ${x.run.from?'':'held'}"><div class="cdn"><b class="cdclk" role="timer">${clock(cdSecs(x))}</b><span class="cdof"></span></div><div class="cdb"><i></i></div>${x.secs?`<div class="cda" role="group" aria-label="Change the time">${[-5,1,5,10].map(m=>`<button class="big gray" data-cda="${x.id}" data-m="${m}" aria-label="${m<0?'Take off':'Add'} ${nOf(Math.abs(m),'minute')}">${m<0?'−':'+'}${Math.abs(m)} min</button>`).join('')}</div>`:''}<div class="cdz"><button class="big gray" data-cdp="${x.id}">${x.run.from?'Pause':'Resume'}</button><button class="big" data-cdd="${x.id}">Done</button></div></div>`:`<div class="cdt"><button class="big go" data-cdp="${x.id}">${cdLabel(x)}</button></div>`;
 function cdSecs(x){ return x.run?x.run.had+(x.run.from?Math.max(0,(Date.now()-x.run.from)/1000):0):0; }
 /** Start, pause or go on. Only one runs at a time. */
 function cdToggle(x){ const w=liveW(); if(!x||x.done||!w) return; document.activeElement?.blur?.(); unlockSound(); const hold=y=>{ y.run.had=cdSecs(y); y.run.from=0; }; if(x.run?.from) hold(x); else { w.sets.forEach(y=>{ if(y!==x&&y.run?.from) hold(y); }); x.run={...(x.run||{had:0}),from:Date.now()}; setRest(0); } pushSoon(); save(); render(); }
@@ -7908,7 +7908,7 @@ function tourSteps(k){ const board=SHAPE.two||SHAPE.tall; if(k==='sets') return 
   ctime:[
     {t:'Tap Start',s:'There are no sets. Change the minutes first if you want a different time.',at:'.cdt .big',on:()=>tourWorkout([cdItem(findOrCreateEx('Cycling').id,30)])},
     {t:'Pause any time',s:'A bell rings when your time is up, and the clock keeps going until you stop.',at:'.cdt',on:()=>cdToggle(liveW().sets[0])},
-    {t:'Add more time',s:'Feeling good? Tap +5 or +10 and your goal moves. It works after the bell too.',at:'.cda'},
+    {t:'Add more time',s:'Feeling good? Tap +1, +5 or +10 and your goal moves. It works after the bell too.',at:'.cda'},
     {t:'Tap Done',s:'Your real time is saved, even if you stop early or go over. Add the distance if you like.',at:'.cdz [data-cdd]'}],
   walk:[
     {t:'Tap Start',s:'It’s on every screen.',at:'.tabbar .center',tap:1,on:()=>tourGo('today')},
