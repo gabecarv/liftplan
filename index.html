@@ -3803,7 +3803,7 @@ function nearWord(a,b){ const k=a.length>7?2:1; if(Math.abs(a.length-b.length)>k
 /** The lifts that fit what's typed: names that start with it, then names with it anywhere, then the rest. Everything, when nothing is typed. more: other words to look in for a lift, like the equipment it needs. */
 function lookUp(list,q,more){ let t=plain(q); for(const [r,to] of SAYS2) t=t.replace(r,to); const W=t.split(' ').filter(Boolean); if(!W.length) return list;
   const one=w=>w.length>2&&/s$/.test(w)&&!/ss$/.test(w)?[w,/(ch|sh|x|ss)es$/.test(w)?w.slice(0,-2):w.slice(0,-1)]:[w], forms=w=>SAYS[w]?SAYS[w].split('|'):one(w), last=/\s$/.test(q)?-1:W.length-1, has=(s,w,i)=>w.length>3?s.includes(w):w.length>1||i===last?s.includes(' '+w):(s+' ').includes(` ${w} `); // the last word may be half typed
-  const run=F=>{ const A=[], B=[], first=[]; list.forEach(e=>{ const o=lookIn(e), all=more?`${o.all} ${plain(more(e))}`:o.all; let name=true; for(let i=0;i<F.length;i++){ if(F[i].some(w=>has(o.n,w,i)||(w.length>3&&o.one.includes(' '+w.replace(/ /g,''))))) continue; if(!F[i].some(w=>has(all,w,i))) return; name=false; } (!name?B:F[0].some(w=>o.n.startsWith(' '+w))?first:A).push(e); }); return [...first,...A,...B]; };
+  const run=F=>{ const A=[], B=[], first=[]; list.forEach(e=>{ const o=lookIn(e), all=more?`${o.all} ${plain(more(e))}`:o.all; let name=true; for(let i=0;i<F.length;i++){ if(F[i].some(w=>has(o.n,w,i)||(w.length>3&&o.one.includes(' '+w.replace(/ /g,''))))) continue; if(!F[i].some(w=>has(all,w,i))) return; name=false; } (!name?B:F[0].some(w=>o.n.startsWith(' '+w)||w.length>3&&o.one.startsWith(' '+w.replace(/ /g,'')))?first:A).push(e); }); return [...first,...A,...B]; };
   const hit=run(W.map(forms)); if(hit.length||!W.some(w=>w.length>3)) return hit;
   const V=[...new Set(list.flatMap(e=>lookIn(e).all.split(' ')))].filter(v=>v.length>3); return run(W.map(w=>w.length<4?forms(w):[...forms(w),...V.filter(v=>one(w).some(x=>nearWord(x,v)))])); }
 /** Whether a lift by this name is already here, whatever the spacing, the plural or the equipment after it. */
@@ -7979,7 +7979,7 @@ function tourSteps(k){ const board=SHAPE.two||SHAPE.tall; if(k==='sets') return 
   mus:[
     {t:'Do lifts in any order',s:'If a rack is busy, skip ahead. When you finish, the workout is listed in the order you really did it.',at:['#view .inset','#view'],on:()=>{ STATE.progV='sum'; tourGo('trends'); }},
     {t:'Strength by muscle',s:'How much each muscle’s lifts have moved. Tap one to see which lifts and by how much.',at:['#tMus','#view'],on:()=>{ STATE.progV='str'; tourGo('trends'); document.getElementById('tMus')?.scrollIntoView({block:'center'}); }},
-    {t:'Tired days don’t count against you',s:'When a lift came later than usual, that day is left out of the muscle numbers and gets a hollow dot on this chart.',at:['#tProg','#view'],on:()=>{ document.getElementById('main').scrollTop=0; }}],
+    {t:'Tired days don’t count',s:'When a lift came later than usual, that day is left out of the muscle numbers and gets a hollow dot on this chart.',at:['#tProg','#view'],on:()=>{ document.getElementById('main').scrollTop=0; }}],
   prog:[
     {t:'Open Progress',s:'It fills in as you log workouts.',at:'.tabbar [data-tab=trends]',tap:1,on:()=>tourGo('today')},
     {t:'The short version',s:'Strength, cardio, recovery and body, each on its own line. Tap one for more.',at:['#view .inset','#view'],on:()=>tourGo('trends')},
