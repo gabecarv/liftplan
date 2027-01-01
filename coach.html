@@ -487,7 +487,7 @@ footer{background:var(--sky);color:var(--pk);padding:32px 0 48px}footer a{color:
       <div><dt>You swap in another workout</dt><dd>Tap a planned workout’s name and pick another. If that one was planned too, the two trade days. If it’s one of your routines, it takes the day, and Coach looks for another day for its own workout. If none fits, both stay on that day until you finish one.</dd></div>
       <div><dt>You do your own workout</dt><dd>If it covers at least half of a planned one’s big lifts, it counts as that one. Lifts outside the plan can raise a weight, never lower it.</dd></div>
       <div><dt>You skip a big lift</dt><dd>Your next workout with that movement gets one more set.</dd></div>
-      <div><dt>You add a lift</dt><dd>Tap Add an exercise on a planned workout. Coach suggests up to three small lifts. It starts with what your week has least of, then what backs up your goal and that day’s main lifts. It leaves out sore spots, and muscles you train the day before or after unless that day already works them. The lift gets the same sets, reps and effort as the other small lifts that week. You can add it once, or to every workout like it until the block ends. The next block’s lifts are picked fresh.</dd></div>
+      <div><dt>You add a lift</dt><dd>Tap Add an exercise on a planned workout. Coach suggests up to three small lifts that fit the day: chest, triceps and shoulders with presses, biceps, grip and rear shoulders with rows and pull-ups, and legs and core on leg days. If nothing fits, it offers core work. What your week has least of comes first, then what backs up your goal and that day’s main lifts. Up to two lifts for other muscles your week is short on go in their own group below. It leaves out sore spots, and muscles you train the day before or after unless that day already works them. The lift gets the same sets, reps and effort as the other small lifts that week. You can add it once, or to every workout like it until the block ends. The next block’s lifts are picked fresh.</dd></div>
       <div><dt>You edit a planned workout</dt><dd>Tap Edit on it to change the sets, reps, weight or order, or to swap or remove a lift. Each set can have its own reps and weight. Only that workout changes. If it’s your next one, the Coach page says what changed and why, and you can put it back as planned.</dd></div>
       <div><dt>You swap a lift</dt><dd>It counts, and Coach asks whether to keep the new one. The lift your goal is about always stays.</dd></div>
       <div><dt>Your gym doesn’t have a machine</dt><dd>On the gym’s page, tap the machine and say it’s not here. When you train there, Coach puts the closest lift that gym can do in its place, at a weight from your own log or a starting guess. It says what it swapped, and you can put it back. The plan itself keeps the first lift, for gyms that have it. If nothing is close, the lift stays and you can swap it yourself.</dd></div>
@@ -540,6 +540,7 @@ footer{background:var(--sky);color:var(--pk);padding:32px 0 48px}footer a{color:
   <div><h2>What’s changed</h2><p class="lead">When a rule changes, this page changes in the same update. It also compares itself with the app each time you open it, and says at the top if a part is out of date.</p></div>
   <div class="body">
     <ul class="log" id="log">
+      <li data-build="2027-01-01.6">When you add a lift to a planned workout, the first picks now fit the day, so Legs starts with leg and core lifts. Lifts that only fill a gap in your week, like lateral raises on a leg day, are in their own group below.<small>Build 2027-01-01.6</small></li>
       <li data-build="2027-01-01.2">When you’re run down and the week gets lighter, the big lifts on push, pull and legs days now keep their sets and weight. Before, every lift on those days dropped to 2 sets. The Coach page also says what changed in your next workout, and why. And when you edit a planned lift, each set can have its own reps and weight.<small>Build 2027-01-01.2</small></li>
       <li data-build="2027-01-01.1">Say what a gym doesn’t have, and Coach swaps those lifts whenever you train there. The plan stays the same for your other gyms.<small>Build 2027-01-01.1</small></li>
       <li data-build="2026-12-30.12">Warm-ups, lighter suggestions and first guesses never go below the bar you really use. A curl bar now has its own weight, and any bar can be set in kg or lb.<small>Build 2026-12-30.12</small></li>
@@ -623,9 +624,9 @@ footer{background:var(--sky);color:var(--pk);padding:32px 0 48px}footer a{color:
 <!-- Which code each part describes, and what that code looked like when the part was last checked. tools/coach_doc.mjs writes and checks this. -->
 <script type="application/json" id="coachMap">
 {
-"build":"2027-01-01.2",
+"build":"2027-01-01.6",
 "date":"2027-01-01",
-"news":"zvo4jg54sb",
+"news":"zbk3tpag4p",
 "also":["pairDb","stepOf","loadable","NM","usual","nightState","EFFORTS"],
 "skip":["C_FEELS","C_RANK","FUN_KIT","L_BANDS","PLATES","RPES","SLED","addPart","aimSay","bestReps","big2","cBody","cMg","cName","cType","cap1","cardFind","cardKinds","cardWord","cardioAll","cardioBlock","cardioDays","cardioSheet","closeStrip","coName","coachCard","coachFor","coachGap","coachHTML","coachLeft","coachNote","coachPage","coachSay","distText","dlHTML","drawAdvice","earnedSay","emptyOf","escRx","estOf","exMenu","factsKept","fixLeft","fixWhy","footed","freeName","funWhy","goCoach","goalCard","goalLine","goalPace","guidePlan","healthPick","healthSheet","isFun","itemKind","itemsOf","keepWas","kitFits","lap","liftGap","liftName","liftTape","loadChart","loadNote","loadText","logMark","mainsOf","markFor","minText","nightStrip","noLift","oldOrder","openRead","pickExercise","planLeft","planSheet","planTitle","planWhy","plateCls","plateLift","plateSheet","plateStrip","platesFor","platesForLift","readHTML","readNote","readPane","readSheet","recoveryBlock","renderCoach","repairPlan","repeatWorkout","rideWhy","routineFrom","sameGoal","schedGym","seName","setItem","setRest","setSheet","sortHealth","spanText","speedText","swapLines","trainCommit","twoOf","upCard","walkNow","weekTop","wirePage","wireRecovery","wireTalk","wireUp"],
 "parts":{
@@ -643,7 +644,7 @@ footer{background:var(--sky);color:var(--pk);padding:32px 0 48px}footer a{color:
  "moves":["C_WHY","C_OFF","C_FAM","bump","liftCall","coachRead","packSmall"],
  "week":["wearSigns","lighter","lightSay","easyAt","easyNow","workRead","coachRead","loadTrend"],
  "ease":["strainSigns","easeFor","easeCard","wireEase","loadTrend","NM","usual","nightState","checkIn","cMuscles","dropDay","weekRead","weekStep","weekTalk","C_TELL","weekVs","tellSay"],
- "life":["slidePlan","layPlan","coachReact","coachMissed","lastLift","funW","isRide","toughRide","coachRide","nearRide","easyRide","tickRides","ownCalls","swapsIn","swapRead","swapCalls","keepItem","longSets","putLift","swapsOnly","lateSwaps","awayAt","backIn","coachTop","wireTop","swapItem","coachFix","coachToday","COMEUP","countsFor","walkShift","slideTo","planFix","dayClash","dayRun","rideNotes","C_ADD","addLoad","addClash","addItemFor","addPicks","whyChanged"],
+ "life":["slidePlan","layPlan","coachReact","coachMissed","lastLift","funW","isRide","toughRide","coachRide","nearRide","easyRide","tickRides","ownCalls","swapsIn","swapRead","swapCalls","keepItem","longSets","putLift","swapsOnly","lateSwaps","awayAt","backIn","coachTop","wireTop","swapItem","coachFix","coachToday","COMEUP","countsFor","walkShift","slideTo","planFix","dayClash","dayRun","rideNotes","C_ADD","addLoad","addClash","addItemFor","addPicks","whyChanged","addFits"],
  "next":["earned","readyFacts","blockReview","C_FELT","C_GAIN"]},
 "code":{
  "BARS":"y66r1skvhg",
@@ -684,9 +685,10 @@ footer{background:var(--sky);color:var(--pk);padding:32px 0 48px}footer a{color:
  "NM":"24rs2tayhff",
  "aches":"j4zthqcwr4",
  "addClash":"1as9liclkf8",
+ "addFits":"1u0rswesll1",
  "addItemFor":"1mm5odr3g9j",
  "addLoad":"tjdtxq042c",
- "addPicks":"lupb275mab",
+ "addPicks":"14y1pk9a6d7",
  "afterMins":"1g34cehqs24",
  "afterWalk":"vzzqj10qhr",
  "akin":"7c95hdraa8",
